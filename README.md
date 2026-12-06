@@ -26,6 +26,7 @@ Training mode shows the meters and allows another try after a poor response. Fie
 | `story.js` | Every word: dialogue, cues, feedback, effects | 470 lines |
 | `img/` | 14 scene photos, 16 mood portraits, logos (WebP) | 1.9 MB |
 | `VOICEOVER.md` | Recording script and specs, generated from `story.js` | |
+| `SHOTLIST.md` | Ready-to-paste Google Flow prompts for the full-motion clips (`node tools/shot-list.js`) | 23 clips |
 | `tests/smoke.js` | Plays all four conversations in both languages | |
 
 Story edits touch only `story.js`. Look changes touch only `style.css`. This keeps each edit small.
