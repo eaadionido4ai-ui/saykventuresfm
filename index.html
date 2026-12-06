@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SayKventures FM</title>
+<meta name="description" content="SayKventures FM: a full-motion psychological first aid training scenario for campus staff.">
+<link rel="icon" href="img/logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Rubik:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" data-go="start" aria-label="SayKventures FM home"><img src="img/logo-emblem.webp" alt=""><span>SayKventures</span><small>FM</small></button>
+  <span class="grow"></span>
+  <span class="clock" id="clock" hidden>9:42 AM</span>
+  <button class="ico" id="b-trans" aria-label="Conversation transcript" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+  <button class="ico" data-open="setup" aria-label="Your setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  <button class="ico" data-go="about" aria-label="About this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+</header>
+
+<main id="main">
+  <section class="view" id="v-start">
+    <div class="hero">
+      <div class="stage court" aria-hidden="true">
+        <div class="cam" style="--z:1.06;--fx:40%;--fy:55%"><div class="sway" style="--sd:14s;--sa:.25%"><img class="shot on" src="img/look-court.webp" alt=""></div></div>
+        <div class="vig"></div>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="brandblock"><img class="em" src="img/logo-emblem.webp" alt=""><div><img class="wm" src="img/logo-wordmark.webp" alt="SayKventures"><small>Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Panganib</small></div></div>
+        <p class="lbl">Full-motion prototype · Earthquake scenario</p>
+        <h1>After the Big Shake</h1>
+        <p class="lead">Ten minutes after a strong earthquake, students and staff gather at the Covered Court. Four people need you to notice them. Look closely, listen well, and link each one to the right help.</p>
+        <div class="setsum" id="setsum"></div>
+        <div class="row"><button class="btn" id="b-begin">Begin</button><button class="btn sec" data-open="setup">Your setup</button></div>
+        <p class="fine">Prototype for review. Subject for code and content validation.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-look" hidden></section>
+  <section class="view" id="v-talk" hidden>
+    <div class="prog" id="t-prog"></div>
+    <div class="grid2">
+      <div class="stcol">
+        <div class="stage" id="stage">
+          <div class="cam" id="cam"><div class="sway" id="sway"><img class="shot" id="shA" alt=""><img class="shot" id="shB" alt=""></div></div>
+          <div class="vig" id="vig"></div>
+          <div class="chip tl" id="t-place"></div>
+          <div class="chip tr meters" id="t-meters"></div>
+          <div class="cover" id="t-cover" hidden></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="vn" id="vn" tabindex="0" aria-label="Tap to show the full line">
+          <div class="vhead"><div class="por" id="por"><img id="poA" alt=""><img id="poB" alt=""></div><div><span class="name" id="t-name"></span><span class="role" id="t-role"></span></div></div>
+          <p class="line" id="t-line"></p>
+          <span class="desc" id="t-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span></span></span>
+        </div>
+        <p class="sr" id="t-live" aria-live="polite"></p>
+        <div class="panel" id="t-acts"></div>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="v-link" hidden></section>
+  <section class="view" id="v-debrief" hidden></section>
+  <section class="view" id="v-summary" hidden></section>
+
+  <section class="view" id="v-about" hidden>
+    <div class="about">
+      <img class="lock" src="img/logo-lockup.webp" alt="SayKventures logo: a sheltering hand over a person held in another hand, inside a shield, with a rising sun">
+      <h1>About SayKventures FM</h1>
+      <p class="lead">A full-motion prototype of one SayKventures scenario. The people on screen react as you talk with them: the camera leans in when they speak, and their faces and posture change with your words and actions.</p>
+      <div class="box">
+        <h2>How it works</h2>
+        <ul class="clean">
+          <li><b>Look.</b> Study the Covered Court. Tap each person, read the cues, and decide who needs urgent medical aid, who needs psychological first aid (PFA), and who is coping.</li>
+          <li><b>Listen.</b> Approach each person. Choose what to say, and use actions without words such as water, a quieter spot or breathing together.</li>
+          <li><b>Link.</b> Connect each person to the right help on campus.</li>
+          <li><b>Debrief.</b> See what helped, what made things harder, and how distress and trust changed.</li>
+        </ul>
+        <p class="hint">Training mode shows the distress and trust meters. Field mode hides them, so you read the person instead. English or Taglish applies to what people say.</p>
+      </div>
+      <div class="box">
+        <h2>Credits</h2>
+        <p>Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI).</p>
+        <p class="hint">SayKventures stands for Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Panganib. This is a working name; a name check is still pending.</p>
+        <p class="hint">The Look, Listen, Link actions follow Psychological First Aid: Guide for Field Workers (World Health Organization, War Trauma Foundation and World Vision International, 2011).</p>
+        <p class="hint">The people and places are AI-generated images made for this prototype. They do not show real people.</p>
+      </div>
+      <div class="box">
+        <h2>Your privacy</h2>
+        <p>Nothing you do here leaves your device. Your setup is saved only in this browser, and your debrief report is shared only if you copy it yourself. No names are asked for or stored, in line with the Data Privacy Act of 2012 (RA 10173).</p>
+      </div>
+      <div class="box">
+        <h2>Coming next</h2>
+        <p><b>User manual.</b> A detailed guide for facilitators and players. Placeholder.</p>
+        <p><b>Walkthrough.</b> A short guided tour of one full conversation. Placeholder.</p>
+        <p><b>Voiceover.</b> English and Taglish voices for every character. Planned.</p>
+      </div>
+      <p class="fine">Version <span id="ver"></span> · Subject for code and content validation.</p>
+      <div class="row"><button class="btn" data-go="start">Back to start</button></div>
+    </div>
+  </section>
+</main>
+
+<div id="layer"></div>
+<script src="story.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

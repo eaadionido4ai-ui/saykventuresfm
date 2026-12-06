@@ -1,0 +1,281 @@
+/* jsdom smoke test for SayKventures FM: plays all four conversations, both languages, both modes. */
+const fs = require('fs');
+const path = require('path');
+const { JSDOM, VirtualConsole } = require('jsdom');
+const ROOT = process.argv[2] || path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
+const storySrc = fs.readFileSync(path.join(ROOT, 'story.js'), 'utf8');
+const gameSrc = fs.readFileSync(path.join(ROOT, 'game.js'), 'utf8');
+
+let pass = 0, fail = 0;
+const errors = [];
+const ok = (cond, msg) => { if (cond) { pass++; } else { fail++; console.log('FAIL:', msg); } };
+
+function boot(lsInit) {
+  const vc = new VirtualConsole();
+  vc.on('jsdomError', (e) => { if (!/Not implemented: .*scrollTo/.test(String(e.message))) errors.push(String(e.message)); });
+  vc.on('error', (e) => errors.push(String(e)));
+  const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://example.test/', virtualConsole: vc, pretendToBeVisual: true });
+  const w = dom.window;
+  if (lsInit) Object.entries(lsInit).forEach(([k, v]) => w.localStorage.setItem('skvfm.' + k, JSON.stringify(v)));
+  w.SKV_TEST = true;
+  w.eval(storySrc);
+  w.eval(gameSrc);
+  return w;
+}
+const flush = () => new Promise((r) => setTimeout(r, 5));
+
+(async () => {
+  const w = boot();
+  const d = w.document;
+  const $ = (s) => d.querySelector(s);
+  const $$ = (s) => Array.from(d.querySelectorAll(s));
+  const S = w.SKV;
+  const vis = (id) => !$('#v-' + id).hidden;
+  const click = async (el, msg) => { ok(!!el, 'element exists: ' + msg); if (el) { el.click(); await flush(); } };
+  const P = (id) => S.people.find((p) => p.id === id);
+  const sayOf = (pid, node, cid) => { const c = P(pid).nodes[node].choices.find((x) => x.id === cid); return c; };
+  const lang = () => w.SKVFM.state.cfg.lang;
+  const intro = () => { const r = S.roles.find((x) => x.id === w.SKVFM.state.cfg.role); return r.intro[lang()]; };
+  const fillRole = (s) => s.replace('{ROLE_INTRO}', intro());
+  const choiceBtn = (pid, node, cid) => {
+    const c = sayOf(pid, node, cid); const txt = fillRole(c.say[lang()]);
+    return $$('#t-acts .ch').find((b) => b.textContent.includes(txt));
+  };
+  const dashFree = (where) => { const t = d.body.textContent; ok(!/[\u2013\u2014]/.test(t), 'no em or en dash in rendered text: ' + where); };
+  const lineIs = (pid, node, variant) => {
+    const n = P(pid).nodes[node]; const say = variant != null ? n.variants[variant].say : n.say;
+    ok($('#t-line').textContent === fillRole(say[lang()]), 'line shown for ' + pid + '.' + node + (variant != null ? ' variant ' + variant : '') + ' [' + lang() + ']');
+  };
+  const triage = async (pid, call) => {
+    await click(d.querySelector('#court .pin[data-sel="' + pid + '"]'), 'pin ' + pid);
+    ok($('#lpanel h2').textContent === P(pid).tag, 'look panel shows tag for ' + pid);
+    ok($$('#lpanel .cues li').length === 3, 'three cues for ' + pid);
+    await click(d.querySelector('#lpanel [data-tri="' + call + '"]'), 'triage ' + call);
+    ok(!!$('#lpanel .fb'), 'triage feedback for ' + pid);
+    ok($('#lpanel .fb').classList.contains(call === P(pid).triage ? 'good' : 'bad'), 'triage feedback correctness for ' + pid);
+    ok($('#lpanel h2').textContent === P(pid).name, 'name revealed after triage for ' + pid);
+  };
+  const go = async (pid) => { await click(d.querySelector('#lpanel [data-talk="' + pid + '"]'), 'go to ' + pid); ok(vis('talk'), 'talk view for ' + pid); ok($('#t-name').textContent === P(pid).name, 'speaker name ' + pid); };
+  const say = async (pid, node, cid) => {
+    await click(choiceBtn(pid, node, cid), 'choice ' + cid);
+    ok(!!$('#t-acts .you'), 'player line shown for ' + cid);
+    ok(!!$('#t-acts .fb'), 'feedback shown for ' + cid);
+  };
+  const cont = async () => { await click($('#t-acts [data-act="next"]'), 'continue'); };
+  const link = async (pid, station, expectHead) => {
+    await click($('#t-acts [data-act="tolink"]'), 'to link ' + pid);
+    ok(vis('link'), 'link view ' + pid);
+    ok($$('#v-link .card').length === S.stations.length, 'all stations listed');
+    await click(d.querySelector('#v-link [data-link="' + station + '"]'), 'station ' + station);
+    ok($('#linkfb h3').textContent === expectHead, 'link verdict ' + expectHead + ' got ' + ($('#linkfb h3') || {}).textContent);
+    await click($('#linkfb [data-act="finish"]'), 'see debrief');
+    ok(vis('debrief'), 'debrief view ' + pid);
+  };
+  const shotHas = (name) => $$('#stage .shot.on').some((i) => (i.getAttribute('src') || '').includes(name));
+
+  /* start */
+  ok(vis('start'), 'start visible');
+  ok($('#b-begin').textContent === 'Begin', 'begin label');
+  ok($$('#setsum span').length === 4, 'setup summary');
+  dashFree('start');
+  await click($('[data-open="setup"]'), 'open setup');
+  ok(!!$('#layer .sheet'), 'setup sheet open');
+  ok($$('#layer .opt').length === 10, 'setup options');
+  await click(d.querySelector('#layer [data-cfg="role"][data-val=\'"faculty"\']'), 'role faculty');
+  ok(w.SKVFM.state.cfg.role === 'faculty', 'role set');
+  await click($('#layer .btn[data-close]'), 'close setup');
+  ok(!$('#layer').innerHTML, 'setup closed');
+
+  /* look */
+  await click($('#b-begin'), 'begin');
+  ok(vis('look'), 'look visible');
+  ok($$('#court .pin').length === 4, 'four pins');
+  ok($$('#lpanel .pbtn').length === 4, 'people list');
+  ok(!$('#clock').hidden, 'clock shown');
+  await triage('ben', 'medical');
+  ok(d.querySelector('#lcam').style.getPropertyValue('--z') !== '1', 'camera zooms on selection');
+
+  /* Ben: wrong then retry, then good path */
+  await go('ben');
+  lineIs('ben', 'b1');
+  ok($$('#t-acts .ch').length === 3, 'ben three choices');
+  ok($$('#t-acts .tool').length === 0, 'ben no tools');
+  ok(shotHas('ben-gate-calm'), 'ben opening shot');
+  ok($('#poA').getAttribute('src') || $('#poB').getAttribute('src'), 'portrait set');
+  await say('ben', 'b1', 'b1_accept');
+  ok($('#t-acts .fb').classList.contains('bad'), 'bad feedback for accept');
+  await click($('#t-acts [data-act="retry"]'), 'retry');
+  ok($$('#t-acts .ch').length === 3, 'choices back after retry');
+  ok(w.SKVFM.state.T.d === 50, 'distress restored after retry');
+  await say('ben', 'b1', 'b1_good'); await cont();
+  lineIs('ben', 'b2'); ok(shotHas('ben-gate-pain'), 'ben pain shot');
+  await say('ben', 'b2', 'b2_good'); await cont();
+  lineIs('ben', 'b_end', 0); ok(shotHas('ben-firstaid'), 'ben first aid shot');
+  await link('ben', 'first_aid', 'Best link');
+  ok($('#v-debrief .tag').textContent === 'Settled and linked', 'ben outcome: ' + $('#v-debrief .tag').textContent);
+  ok(/you tried another response/.test($('#v-debrief').textContent), 'retry noted in debrief');
+  ok(!!$('#v-debrief svg.spark'), 'sparkline drawn');
+  dashFree('ben debrief');
+  await click($('#v-debrief [data-act="court"]'), 'back to court');
+  ok(d.querySelector('#court .pin[data-sel="ben"]').classList.contains('done'), 'ben pin done');
+
+  /* Mateo: tools, escalation, restart, good path */
+  await triage('mateo', 'pfa');
+  await go('mateo');
+  lineIs('mateo', 'm1'); ok(shotHas('mateo-exit-panic'), 'mateo at gate');
+  ok($$('#t-acts .tool').length === 3, 'mateo three tools');
+  await click(d.querySelector('#t-acts [data-tool="quiet_spot"]'), 'quiet spot');
+  ok(w.SKVFM.state.T.loc === 'chair', 'mateo moved to chair');
+  ok(shotHas('mateo-chair-anxious'), 'chair shot after quiet spot');
+  ok(d.querySelector('#t-acts [data-tool="quiet_spot"]').disabled, 'quiet spot used');
+  ok(/walks with you/.test($('#t-note').textContent), 'tool reaction shown');
+  await click(d.querySelector('#t-acts [data-tool="breathing"]'), 'breathing');
+  ok(!!$('#layer #br'), 'breathing modal');
+  await click($('#br-done'), 'breathing done');
+  ok(!$('#layer').innerHTML, 'breathing closed');
+  ok(w.SKVFM.state.T.d === 52, 'distress after two tools is 52: ' + w.SKVFM.state.T.d);
+  await say('mateo', 'm1', 'm1_calm'); await cont();
+  lineIs('mateo', 'm_esc');
+  await say('mateo', 'm_esc', 'me_retell'); await cont();
+  lineIs('mateo', 'm_esc');
+  await say('mateo', 'm_esc', 'me_retell'); await cont();
+  ok(!$('#t-cover').hidden, 'escalation cover shown');
+  ok(/Mateo pulled away/.test($('#t-acts').textContent), 'escalation message');
+  await click($('#t-acts [data-act="restart"]'), 'restart');
+  lineIs('mateo', 'm1'); ok($('#t-cover').hidden, 'cover hidden after restart');
+  ok(w.SKVFM.state.T.tries === 1, 'restart counted');
+  await say('mateo', 'm1', 'm1_good'); await cont();
+  lineIs('mateo', 'm_mid'); ok(shotHas('mateo-chair-calming'), 'calming shot');
+  await click(d.querySelector('#t-acts [data-tool="water"]'), 'water');
+  await click(d.querySelector('#t-acts [data-tool="silence"]'), 'silence');
+  ok(w.SKVFM.state.T.d === 42, 'distress after water and silence is 42: ' + w.SKVFM.state.T.d);
+  await say('mateo', 'm_mid', 'mm_good'); await cont();
+  lineIs('mateo', 'm_end', 0); ok(shotHas('mateo-chair-relieved'), 'relieved shot');
+  await link('mateo', 'info_desk', 'Best link');
+  ok($('#v-debrief .tag').textContent === 'Settled and linked', 'mateo outcome');
+  await click($('#v-debrief [data-act="court"]'), 'back to court');
+
+  /* switch to Taglish and field mode check later; Clara with a wrong triage */
+  await click($('[data-open="setup"]'), 'open setup');
+  await click(d.querySelector('#layer [data-cfg="lang"][data-val=\'"tl"\']'), 'taglish');
+  await click($('#layer .btn[data-close]'), 'close');
+  ok(lang() === 'tl', 'language is Taglish');
+  await triage('clara', 'coping');
+  ok(/Best call/.test($('#lpanel .fb').textContent), 'best call shown on wrong triage');
+  await go('clara');
+  lineIs('clara', 'c1');
+  await click(d.querySelector('#t-acts [data-tool="grounding"]'), 'grounding');
+  ok(!!$('#gr-body'), 'grounding modal');
+  for (let i = 0; i < S.grounding.length; i++) await click($('#gr-next'), 'grounding step ' + (i + 1));
+  ok(!$('#layer').innerHTML, 'grounding closed');
+  ok(w.SKVFM.state.T.face === 'softening', 'clara face softens after grounding: ' + w.SKVFM.state.T.face);
+  await say('clara', 'c1', 'c1_rush'); await cont();
+  lineIs('clara', 'c_esc'); ok(shotHas('clara-withdrawn'), 'withdrawn shot');
+  await say('clara', 'c_esc', 'ce_good'); await cont();
+  lineIs('clara', 'c_mid');
+  await say('clara', 'c_mid', 'cm_scope'); await cont();
+  lineIs('clara', 'c_end', 1);
+  await link('clara', 'quiet_corner', 'That works');
+  ok($('#v-debrief .tag').textContent === 'Still distressed', 'clara outcome: ' + $('#v-debrief .tag').textContent);
+  ok(/best: Needs psychological first aid/.test($('#v-debrief').textContent), 'debrief shows best triage');
+  dashFree('clara debrief tl');
+  await click($('#v-debrief [data-act="court"]'), 'back to court');
+
+  /* Aira: coping, tool not needed */
+  await triage('aira', 'coping');
+  await go('aira');
+  lineIs('aira', 'a1');
+  await click(d.querySelector('#t-acts [data-tool="breathing"]'), 'breathing for aira');
+  ok(!$('#layer').innerHTML, 'no breathing modal when not needed');
+  ok(/doesn't need this/.test($('#t-note').textContent), 'not needed reaction');
+  await say('aira', 'a1', 'a1_good'); await cont();
+  lineIs('aira', 'a2');
+  await say('aira', 'a2', 'a2_good'); await cont();
+  lineIs('aira', 'a_end', 0);
+  await link('aira', 'none', 'Best link');
+  ok($('#v-debrief .tag').textContent === 'Settled and linked', 'aira outcome');
+  ok(/not needed/.test($('#v-debrief').textContent), 'not-needed tool in debrief');
+
+  /* transcript */
+  await click($('#b-trans'), 'transcript');
+  ok($$('#layer .tr-list li').length > 20, 'transcript rows ' + $$('#layer .tr-list li').length);
+  await click($('#layer [data-close]'), 'close transcript');
+
+  /* summary */
+  await click($('#v-debrief [data-act="summary"]'), 'summary');
+  ok(vis('summary'), 'summary visible');
+  ok(/3 of 4/.test($('.tiles').textContent), 'triage 3 of 4');
+  ok(/Right priority/.test($('.tiles').textContent), 'ben first recognized');
+  const rep = $('#rep').value;
+  ok(/Kuya Ben: Settled and linked/.test(rep) && /Role: Faculty/.test(rep) && /Taglish/.test(rep), 'report content');
+  ok(!/[\u2013\u2014]/.test(rep), 'report has no dashes');
+  await click($('[data-act="copy"]'), 'copy');
+  await flush();
+  ok(/Copied|Selected/.test($('[data-act="copy"]').textContent), 'copy feedback');
+  dashFree('summary');
+
+  /* field mode + late Ben */
+  await click($('[data-act="again"]'), 'play again');
+  ok(vis('look'), 'new game look');
+  ok(!d.querySelector('#court .pin.done'), 'pins reset');
+  await click($('[data-open="setup"]'), 'setup');
+  await click(d.querySelector('#layer [data-cfg="meters"][data-val="false"]'), 'field mode');
+  await click(d.querySelector('#layer [data-cfg="lang"][data-val=\'"en"\']'), 'english');
+  await click($('#layer .btn[data-close]'), 'close');
+  ok(d.body.classList.contains('nometer'), 'field mode hides meters');
+  await triage('aira', 'coping');
+  await go('aira');
+  await say('aira', 'a1', 'a1_force');
+  ok(!$('#t-acts [data-act="retry"]'), 'no retry in field mode');
+  await cont(); lineIs('aira', 'a_push');
+  await say('aira', 'a_push', 'ap_good'); await cont();
+  await say('aira', 'a2', 'a2_push'); await cont();
+  lineIs('aira', 'a_end', 1);
+  await link('aira', 'counselor', 'Not the best link');
+  await click($('#v-debrief [data-act="court"]'), 'court');
+  await triage('ben', 'pfa');
+  await go('ben');
+  lineIs('ben', 'b_worse');
+  ok(/bleeding for a while/.test($('#t-note').textContent), 'late note shown');
+  ok(w.SKVFM.state.T.d0 === 62, 'late distress 62: ' + w.SKVFM.state.T.d0);
+  await say('ben', 'b_worse', 'bw_min'); await cont();
+  await say('ben', 'b_worse', 'bw_min'); await cont();
+  ok(!$('#t-cover').hidden && /nearly fainted/.test($('#t-cover').textContent), 'ben escalation');
+  await click($('#t-acts [data-act="finish"]'), 'debrief after escalation');
+  ok($('#v-debrief .tag').textContent === 'Pulled away', 'escalated outcome');
+  ok(/after 1 other conversation/.test($('#v-debrief').textContent), 'late warning in debrief');
+  dashFree('late ben');
+
+  /* about and back */
+  await click(d.querySelector('.top [data-go="about"]'), 'about');
+  ok(vis('about') && /Edward Andrew A. Dionido/.test($('#v-about').textContent), 'about credits');
+  ok($('#ver').textContent === S.version, 'version shown');
+  await click(d.querySelector('#v-about [data-go="start"]'), 'back to start');
+  ok($('#b-begin').textContent === 'Continue', 'continue label mid-game');
+
+  /* reduced motion boot */
+  const w2 = boot({ motion: false, lang: 'tl' });
+  ok(w2.document.documentElement.classList.contains('nomo'), 'reduced motion class');
+  ok(/Taglish/.test(w2.document.querySelector('#setsum').textContent), 'saved language restored');
+
+  /* every image the story names exists */
+  const imgs = new Set(['look-court', 'logo-emblem', 'logo-wordmark', 'logo-lockup']);
+  S.people.forEach((p) => { Object.values(p.shots).forEach((s) => imgs.add(s.img)); p.faces.forEach((f) => imgs.add('p-' + p.id + '-' + f)); });
+  imgs.forEach((n) => ok(fs.existsSync(path.join(ROOT, 'img', n + '.webp')), 'image exists: ' + n));
+  /* every node face and shot is defined */
+  S.people.forEach((p) => Object.entries(p.nodes).forEach(([k, n]) => {
+    const items = n.end ? n.variants : [n];
+    items.forEach((x) => {
+      ok(p.faces.includes(x.face), p.id + '.' + k + ' face ' + x.face);
+      const shots = typeof x.shot === 'object' ? Object.values(x.shot) : [x.shot];
+      shots.forEach((s) => ok(!!p.shots[s], p.id + '.' + k + ' shot ' + s));
+      ok(x.say && x.say.en && x.say.tl, p.id + '.' + k + ' has en and tl');
+    });
+    (n.choices || []).forEach((c) => { ok(!!p.nodes[c.next], c.id + ' next exists'); ok(c.say.en && c.say.tl, c.id + ' has en and tl'); });
+  }));
+
+  ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
+  console.log('PASS ' + pass + ' / FAIL ' + fail);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
