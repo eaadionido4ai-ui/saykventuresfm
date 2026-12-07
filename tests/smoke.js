@@ -103,10 +103,13 @@ function bootRaw(raw) {
   await click($('#b-train'), 'training row');
   ok(vis('scen'), 'scenario page');
   ok(!$('#b-home').hidden, 'home button on scenario page');
-  ok(!!$('#b-scen-eq') && /After the Big Shake/.test($('#b-scen-eq').textContent), 'earthquake scenario ready');
+  const eqCard = () => $('#v-scen [data-scen="quake"]');
+  ok(!!eqCard() && /After the Big Shake/.test(eqCard().textContent), 'earthquake scenario ready');
+  ok(eqCard().classList.contains('sel') && /Selected/.test(eqCard().textContent), 'earthquake selected by default');
   ok($$('#v-scen .scard.soon[aria-disabled="true"]').length === 2, 'two scenarios coming soon');
-  ok(/Super Typhoon &? ?.*Flash Flood/.test($('#v-scen').textContent) && /Science Wing Fire/.test($('#v-scen').textContent), 'coming soon scenarios named');
-  ok(/Not started/.test($('#scen-prog').textContent) && $('#scen-cta').textContent === 'Start', 'scenario not started yet');
+  ok(/Super Typhoon & Flash Flood/.test($('#v-scen').textContent) && /Science Wing Fire & Smoke Evacuation/.test($('#v-scen').textContent), 'coming soon scenarios named');
+  ok(/Not started/.test(eqCard().querySelector('.sprog').textContent) && eqCard().querySelector('.scta span').textContent === 'Start', 'scenario not started yet');
+  ok($('#hero-k').textContent === 'Scenario 01 · Earthquake' && $('#hero-t').textContent === 'After the Big Shake', 'home shows the selected incident');
   dashFree('scenarios');
   await click($('#b-home'), 'home from scenarios');
   ok(vis('start'), 'back home from scenarios');
@@ -156,9 +159,22 @@ function bootRaw(raw) {
   ok(/AI-generated/.test($('#v-start .fine').textContent), 'AI note on home');
   ok(vis('brief'), 'briefing visible');
   ok(!$('#v-brief .prog'), 'brief stands apart from the training steps');
+  /* the brief starts with the same incident list, coming soon included */
+  ok(/Choose an incident/.test($('#v-brief').textContent), 'brief opens with the incident list');
+  ok(!!$('#v-brief [data-scen="quake"][data-mode="brief"]') && $$('#v-brief .scard.soon[aria-disabled="true"]').length === 2, 'brief: earthquake ready, typhoon and fire coming soon');
+  ok(/Super Typhoon & Flash Flood/.test($('#v-brief').textContent) && /Science Wing Fire/.test($('#v-brief').textContent), 'brief names the coming incidents');
+  ok($('#v-brief [data-scen="quake"] .scta span').textContent === 'Read the brief', 'brief card offers to read');
+  dashFree('brief list');
+  await click($('#v-brief [data-scen="quake"]'), 'pick the earthquake brief');
+  ok(JSON.parse(w.localStorage.getItem('skvfm.scen')) === 'quake', 'picked incident is remembered');
+  ok(/Scenario 01 · Earthquake/.test($('#v-brief .bhead').textContent) && /1 of 4/.test($('#v-brief .bhead').textContent), 'brief names the incident');
   ok(/What happened/.test($('#v-brief').textContent) && $$('#v-brief .facts div').length === 5, 'briefing card 1');
   ok(!!$('#v-brief .ai'), 'AI label on briefing photo');
-  ok($('#v-brief [data-bstep="-1"]').disabled, 'back disabled on first card');
+  ok(!$('#v-brief [data-bstep="-1"]').disabled && $('#v-brief [data-bstep="-1"]').textContent === 'All incidents', 'first card leads back to the incident list');
+  await click($('#v-brief [data-bstep="-1"]'), 'all incidents');
+  ok(/Choose an incident/.test($('#v-brief').textContent), 'back on the incident list');
+  await click($('#v-brief [data-scen="quake"]'), 'earthquake brief again');
+  ok(/What happened/.test($('#v-brief').textContent), 'card 1 again');
   await click($('#v-brief [data-bstep="1"]'), 'next 1');
   ok(/You are a faculty member\./.test($('#v-brief').textContent), 'role sentence follows setup');
   ok(/I'm a faculty member here on campus\./.test($('#v-brief .say').textContent), 'role intro shown');
@@ -373,7 +389,7 @@ function bootRaw(raw) {
   ok(vis('credits') && /Edward Andrew A. Dionido/.test($('#v-credits').textContent), 'credits');
   ok($('#ver').textContent === S.version, 'version shown');
   await click(d.querySelector('#v-credits [data-go="start"]'), 'back home from credits');
-  ok(/Read/.test($('#b-brief span').textContent), 'brief marked as read');
+  ok(/Earthquake brief read/.test($('#b-brief span').textContent), 'brief marked as read');
 
   /* reduced motion boot */
   const w2 = boot({ motion: false, lang: 'tl' });
@@ -447,8 +463,9 @@ function bootRaw(raw) {
     ok(/Talking with Aira/.test(q('#cont-t').textContent) && q('#b-begin b').textContent === 'Continue training', 'continue card shows the conversation in progress');
     ok(/1 of 4|0 of 4/.test(q('#cont-m').textContent), 'continue card shows people checked');
     await go3(q('#b-train'));
-    ok(q('#scen-cta').textContent === 'Continue', 'scenario card offers to continue');
-    await go3(q('#b-scen-eq'));
+    ok(q('#v-scen [data-scen="quake"] .scta span').textContent === 'Continue', 'scenario card offers to continue');
+    ok(/1 of 4|0 of 4/.test(q('#v-scen [data-scen="quake"] .sprog').textContent), 'scenario card shows progress');
+    await go3(q('#v-scen [data-scen="quake"]'));
     ok(!q('#v-talk').hidden, 'scenario card returns to the conversation');
   }
 

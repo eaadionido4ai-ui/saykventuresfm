@@ -14,8 +14,8 @@ The look is called **Aftershock to Sunrise**: a dark, cinematic screen with cora
 The home screen shows the featured scenario over the court photo, a **Start training** card (it becomes **Continue training** and names who you were talking with), a **Responder settings** row, the three parts, and **Credits** and **About the game**. It closes with the line: *A learning and practice game, not a certification course, for a more mental wellness-centered campus response.*
 
 1. **Learning module.** Four short lessons from the original SayKventures, each ending with a quick check. A pocket guide is also available during training, behind the book icon.
-2. **Incident brief** (walkthrough). Four short cards: what happened, your responder role, the four people you have noticed, and your task with how you will be assessed.
-3. **Training.** Opens **Choose a scenario**. The earthquake scenario is ready; Super Typhoon & Flash Flood and Science Wing Fire & Smoke Evacuation (from the original game) are marked Coming soon. The scenario itself:
+2. **Incident brief** (walkthrough). Starts with the same incident list as Training: the earthquake is ready, and the typhoon and campus fire are marked Coming soon. Then four short cards: what happened, your responder role, the four people you have noticed, and your task with how you will be assessed.
+3. **Training.** Opens **Choose a scenario**. The earthquake scenario is ready; Super Typhoon & Flash Flood and Science Wing Fire & Smoke Evacuation (from the original game) are marked Coming soon. The incident you pick in the brief or here is remembered and marked Selected in both places, and Home shows it, so the brief and the training stay on the same scenario. The incident list lives in `catalog` in `story.js`; changing a status from `soon` to `ready` brings it into both lists. The scenario itself:
    - **Look.** Scan the court photo, tap each person, read the cues, and make a call: urgent medical aid, PFA, or coping.
    - **Listen.** The picture sits on top and the conversation runs below it: their lines, the line you chose, and their reaction, with a short coach note between turns (tap *Why?* on an earlier note to read it again). Use actions without words: water, a quieter spot, breathing together, grounding, or sitting quietly. On phones, the first tap opens a long reply in full and **Say it** sends it.
    - **Link.** Connect the person to first aid, the info and headcount desk, the quiet corner, the guidance counselor, or no referral.
@@ -65,7 +65,7 @@ After editing, run `npm test` (needs `npm install` once), and `npm run voice` to
 
 1. `node --check` on `game.js` and `story.js`
 2. Em dash and en dash scan (none allowed)
-3. `node tests/smoke.js` (606 checks)
+3. `node tests/smoke.js` (621 checks)
 
 ## Credits and notes
 
@@ -76,6 +76,6 @@ Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Sci
 - Look, Listen, Link follows *Psychological First Aid: Guide for Field Workers* (World Health Organization, War Trauma Foundation and World Vision International, 2011).
 - The scene and character pictures are AI-generated to depict the emotions and visual cues a responder may see on the scene, so players can practice spotting them and shaping their response. Every character is fictional. A small "AI-generated" label sits on each scene photo, and the home screen, briefing and Credits page explain why.
 - Privacy: nothing leaves the player's device. Settings stay in the browser; the report is shared only if the player copies it. No names are collected (RA 10173).
-- Status: prototype, subject for code and content validation. Version 0.2.0 adopts the Aftershock to Sunrise design.
+- Status: prototype, subject for code and content validation. Version 0.2.0 adopts the Aftershock to Sunrise design; 0.2.1 adds the incident list to the brief and carries the picked incident over to training.
 
 The original Gemini version of the game lives in [saykventures](https://github.com/eaadionido4ai-ui/saykventures).

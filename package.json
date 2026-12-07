@@ -1,6 +1,6 @@
 {
   "name": "saykventuresfm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "SayKventures FM: Learning and Practice for Mental Wellness-Centered Campus Response. Full-motion scenario (no build step; open index.html).",
   "scripts": {

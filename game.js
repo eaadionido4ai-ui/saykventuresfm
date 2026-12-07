@@ -35,6 +35,10 @@
     sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
     lock: sv('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')
   };
+  const ART = {
+    typhoon: '<svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="#1C3A5E"/><g fill="#2F5A8A"><circle cx="34" cy="30" r="14"/><circle cx="52" cy="26" r="16"/><circle cx="68" cy="32" r="12"/><rect x="22" y="30" width="56" height="14" rx="7"/></g><path d="M30 52l-6 12M44 52l-6 12M58 52l-6 12M72 52l-6 12" stroke="#9CC3F0" stroke-width="3" stroke-linecap="round"/><path d="M8 80c8-6 16-6 24 0s16 6 24 0 16-6 24 0" fill="none" stroke="#CFE3FF" stroke-width="3" stroke-linecap="round"/></svg>',
+    fire: '<svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="#3A1F1A"/><g fill="rgba(255,246,233,.16)"><circle cx="30" cy="24" r="10"/><circle cx="44" cy="18" r="12"/><circle cx="60" cy="22" r="9"/></g><path d="M48 82c-14 0-22-9-22-20 0-10 7-16 11-24 2 6 5 9 9 11-1-9 3-17 10-22 0 10 14 18 14 33 0 13-9 22-22 22z" fill="#FF7A59"/><path d="M48 82c-7 0-11-5-11-11 0-5 4-9 6-13 2 4 4 6 7 7 0-5 3-9 6-11 1 6 6 10 6 17 0 7-6 11-14 11z" fill="#FFC55C"/></svg>'
+  };
   const TRI_ICON = { medical: 'plus', pfa: 'heart', coping: 'eye' };
   const ROLE_ICON = { guard: 'shield', faculty: 'cap', admin: 'clip', facilities: 'wrench' };
   const TSHORT = { quiet_spot: 'Quiet spot', water: 'Water', breathing: 'Breathe', grounding: 'Grounding', silence: 'Sit nearby' };
@@ -47,6 +51,12 @@
   const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const cfg = { role: store.get('role', 'guard'), lang: store.get('lang', 'en'), meters: store.get('meters', true), motion: store.get('motion', !reduced) };
   const roleOf = () => S.roles.find((r) => r.id === cfg.role) || S.roles[0];
+  /* incidents: the one picked in the brief or on the training page carries over to the other */
+  const CAT = S.catalog || [{ id: 'quake', no: '01', kind: 'Earthquake', title: S.scenario.title, meta: S.scenario.sub, status: 'ready', img: 'look-court' }];
+  const isReady = (id) => CAT.some((c) => c.id === id && c.status === 'ready');
+  cfg.scen = isReady(store.get('scen', '')) ? store.get('scen', '') : (CAT.find((c) => c.status === 'ready') || CAT[0]).id;
+  const scenOf = () => CAT.find((c) => c.id === cfg.scen) || CAT[0];
+  const pickScen = (id) => { if (!isReady(id)) return false; cfg.scen = id; store.set('scen', id); return true; };
   const lessonsDone = new Set(store.get('lessons', []));
   const saveLessons = () => store.set('lessons', Array.from(lessonsDone));
   const L = (v) => {
@@ -110,7 +120,8 @@
     if (v !== 'talk' && typing) typing.fin();
     $('#b-home').hidden = v === 'start';
     if (playing || v === 'summary') { lastPlay = v; save(); }
-    if (v === 'start' || v === 'scen') renderSetSum();
+    if (v === 'start') renderSetSum();
+    if (v === 'scen') renderScen();
     const el = $('#v-' + v); el.classList.remove('view'); void el.offsetWidth; el.classList.add('view');
     toTop();
   }
@@ -137,7 +148,10 @@
       .map((x) => '<span>' + esc(x) + '</span>').join('');
     const inProgress = !!(G && Object.keys(G.triage).length > 0);
     const total = S.people.length, doneN = G ? S.people.filter((p) => G.res[p.id]).length : 0;
-    const w = inProgress ? contWhere() : { title: S.scenario.title, img: 'img/look-court.webp' };
+    const sc = scenOf();
+    $('#hero-k').textContent = 'Scenario ' + sc.no + ' · ' + sc.kind;
+    $('#hero-t').textContent = sc.title;
+    const w = inProgress ? contWhere() : { title: sc.title, img: IMG(sc.img || 'look-court') };
     $('#b-begin b').textContent = inProgress ? 'Continue training' : 'Start training';
     $('#cont-t').textContent = w.title;
     $('#cont-m').textContent = inProgress ? 'Pick up where you left off · ' + doneN + ' of ' + total + ' people checked' : 'Earthquake at the Covered Court · ' + total + ' people to check';
@@ -148,11 +162,34 @@
     $('#b-learn span').textContent = 'Four short lessons' + (done ? ' · ' + done + ' of ' + n + ' done' : '');
     $('#learn-ring').innerHTML = ring(done, n, '#FFC55C');
     const seen = store.get('briefSeen', false);
-    $('#b-brief span').textContent = seen ? 'Read · open it again any time' : 'What happened, your role, who you noticed';
+    $('#b-brief span').textContent = sc.kind + (seen ? ' brief read · open it again any time' : ' · what happened, your role, who you noticed');
+    $('#b-train span').textContent = 'Selected: ' + sc.kind + ' · ' + CAT.filter((c) => c.status === 'ready').length + ' of ' + CAT.length + ' ready';
     const bm = $('#brief-mark'); bm.className = 'mr' + (seen ? ' ok' : ''); bm.innerHTML = seen ? ICON.check : ICON.chev;
-    $('#scen-bar').style.width = (doneN / total * 100).toFixed(0) + '%';
-    $('#scen-prog').textContent = inProgress ? doneN + ' of ' + total + ' people checked' : 'Not started yet';
-    $('#scen-cta').textContent = inProgress ? 'Continue' : 'Start';
+  }
+  /* the incident list, shared by the training page and the incident brief */
+  function scenCards(mode) {
+    const inProgress = !!(G && Object.keys(G.triage).length > 0);
+    const total = S.people.length, doneN = G ? S.people.filter((p) => G.res[p.id]).length : 0;
+    const seen = store.get('briefSeen', false);
+    const card = (c) => {
+      const on = c.id === cfg.scen;
+      const prog = mode === 'train'
+        ? '<span class="sprog"><i class="bar"><i style="width:' + (doneN / total * 100).toFixed(0) + '%"></i></i><span>' + (inProgress ? doneN + ' of ' + total + ' people checked' : 'Not started yet') + '</span></span>'
+        : '<span class="sprog"><span>' + (seen ? 'Brief read' : 'Four short cards') + '</span></span>';
+      const cta = mode === 'train' ? (inProgress ? 'Continue' : 'Start') : 'Read the brief';
+      return '<button class="scard ready' + (on ? ' sel' : '') + '" data-scen="' + c.id + '" data-mode="' + mode + '" aria-pressed="' + on + '">' +
+        '<span class="sph"><img src="' + IMG(c.img || 'look-court') + '" alt=""><span class="schips"><i class="chip-ready">Ready</i>' + (on ? '<i class="chip-sel">Selected</i>' : '') + '</span>' + (c.people ? '<i class="chip-n">' + esc(c.people) + '</i>' : '') +
+        '<span class="sti"><i class="kick">Scenario ' + esc(c.no) + ' · ' + esc(c.kind) + '</i><b>' + esc(c.title) + '</b></span></span>' +
+        '<span class="sbody"><span class="smeta">' + esc(c.meta) + '</span>' + prog + '<i class="scta"><span>' + cta + '</span>' + ICON.arrow + '</i></span></button>';
+    };
+    const soon = (c) => '<div class="scard soon" aria-disabled="true">' + (ART[c.art] || '') + '<span class="stx"><i class="soonchip">Coming soon</i><b>' + esc(c.title) + '</b><span>' + esc(c.meta) + '</span></span><span class="lock">' + ICON.lock + '</span></div>';
+    const soonList = CAT.filter((c) => c.status !== 'ready');
+    return CAT.filter((c) => c.status === 'ready').map(card).join('') +
+      (soonList.length ? '<div class="sect"><span>Coming soon</span><span>' + soonList.length + ' in development</span></div>' + soonList.map(soon).join('') : '');
+  }
+  function renderScen() {
+    $('#v-scen').innerHTML = '<div class="scen"><div class="shead"><p class="kick">Training</p><h1>Choose a scenario</h1><p class="lead">Start with the earthquake. More campus emergencies are on the way, built on the same Look, Listen and Link steps.</p></div>' +
+      scenCards('train') + '<p class="fine center">Your progress is saved on this device. The incident you pick here or in the incident brief carries over to the other.</p></div>';
   }
 
   /* LEARN: the four PFA lessons and the pocket guide */
@@ -208,7 +245,13 @@
   let bstep = 0;
   const BN = 4;
   function renderBrief() {
-    const B = S.scenario.briefing, r = roleOf();
+    if (bstep < 0) {
+      $('#v-brief').innerHTML = '<div class="brief pick"><div class="bhead"><div><p class="kick">Incident brief</p><h1>Choose an incident</h1></div></div>' +
+        '<p class="lead">Pick the incident to read about. Your choice carries over to Training, so you practice the same scenario you read.</p>' +
+        '<div class="scen">' + scenCards('brief') + '</div></div>';
+      return;
+    }
+    const B = S.scenario.briefing, r = roleOf(), sc = scenOf();
     const intro = r.intro[cfg.lang] || r.intro.en;
     const cards = [
       () => '<section class="bcard split"><div class="stage court" aria-hidden="true"><div class="cam" style="--z:1.06;--fx:45%;--fy:55%"><div class="sway" style="--sd:13s;--sa:.25%"><img class="shot on" src="img/look-court.webp" alt=""></div></div><div class="vig"></div>' + AI + '</div>' +
@@ -227,12 +270,12 @@
     const last = bstep === BN - 1;
     if (last) store.set('briefSeen', true);
     const going = G && Object.keys(G.triage).length > 0;
-    $('#v-brief').innerHTML = '<div class="brief"><div class="bhead"><h1>Incident brief</h1><span class="lbl">' + (bstep + 1) + ' of ' + BN + '</span></div>' +
-      cards[bstep]() + '<div class="bnav"><button class="btn sec" data-bstep="-1"' + (bstep === 0 ? ' disabled' : '') + '>Back</button><span class="dots" aria-hidden="true">' +
+    $('#v-brief').innerHTML = '<div class="brief"><div class="bhead"><div><p class="kick">Scenario ' + esc(sc.no) + ' · ' + esc(sc.kind) + '</p><h1>Incident brief</h1></div><span class="lbl">' + (bstep + 1) + ' of ' + BN + '</span></div>' +
+      cards[bstep]() + '<div class="bnav"><button class="btn sec" data-bstep="-1">' + (bstep === 0 ? 'All incidents' : 'Back') + '</button><span class="dots" aria-hidden="true">' +
       Array.from({ length: BN }, (_, i) => '<i class="' + (i === bstep ? 'on' : '') + '"></i>').join('') + '</span>' +
       (last ? '<button class="btn" data-act="observe">' + (going ? 'Back to training' : 'Start training') + '</button>' : '<button class="btn" data-bstep="1">Next</button>') + '</div></div>';
   }
-  function openBrief(step) { bstep = step || 0; renderBrief(); show('brief'); }
+  function openBrief(step) { bstep = step == null ? -1 : step; renderBrief(); show('brief'); }
 
   /* LOOK */
   function renderLook() {
@@ -840,12 +883,13 @@
   function begin() { if (G && Object.keys(G.triage).length) { continueTraining(); return; } if (!G) newGame(); pending = null; sel = null; renderLook(); show('look'); }
   document.addEventListener('click', (e) => {
     if (e.target.classList && e.target.classList.contains('scrim')) { closeLayer(); return; }
-    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-say],[data-why],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],#b-begin,#b-scen-eq,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#b-replay,#vn');
+    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-say],[data-why],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],[data-scen],#b-begin,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#b-replay,#vn');
     if (!t) return;
     const d = t.dataset;
-    if (t.id === 'b-begin' || t.id === 'b-scen-eq') { begin(); return; }
+    if (t.id === 'b-begin') { begin(); return; }
+    if (d.scen) { if (!pickScen(d.scen)) return; if (d.mode === 'brief') { bstep = 0; renderBrief(); toTop(); } else begin(); return; }
     if (t.id === 'b-restart') { if (!restartArmed) { restartArmed = true; t.textContent = 'Tap again to clear your training progress'; return; } newGame(); pending = null; renderSetSum(); return; }
-    if (t.id === 'b-brief') { openBrief(0); return; }
+    if (t.id === 'b-brief') { openBrief(); return; }
     if (t.id === 'b-trans') { if (G) openTranscript(); return; }
     if (t.id === 'b-guide' || t.id === 'b-guide2') { openGuide(); return; }
     if (t.id === 'b-replay') { replayBeat(); return; }
@@ -855,7 +899,7 @@
     if (t.id === 'vn') { if (typing) typing.fin(); return; }
     if (d.close !== undefined) { closeLayer(); return; }
     if (d.cfg) { setCfg(d.cfg, JSON.parse(d.val)); return; }
-    if (d.bstep) { if (!t.disabled) { bstep = Math.max(0, Math.min(BN - 1, bstep + Number(d.bstep))); renderBrief(); toTop(); } return; }
+    if (d.bstep) { if (!t.disabled) { bstep = Math.max(-1, Math.min(BN - 1, bstep + Number(d.bstep))); renderBrief(); toTop(); } return; }
     if (d.go) { closeLayer(); if (d.go === 'start' && cur === 'talk') stopTyping(); if (d.go === 'learn') renderLearn(); show(d.go); return; }
     if (d.open === 'setup') { openSetup(); return; }
     if (d.sel !== undefined) { selectPerson(d.sel); return; }
@@ -874,7 +918,7 @@
       case 'restart': { const tr = T.tries + 1; startTalk(T.p.id); T.tries = tr; break; }
       case 'court': sel = null; renderLook(); show('look'); break;
       case 'observe': if (G && Object.keys(G.triage).length) { continueTraining(); break; } if (!G) newGame(); sel = null; renderLook(); show('look'); break;
-      case 'tobrief': openBrief(0); break;
+      case 'tobrief': openBrief(); break;
       case 'brief': openBrief(0); break;
       case 'summary': renderSummary(); break;
       case 'copy': copyReport(t); break;

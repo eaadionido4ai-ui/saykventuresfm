@@ -6,8 +6,16 @@
    Voiceover line IDs (for later): <person>.<node> for what the character says,
    and <person>.<node>.<choice id> for what the player says. */
 window.SKV = {
-  version: "0.2.0",
+  version: "0.2.1",
+  /* Every incident in the game. Only "ready" ones can be briefed and played; the rest show as Coming soon.
+     The incident picked in the brief or on the training page carries over to the other. */
+  catalog: [
+    { id: "quake", no: "01", kind: "Earthquake", title: "After the Big Shake", meta: "Magnitude 6.2 earthquake · Covered Court evacuation", people: "4 people to check", status: "ready", img: "look-court" },
+    { id: "typhoon", no: "02", kind: "Super Typhoon", title: "Super Typhoon & Flash Flood", meta: "Main Gate & Gym Shelter", status: "soon", art: "typhoon" },
+    { id: "fire", no: "03", kind: "Campus Fire", title: "Science Wing Fire & Smoke Evacuation", meta: "Open Assembly Field", status: "soon", art: "fire" }
+  ],
   scenario: {
+    id: "quake",
     title: "After the Big Shake",
     sub: "Magnitude 6.2 earthquake · Covered Court",
     clock: [9, 42],
