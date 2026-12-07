@@ -6,6 +6,7 @@ const ROOT = process.argv[2] || path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
 const storySrc = fs.readFileSync(path.join(ROOT, 'story.js'), 'utf8');
 const gameSrc = fs.readFileSync(path.join(ROOT, 'game.js'), 'utf8');
+const lessonSrc = fs.readFileSync(path.join(ROOT, 'lessons.js'), 'utf8');
 
 let pass = 0, fail = 0;
 const errors = [];
@@ -20,6 +21,7 @@ function boot(lsInit) {
   if (lsInit) Object.entries(lsInit).forEach(([k, v]) => w.localStorage.setItem('skvfm.' + k, JSON.stringify(v)));
   w.SKV_TEST = true;
   w.eval(storySrc);
+  w.eval(lessonSrc);
   w.eval(gameSrc);
   return w;
 }
@@ -87,6 +89,34 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   await click($('#layer .btn[data-close]'), 'close setup');
   ok(!$('#layer').innerHTML, 'setup closed');
 
+  /* learn */
+  const LS = w.SKV_LESSONS.lessons;
+  ok($('#b-learn').textContent === 'Learn PFA first (0 of 4)', 'learn button shows progress');
+  await click($('#b-learn'), 'learn');
+  ok(vis('learn') && $$('#v-learn .lcard').length === 4, 'four lessons listed');
+  await click($('#v-learn [data-lesson="pfa_foundations"]'), 'lesson 1');
+  ok(vis('lesson') && $('#v-lesson h1').textContent === LS[0].title.en, 'lesson 1 title');
+  ok($$('#v-lesson .point').length === 3 && $$('#v-lesson .cmp').length === 1, 'lesson 1 points and comparison');
+  const wrong = LS[0].check.options.findIndex((o) => !o.ok), right = LS[0].check.options.findIndex((o) => o.ok);
+  await click(d.querySelector('#v-lesson [data-q="' + wrong + '"]'), 'wrong answer');
+  ok($('#v-lesson .fb').classList.contains('bad') && !/Done/.test($('#v-lesson .lhead').textContent), 'wrong answer does not complete');
+  await click(d.querySelector('#v-lesson [data-q="' + right + '"]'), 'right answer');
+  ok($('#v-lesson .fb').classList.contains('good') && /Lesson complete/.test($('#v-lesson').textContent), 'right answer completes');
+  for (let i = 1; i < LS.length; i++) {
+    await click($('#v-lesson [data-lesson="' + LS[i].id + '"]'), 'next lesson ' + (i + 1));
+    ok($('#v-lesson h1').textContent === LS[i].title.en, 'lesson ' + (i + 1) + ' title');
+    ok($$('#v-lesson .point').length === LS[i].points.length && $$('#v-lesson .cmp').length === LS[i].compare.length, 'lesson ' + (i + 1) + ' content');
+    await click(d.querySelector('#v-lesson [data-q="' + LS[i].check.options.findIndex((o) => o.ok) + '"]'), 'solve ' + (i + 1));
+  }
+  dashFree('lessons');
+  await click($('#b-guide'), 'pocket guide');
+  ok($$('#layer .tsteps li').length === 3 && /Trigger risks/.test($('#layer').textContent), 'pocket guide content');
+  await click($('#layer .btn[data-close]'), 'close guide');
+  await click($('#v-lesson [data-go="learn"]'), 'all lessons');
+  ok(/4 of 4 done/.test($('#v-learn').textContent) && $$('#v-learn .lcard.done').length === 4, 'all lessons done');
+  ok($('#b-learn').textContent === 'Learn PFA first (4 of 4)', 'start button shows 4 of 4');
+  await click($('#v-learn [data-act="practice"]'), 'practice');
+  ok(vis('brief'), 'practice opens the briefing');
   /* brief */
   ok(!!$('#v-start .ai'), 'AI label on start photo');
   await click($('#b-begin'), 'begin');
@@ -161,6 +191,7 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   ok(/walks with you/.test($('#t-note').textContent), 'tool reaction shown');
   await click(d.querySelector('#t-acts [data-tool="breathing"]'), 'breathing');
   ok(!!$('#layer #br'), 'breathing modal');
+  ok(/hold for 2/.test($('#layer').textContent), 'breathing matches lesson 04');
   await click($('#br-done'), 'breathing done');
   ok(!$('#layer').innerHTML, 'breathing closed');
   ok(w.SKVFM.state.T.d === 52, 'distress after two tools is 52: ' + w.SKVFM.state.T.d);
@@ -238,6 +269,9 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   ok(/Right priority/.test($('.tiles').textContent), 'ben first recognized');
   const rep = $('#rep').value;
   ok(/Kuya Ben: Settled and linked/.test(rep) && /Role: Faculty/.test(rep) && /Taglish/.test(rep), 'report content');
+  ok(/Lessons completed: 4 of 4/.test(rep), 'report counts lessons');
+  ok(/Keep learning/.test($('#v-summary').textContent), 'keep learning box');
+  ok($$('#v-summary .lcard').length >= 1, 'recommended lessons shown: ' + $$('#v-summary .lcard').length);
   ok(!/[\u2013\u2014]/.test(rep), 'report has no dashes');
   await click($('[data-act="copy"]'), 'copy');
   await flush();
@@ -287,6 +321,8 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   const w2 = boot({ motion: false, lang: 'tl' });
   ok(w2.document.documentElement.classList.contains('nomo'), 'reduced motion class');
   ok(/Taglish/.test(w2.document.querySelector('#setsum').textContent), 'saved language restored');
+  w2.document.querySelector('#b-learn').click(); await flush();
+  ok(w2.document.querySelector('#v-learn .lcard b').textContent === w2.SKV_LESSONS.lessons[0].title.tl, 'lessons follow Taglish');
 
   /* every image the story names exists */
   const imgs = new Set(['look-court', 'logo-emblem', 'logo-wordmark', 'logo-lockup']);

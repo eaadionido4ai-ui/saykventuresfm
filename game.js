@@ -3,6 +3,7 @@
 {
   'use strict';
   const S = window.SKV;
+  const LSN = window.SKV_LESSONS || { lessons: [], guide: null };
   const TEST = !!window.SKV_TEST;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -30,6 +31,8 @@
   const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const cfg = { role: store.get('role', 'guard'), lang: store.get('lang', 'en'), meters: store.get('meters', true), motion: store.get('motion', !reduced) };
   const roleOf = () => S.roles.find((r) => r.id === cfg.role) || S.roles[0];
+  const lessonsDone = new Set(store.get('lessons', []));
+  const saveLessons = () => store.set('lessons', Array.from(lessonsDone));
   const L = (v) => {
     if (v == null) return '';
     const s = typeof v === 'string' ? v : (v[cfg.lang] || v.en || '');
@@ -67,7 +70,7 @@
 
   function show(v) {
     cur = v;
-    ['start', 'brief', 'look', 'talk', 'link', 'debrief', 'summary', 'about'].forEach((x) => { $('#v-' + x).hidden = x !== v; });
+    ['start', 'learn', 'lesson', 'brief', 'look', 'talk', 'link', 'debrief', 'summary', 'about'].forEach((x) => { $('#v-' + x).hidden = x !== v; });
     const playing = ['brief', 'look', 'talk', 'link', 'debrief'].includes(v);
     $('#clock').hidden = !playing;
     if (G) $('#clock').textContent = clockText();
@@ -85,9 +88,59 @@
   }
   function renderSetSum() {
     $('#setsum').innerHTML = [roleOf().label, cfg.lang === 'tl' ? 'Taglish' : 'English', cfg.meters ? 'Training mode' : 'Field mode', cfg.motion ? 'Full motion' : 'Reduced motion']
-      .map((x) => '<span>' + esc(x) + '</span>').join('');
+      .map((x) => '<span>' + esc(x) + '</span>').join('') + '<button class="lnk" data-open="setup">Change setup</button>';
+    $('#b-learn').textContent = 'Learn PFA first (' + lessonsDone.size + ' of ' + LSN.lessons.length + ')';
     const inProgress = G && Object.keys(G.triage).length > 0;
     $('#b-begin').textContent = inProgress ? 'Continue' : 'Begin briefing';
+  }
+
+  /* LEARN: the four PFA lessons and the pocket guide */
+  let curLesson = null, qPick = null;
+  const lcard = (l) => '<button class="lcard' + (lessonsDone.has(l.id) ? ' done' : '') + '" data-lesson="' + l.id + '"><span class="lnum">' + esc(l.number) + '</span><span><b>' + esc(L(l.title)) + '</b><em>' + esc(L(l.subtitle)) + '</em></span><span class="ltime">' + (lessonsDone.has(l.id) ? 'Done' : esc(l.duration)) + '</span></button>';
+  function renderLearn() {
+    const n = LSN.lessons.length, d = LSN.lessons.filter((l) => lessonsDone.has(l.id)).length;
+    $('#v-learn').innerHTML = '<div class="learn"><div class="lhead"><p class="lbl">Training module</p><h1>Learn PFA</h1><p class="lead">Four short lessons on psychological first aid for campus staff. Each one ends with a quick check.</p>' +
+      '<div class="meter-row"><span class="bar5" style="flex:1"><i style="width:' + (n ? d / n * 100 : 0) + '%"></i></span><b>' + d + ' of ' + n + ' done</b></div></div>' +
+      '<div class="lessons">' + LSN.lessons.map(lcard).join('') + '</div>' +
+      '<div class="row"><button class="btn" data-act="practice">Practice in the scenario</button><button class="btn sec" id="b-guide2">Open the pocket guide</button></div></div>';
+  }
+  function openLesson(id) { curLesson = id; qPick = null; renderLesson(); show('lesson'); }
+  function renderLesson() {
+    const ls = LSN.lessons, i = ls.findIndex((x) => x.id === curLesson), l = ls[i];
+    if (!l) return;
+    const q = l.check, picked = qPick == null ? null : q.options[qPick], solved = !!(picked && picked.ok), next = ls[i + 1];
+    $('#v-lesson').innerHTML = '<div class="lesson"><div class="row"><button class="lnk" data-go="learn">All lessons</button></div>' +
+      '<div class="lhead"><p class="lbl">Lesson ' + esc(l.number) + ' of ' + ls.length + ' · ' + esc(l.duration) + (lessonsDone.has(l.id) ? ' · Done' : '') + '</p><h1>' + esc(L(l.title)) + '</h1><p class="lead">' + esc(L(l.subtitle)) + '</p></div>' +
+      '<div class="box"><p>' + esc(L(l.summary)) + '</p></div>' +
+      (l.points.length ? '<div class="points">' + l.points.map((p) => '<div class="point"><span class="ptag">' + esc(L(p.tag)) + '</span><h3>' + esc(L(p.heading)) + '</h3><p>' + esc(L(p.body)) + '</p></div>').join('') + '</div>' : '') +
+      (l.compare.length ? '<div class="cmps">' + l.compare.map((c) => '<div class="cmp"><div class="no"><span class="lbl">Avoid</span><p>' + esc(L(c.avoid)) + '</p></div><div class="yes"><span class="lbl">Try instead</span><p>' + esc(L(c.use)) + '</p></div><p class="hint">' + esc(L(c.why)) + '</p></div>').join('') + '</div>' : '') +
+      '<div class="box"><h2>Quick check</h2><p>' + esc(L(q.q)) + '</p><div class="chs" role="group" aria-label="Quick check">' +
+      q.options.map((o, k) => '<button class="ch" data-q="' + k + '" aria-pressed="' + (qPick === k) + '"' + (solved ? ' disabled' : '') + '><span class="key">' + 'ABC'[k] + '</span><span>' + esc(L(o.text)) + '</span></button>').join('') + '</div>' +
+      (picked ? '<div class="fb ' + (picked.ok ? 'good' : 'bad') + '"><h3>' + (picked.ok ? 'Correct' : 'Not quite') + '</h3><p>' + esc(L(picked.why)) + '</p>' + (picked.ok ? '<p class="hint">Lesson complete.</p>' : '<p class="hint">Try the other answer.</p>') + '</div>' : '') + '</div>' +
+      '<div class="row">' + (next ? '<button class="btn" data-lesson="' + next.id + '">Next lesson</button><button class="lnk" data-act="practice">Practice in the scenario</button>' : '<button class="btn" data-act="practice">Practice in the scenario</button><button class="lnk" data-go="learn">All lessons</button>') + '</div></div>';
+  }
+  function answer(k) {
+    const l = LSN.lessons.find((x) => x.id === curLesson); if (!l) return;
+    qPick = k;
+    if (l.check.options[k] && l.check.options[k].ok) { lessonsDone.add(l.id); saveLessons(); renderSetSum(); }
+    renderLesson();
+  }
+  function openGuide() {
+    const g = LSN.guide; if (!g) return;
+    layer('<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="gd-t">' + sheetHead('gd-t', 'PFA pocket guide') +
+      '<ol class="tsteps">' + g.steps.map((x) => '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>').join('') + '</ol>' +
+      '<div class="fb good"><h3>Helpful habits</h3><ul class="clean">' + g.helpful.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      '<div class="fb bad"><h3>Trigger risks to avoid</h3><ul class="clean">' + g.avoid.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      '<button class="btn" data-close>Back</button></section></div>');
+  }
+  function recommend() {
+    const ids = new Set();
+    const urgent = S.people.find((p) => p.triage === 'medical');
+    if (urgent && ((G.started[0] && G.started[0] !== urgent.id) || (G.triage[urgent.id] && G.triage[urgent.id] !== 'medical'))) ids.add('pfa_foundations');
+    if (S.people.some((p) => G.triage[p.id] && G.triage[p.id] !== p.triage)) ids.add('reading_cues');
+    if (S.people.some((p) => G.res[p.id] && G.res[p.id].path.some((x) => !x.good))) ids.add('trigger_watch');
+    if (S.people.reduce((n, p) => n + (G.res[p.id] ? G.res[p.id].tools.filter((t) => !t.notNeeded).length : 0), 0) < 2) ids.add('grounding_care');
+    return LSN.lessons.filter((l) => ids.has(l.id));
   }
 
   /* BRIEF: what happened, your role, who you noticed, your task */
@@ -107,7 +160,8 @@
         '</div><div class="callout">' + ICON.eye + '<p>' + esc(B.discreet) + '</p></div><p class="ainote">' + esc(B.aiNote) + '</p></section>',
       () => '<section class="bcard"><h2>Your task</h2><ol class="tsteps">' + B.steps.map((x) => '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>').join('') + '</ol>' +
         '<div><p class="lbl">Help on site</p><ul class="res">' + S.stations.filter((x) => x.id !== 'none').map((x) => '<li>' + esc(x.name) + '</li>').join('') + '</ul></div>' +
-        '<div><p class="lbl">How you will be assessed</p><ul class="clean">' + B.assessed.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul></div></section>'
+        '<div><p class="lbl">How you will be assessed</p><ul class="clean">' + B.assessed.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' +
+        '<p class="hint">New to PFA? <button class="lnk" data-go="learn">Take the four short lessons first</button></p></section>'
     ];
     const last = bstep === BN - 1;
     $('#v-brief').innerHTML = '<div class="prog">' + prog(0) + '</div><div class="brief"><div class="bhead"><h1>Incident briefing</h1><span class="lbl">' + (bstep + 1) + ' of ' + BN + '</span><button class="lnk" data-act="observe">Skip</button></div>' +
@@ -475,7 +529,8 @@
     const out = ['SayKventures FM · ' + S.scenario.title, 'Date: ' + new Date().toLocaleDateString() + ' · Role: ' + roleOf().label + ' · ' + (cfg.lang === 'tl' ? 'Taglish' : 'English') + ' · ' + (cfg.meters ? 'Training mode' : 'Field mode'),
       'Triage calls right: ' + S.people.filter((p) => G.triage[p.id] === p.triage).length + ' of ' + S.people.length,
       'First person approached: ' + (first ? first.short : 'none') + (first && urgent && first.id !== urgent.id ? ' (' + urgent.short + ' should come first)' : ''),
-      'Helpful responses: ' + all.filter((x) => x.good).length + ' of ' + all.length, ''];
+      'Helpful responses: ' + all.filter((x) => x.good).length + ' of ' + all.length,
+      'Lessons completed: ' + LSN.lessons.filter((l) => lessonsDone.has(l.id)).length + ' of ' + LSN.lessons.length, ''];
     S.people.forEach((p) => {
       const r = G.res[p.id];
       if (!r) { out.push(p.name + ': not reached'); return; }
@@ -507,6 +562,7 @@
       '<li>Not everyone needs PFA. A short, respectful check-in is enough for people who are coping.</li>' +
       '<li>Calm, honest and unhurried works. No orders to calm down, no promises you cannot keep, no pushing for details.</li>' +
       '<li>Link, do not take over. Walk people to the help they need, and know the limits of your role.</li></ul></div>' +
+      (function () { const rec = recommend(); return '<div class="box"><h2>Keep learning</h2>' + (rec.length ? '<p class="hint">Based on this run, these lessons will help most.</p><div class="lessons">' + rec.map(lcard).join('') + '</div>' : '<p>You handled the key points well. Revisit any lesson at any time.</p>') + '<div class="row"><button class="lnk" data-go="learn">All lessons</button></div></div>'; })() +
       '<div class="box"><h2>Your report</h2><p class="hint">Stays on this device unless you copy it. No names are included.</p><textarea class="rep" id="rep" readonly>' + esc(report()) + '</textarea>' +
       '<div class="row"><button class="btn sec" data-act="copy">Copy report</button></div></div>' +
       '<div class="row"><button class="btn" data-act="again">Play again</button><button class="lnk" data-go="start">Back to start</button></div></div>';
@@ -538,11 +594,13 @@
     if (cur === 'brief') renderBrief();
     if (cur === 'talk' && T && !T.picked && !T.esc && !typing) renderActs();
     if (cur === 'look' && G) renderLookPanel();
+    if (cur === 'learn') renderLearn();
+    if (cur === 'lesson') renderLesson();
   }
   function openBreathing(done) {
     const p = T.p; const timers = []; let stopped = false;
     layer('<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="br-t">' + sheetHead('br-t', 'Breathe together with ' + p.short) +
-      '<p class="hint">Breathe slowly with the circle: in for 4, out for 6. Your calm pace helps ' + esc(p.pr[1]) + ' match it.</p>' +
+      '<p class="hint">Breathe slowly with the circle: in for 4, hold for 2, out for 4. Your calm pace helps ' + esc(p.pr[1]) + ' match it.</p>' +
       '<div class="breath" id="br" aria-hidden="true"></div><p class="bigtxt" id="brt" aria-live="polite">Get ready...</p>' +
       '<div class="row" style="justify-content:center"><button class="btn" id="br-done" disabled>Done</button><button class="lnk" data-close>Cancel</button></div></section></div>',
     () => { stopped = true; timers.forEach(clearTimeout); });
@@ -552,11 +610,15 @@
       c.style.transitionDuration = '4s'; c.classList.add('in'); t.textContent = 'Breathe in...';
       timers.push(setTimeout(() => {
         if (stopped) return;
-        c.style.transitionDuration = '6s'; c.classList.remove('in'); t.textContent = 'And out, slowly...';
-        timers.push(setTimeout(() => { n += 1; b.disabled = false; if (n >= 3) { t.textContent = 'Well done. Notice the slower breaths.'; return; } cycle(); }, 6000));
+        t.textContent = 'Hold...';
+        timers.push(setTimeout(() => {
+          if (stopped) return;
+          c.style.transitionDuration = '4s'; c.classList.remove('in'); t.textContent = 'And out, slowly...';
+          timers.push(setTimeout(() => { n += 1; b.disabled = false; if (n >= 3) { t.textContent = 'Well done. Notice the slower breaths.'; return; } cycle(); }, 4000));
+        }, 2000));
       }, 4000));
     };
-    if (!cfg.motion || TEST) { t.textContent = 'Breathe in for 4, out for 6. Repeat three times.'; b.disabled = false; }
+    if (!cfg.motion || TEST) { t.textContent = 'Breathe in for 4, hold for 2, out for 4. Repeat three times.'; b.disabled = false; }
     else timers.push(setTimeout(cycle, 600));
     b.addEventListener('click', () => { closeLayer(); done(); });
   }
@@ -586,16 +648,19 @@
   /* events */
   document.addEventListener('click', (e) => {
     if (e.target.classList && e.target.classList.contains('scrim')) { closeLayer(); return; }
-    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-link],[data-cfg],[data-close],[data-bstep],#b-begin,#b-trans,#vn');
+    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],#b-begin,#b-trans,#b-guide,#b-guide2,#vn');
     if (!t) return;
     const d = t.dataset;
     if (t.id === 'b-begin') { const fresh = !G || !Object.keys(G.triage).length; if (!G) newGame(); if (fresh) openBrief(0); else { renderLook(); show('look'); } return; }
     if (t.id === 'b-trans') { if (G) openTranscript(); return; }
+    if (t.id === 'b-guide' || t.id === 'b-guide2') { openGuide(); return; }
+    if (d.lesson) { openLesson(d.lesson); return; }
+    if (d.q !== undefined) { answer(Number(d.q)); return; }
     if (t.id === 'vn') { if (typing) typing.fin(); return; }
     if (d.close !== undefined) { closeLayer(); return; }
     if (d.cfg) { setCfg(d.cfg, JSON.parse(d.val)); return; }
     if (d.bstep) { if (!t.disabled) { bstep = Math.max(0, Math.min(BN - 1, bstep + Number(d.bstep))); renderBrief(); toTop(); } return; }
-    if (d.go) { if (d.go === 'start' && cur === 'talk') stopTyping(); show(d.go); return; }
+    if (d.go) { closeLayer(); if (d.go === 'start' && cur === 'talk') stopTyping(); if (d.go === 'learn') renderLearn(); show(d.go); return; }
     if (d.open === 'setup') { openSetup(); return; }
     if (d.sel !== undefined) { selectPerson(d.sel); return; }
     if (d.tri) { if (sel && !G.triage[sel]) { G.triage[sel] = d.tri; tick(1); $('#lclock').textContent = clockText(); updPins(); renderLookPanel(); } return; }
@@ -613,6 +678,7 @@
       case 'court': sel = null; renderLook(); show('look'); break;
       case 'observe': sel = null; renderLook(); show('look'); break;
       case 'brief': openBrief(0); break;
+      case 'practice': { const going = G && Object.keys(G.triage).length; if (!G) newGame(); if (going) { sel = null; renderLook(); show('look'); } else openBrief(0); break; }
       case 'summary': renderSummary(); break;
       case 'copy': copyReport(t); break;
       case 'again': newGame(); renderLook(); show('look'); break;

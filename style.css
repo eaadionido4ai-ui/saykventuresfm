@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ico{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);display:grid;place-items:center;padding:0}
 .ico svg{width:20px;height:20px}
 @media(max-width:520px){.brand span{display:none}}
+@media(max-width:430px){.brand small{display:none}}
 
 main{max-width:1180px;margin:0 auto;padding:14px max(12px,3vw) 48px}
 .view{animation:fin .45s ease both}
@@ -216,3 +217,30 @@ textarea.rep{width:100%;min-height:150px;font:14px/1.45 ui-monospace,Menlo,monos
 .bnav{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
 .ainote{font-size:12.5px;color:var(--muted)}
+
+/* learn */
+.learn,.lesson{max-width:860px;margin:0 auto;display:grid;gap:16px}
+.lessons{display:grid;gap:10px}
+.lcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border:2px solid var(--ink);border-bottom-width:4px;border-radius:16px;padding:12px 14px;min-height:72px}
+.lcard:hover{background:var(--och-s)}
+.lnum{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--och-s);border:2px solid var(--ink);font:800 18px/1 Rubik,system-ui,sans-serif}
+.lcard.done .lnum{background:var(--grn-s)}
+.lcard b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:17px;line-height:1.2}
+.lcard em{display:block;font-style:normal;color:var(--muted);font-size:14px;margin-top:3px}
+.ltime{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.lcard.done .ltime{color:var(--grn-i)}
+.lhead{display:grid;gap:8px}
+.lhead h1{font-size:clamp(28px,4.5vw,40px)}
+.points{display:grid;gap:10px}
+@media(min-width:700px){.points{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.point{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.point h3{font-size:17px}
+.ptag{justify-self:start;font-size:12.5px;font-weight:700;background:var(--teal-s);color:#1E4A55;border-radius:999px;padding:2px 10px}
+.cmps{display:grid;gap:10px}
+.cmp{display:grid;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+@media(min-width:700px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp .hint{grid-column:1/-1}}
+.cmp .no,.cmp .yes{border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+.cmp .no{background:var(--red-s)}.cmp .yes{background:var(--grn-s)}
+.ch[aria-pressed=true]{background:var(--teal-s);border-color:var(--teal)}
+.ch[disabled]{cursor:default}
+.bar5{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar5 i{display:block;height:100%;background:var(--grn)}
