@@ -61,13 +61,14 @@
     return ((hh + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' PM' : ' AM');
   };
   const tick = (n) => { G.min += n; $('#clock').textContent = clockText(); };
-  const prog = (step) => ['Look', 'Listen', 'Link', 'Debrief'].map((n, i) => '<div class="' + (i < step ? 'done' : i === step ? 'on' : '') + '"><i></i>' + n + '</div>').join('');
+  const prog = (step) => ['Brief', 'Look', 'Listen', 'Link', 'Debrief'].map((n, i) => '<div class="' + (i < step ? 'done' : i === step ? 'on' : '') + '"><i></i>' + n + '</div>').join('');
   const label = (p) => (G && G.triage[p.id] ? p.short : p.tag);
+  const AI = '<span class="ai">AI-generated</span>';
 
   function show(v) {
     cur = v;
-    ['start', 'look', 'talk', 'link', 'debrief', 'summary', 'about'].forEach((x) => { $('#v-' + x).hidden = x !== v; });
-    const playing = ['look', 'talk', 'link', 'debrief'].includes(v);
+    ['start', 'brief', 'look', 'talk', 'link', 'debrief', 'summary', 'about'].forEach((x) => { $('#v-' + x).hidden = x !== v; });
+    const playing = ['brief', 'look', 'talk', 'link', 'debrief'].includes(v);
     $('#clock').hidden = !playing;
     if (G) $('#clock').textContent = clockText();
     $('#b-trans').hidden = !(G && G.trans.length && playing);
@@ -86,16 +87,43 @@
     $('#setsum').innerHTML = [roleOf().label, cfg.lang === 'tl' ? 'Taglish' : 'English', cfg.meters ? 'Training mode' : 'Field mode', cfg.motion ? 'Full motion' : 'Reduced motion']
       .map((x) => '<span>' + esc(x) + '</span>').join('');
     const inProgress = G && Object.keys(G.triage).length > 0;
-    $('#b-begin').textContent = inProgress ? 'Continue' : 'Begin';
+    $('#b-begin').textContent = inProgress ? 'Continue' : 'Begin briefing';
   }
+
+  /* BRIEF: what happened, your role, who you noticed, your task */
+  let bstep = 0;
+  const BN = 4;
+  function renderBrief() {
+    const B = S.scenario.briefing, r = roleOf();
+    const intro = r.intro[cfg.lang] || r.intro.en;
+    const cards = [
+      () => '<section class="bcard split"><div class="stage court" aria-hidden="true"><div class="cam" style="--z:1.06;--fx:45%;--fy:55%"><div class="sway" style="--sd:13s;--sa:.25%"><img class="shot on" src="img/look-court.webp" alt=""></div></div><div class="vig"></div>' + AI + '</div>' +
+        '<div style="display:grid;gap:10px"><h2>What happened</h2><p>' + esc(B.situation) + '</p><dl class="facts">' + B.facts.map((f) => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl></div></section>',
+      () => '<section class="bcard"><h2>Your role</h2><p class="you-are">' + esc(r.you) + '</p><p>' + esc(r.desc) + ' ' + esc(r.strength) + '</p>' +
+        '<div class="say"><span class="lbl">When you approach someone, you introduce yourself:</span><p>"' + esc(intro) + '"</p></div>' +
+        '<div class="row"><button class="lnk" data-open="setup">Change your role or language</button></div></section>',
+      () => '<section class="bcard"><h2>Who you have noticed</h2><p>' + esc(B.noticed) + '</p><div class="seen">' +
+        S.people.map((p) => '<figure><div class="ph"><img src="img/seen-' + p.id + '.webp" alt="' + esc(p.tag) + '"></div><figcaption><b>' + esc(p.tag) + '</b>' + esc(p.seen) + '</figcaption></figure>').join('') +
+        '</div><div class="callout">' + ICON.eye + '<p>' + esc(B.discreet) + '</p></div><p class="ainote">' + esc(B.aiNote) + '</p></section>',
+      () => '<section class="bcard"><h2>Your task</h2><ol class="tsteps">' + B.steps.map((x) => '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>').join('') + '</ol>' +
+        '<div><p class="lbl">Help on site</p><ul class="res">' + S.stations.filter((x) => x.id !== 'none').map((x) => '<li>' + esc(x.name) + '</li>').join('') + '</ul></div>' +
+        '<div><p class="lbl">How you will be assessed</p><ul class="clean">' + B.assessed.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul></div></section>'
+    ];
+    const last = bstep === BN - 1;
+    $('#v-brief').innerHTML = '<div class="prog">' + prog(0) + '</div><div class="brief"><div class="bhead"><h1>Incident briefing</h1><span class="lbl">' + (bstep + 1) + ' of ' + BN + '</span><button class="lnk" data-act="observe">Skip</button></div>' +
+      cards[bstep]() + '<div class="bnav"><button class="btn sec" data-bstep="-1"' + (bstep === 0 ? ' disabled' : '') + '>Back</button><span class="dots" aria-hidden="true">' +
+      Array.from({ length: BN }, (_, i) => '<i class="' + (i === bstep ? 'on' : '') + '"></i>').join('') + '</span>' +
+      (last ? '<button class="btn" data-act="observe">Start observing</button>' : '<button class="btn" data-bstep="1">Next</button>') + '</div></div>';
+  }
+  function openBrief(step) { bstep = step || 0; renderBrief(); show('brief'); }
 
   /* LOOK */
   function renderLook() {
     const v = $('#v-look');
-    v.innerHTML = '<div class="prog">' + prog(0) + '</div><div class="grid2"><div class="stcol"><div class="stage court" id="court">' +
+    v.innerHTML = '<div class="prog">' + prog(1) + '</div><div class="grid2"><div class="stcol"><div class="stage court" id="court">' +
       '<div class="cam" id="lcam"><div class="sway" style="--sd:12s;--sa:.22%"><img class="shot on" src="img/look-court.webp" alt="The Covered Court ten minutes after the earthquake">' +
       S.people.map((p, i) => '<button class="pin' + (p.pin.x > 70 ? ' r' : '') + '" style="--x:' + p.pin.x + '%;--y:' + p.pin.y + '%" data-sel="' + p.id + '"><b>' + (i + 1) + '</b><span></span></button>').join('') +
-      '</div></div><div class="vig"></div><div class="chip tl"><span><small id="lclock">' + clockText() + '</small>Covered Court</span></div></div></div>' +
+      '</div></div><div class="vig"></div>' + AI + '<div class="chip tl"><span><small id="lclock">' + clockText() + '</small>Covered Court</span></div></div></div>' +
       '<div class="panel" id="lpanel"></div></div>';
     updPins(); renderLookPanel(); applyLookCam();
   }
@@ -124,7 +152,7 @@
     const el = $('#lpanel'); const p = sel && P(sel);
     const allDone = S.people.every((q) => G.res[q.id]);
     if (!p) {
-      el.innerHTML = '<div class="box"><h2>Look</h2><p>' + esc(L(S.scenario.brief)) + '</p><p class="hint">Tap a person on the photo, or pick from the list.</p></div>' +
+      el.innerHTML = '<div class="box"><h2>Look</h2><p>' + esc(S.scenario.briefing.lookHint) + '</p><div class="row"><button class="lnk" data-act="brief">Read the briefing again</button></div></div>' +
         '<div class="plist">' + S.people.map((q, i) => '<button class="pbtn' + (G.res[q.id] ? ' done' : '') + '" data-sel="' + q.id + '"><span class="n">' + (i + 1) + '</span><span>' + esc(label(q)) + '<em>' + esc(status(q)) + '</em></span></button>').join('') + '</div>' +
         (allDone ? '<div class="row"><button class="btn" data-act="summary">See your scenario debrief</button></div>' : '');
       return;
@@ -235,7 +263,7 @@
     G.trans.push({ k: 'sep', text: p.name + ' · ' + clockText() });
     show('talk');
     $('#b-trans').hidden = false;
-    $('#t-prog').innerHTML = prog(1);
+    $('#t-prog').innerHTML = prog(2);
     $('#t-name').textContent = p.name; $('#t-name').style.setProperty('--nc', p.color);
     $('#t-role').textContent = p.role;
     $('#t-cover').hidden = true;
@@ -374,8 +402,8 @@
   function renderLink() {
     const p = T.p, sh = focus();
     show('link');
-    $('#v-link').innerHTML = '<div class="prog">' + prog(2) + '</div><div class="grid2"><div class="stcol"><div class="stage" aria-hidden="true">' +
-      '<div class="cam" style="--z:1.08;--fx:' + sh.fx + '%;--fy:' + sh.fy + '%"><div class="sway" style="--sd:10s;--sa:.2%"><img class="shot on" src="' + IMG(sh.img) + '" alt=""></div></div><div class="vig"></div>' +
+    $('#v-link').innerHTML = '<div class="prog">' + prog(3) + '</div><div class="grid2"><div class="stcol"><div class="stage" aria-hidden="true">' +
+      '<div class="cam" style="--z:1.08;--fx:' + sh.fx + '%;--fy:' + sh.fy + '%"><div class="sway" style="--sd:10s;--sa:.2%"><img class="shot on" src="' + IMG(sh.img) + '" alt=""></div></div><div class="vig"></div>' + AI +
       '<div class="chip tl"><span><small>' + clockText() + '</small>' + esc(p.short) + '</span></div></div></div>' +
       '<div class="panel"><div class="box"><h2>Link ' + esc(p.short) + '</h2><p>Where will you connect ' + esc(p.pr[1]) + ' next?</p>' +
       '<div class="cards" role="group" aria-label="Where to link">' + S.stations.map((s) => '<button class="card" data-link="' + s.id + '" aria-pressed="false"><b>' + esc(s.name) + '</b><span>' + esc(s.desc) + '</span></button>').join('') + '</div>' +
@@ -426,7 +454,7 @@
       .concat(r.tools.filter((x) => x.notNeeded).map((x) => fill(S.tools[x.id].label, p) + ' (not needed)'));
     const st = r.link && S.stations.find((s) => s.id === r.link);
     const allDone = S.people.every((q) => G.res[q.id]);
-    $('#v-debrief').innerHTML = '<div class="prog">' + prog(3) + '</div><div class="grid2"><div class="panel">' +
+    $('#v-debrief').innerHTML = '<div class="prog">' + prog(4) + '</div><div class="grid2"><div class="panel">' +
       '<div class="box"><div class="head"><div class="por"><img class="on" src="' + IMG('p-' + id + '-' + r.face) + '" alt=""></div><div><h2>' + esc(p.name) + '</h2><span class="tag ' + o.k + '">' + esc(o.label) + '</span></div></div>' +
       (r.late ? '<div class="fb bad"><p>You reached ' + esc(p.short) + ' after ' + r.late + ' other conversation' + (r.late > 1 ? 's' : '') + '. Bleeding and dizziness should come first.</p></div>' : '') +
       '<p><b>Your call in Look:</b> ' + (call ? esc(S.triage[call]) + (call === p.triage ? ' (right call)' : ' (best: ' + esc(S.triage[p.triage]) + ')') : 'none') + '</p></div>' +
@@ -497,7 +525,7 @@
   const sheetHead = (id, title) => '<span class="grab"></span><div class="row" style="justify-content:space-between"><h2 id="' + id + '">' + esc(title) + '</h2><button class="ico" data-close aria-label="Close">' + ICON.x + '</button></div>';
   function openSetup() {
     layer('<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="su-t">' + sheetHead('su-t', 'Your setup') +
-      '<div><p class="lbl" id="l-role">Your role</p><div class="opts" role="radiogroup" aria-labelledby="l-role">' + S.roles.map((r) => opt('role', r.id, r.label)).join('') + '</div><p class="hint" id="roledesc" style="margin-top:8px">' + esc(roleOf().desc) + '</p></div>' +
+      '<div><p class="lbl" id="l-role">Your responder role</p><div class="opts" role="radiogroup" aria-labelledby="l-role">' + S.roles.map((r) => opt('role', r.id, r.label)).join('') + '</div><p class="hint" id="roledesc" style="margin-top:8px">' + esc(roleOf().you + ' ' + roleOf().desc) + '</p></div>' +
       '<div><p class="lbl" id="l-lang">Spoken lines</p><div class="opts" role="radiogroup" aria-labelledby="l-lang">' + opt('lang', 'en', 'English') + opt('lang', 'tl', 'Taglish') + '</div></div>' +
       '<div><p class="lbl" id="l-met">Meters</p><div class="opts" role="radiogroup" aria-labelledby="l-met">' + opt('meters', true, 'Training mode: show') + opt('meters', false, 'Field mode: hide') + '</div></div>' +
       '<div><p class="lbl" id="l-mo">Motion</p><div class="opts" role="radiogroup" aria-labelledby="l-mo">' + opt('motion', true, 'Full motion') + opt('motion', false, 'Reduced motion') + '</div></div>' +
@@ -506,7 +534,8 @@
   function setCfg(k, v) {
     cfg[k] = v; store.set(k, v); applyCfg();
     $$('#layer .opt').forEach((b) => { if (b.dataset.cfg === k) b.setAttribute('aria-checked', String(JSON.parse(b.dataset.val) === v)); });
-    const rd = $('#roledesc'); if (rd) rd.textContent = roleOf().desc;
+    const rd = $('#roledesc'); if (rd) rd.textContent = roleOf().you + ' ' + roleOf().desc;
+    if (cur === 'brief') renderBrief();
     if (cur === 'talk' && T && !T.picked && !T.esc && !typing) renderActs();
     if (cur === 'look' && G) renderLookPanel();
   }
@@ -557,14 +586,15 @@
   /* events */
   document.addEventListener('click', (e) => {
     if (e.target.classList && e.target.classList.contains('scrim')) { closeLayer(); return; }
-    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-link],[data-cfg],[data-close],#b-begin,#b-trans,#vn');
+    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-link],[data-cfg],[data-close],[data-bstep],#b-begin,#b-trans,#vn');
     if (!t) return;
     const d = t.dataset;
-    if (t.id === 'b-begin') { if (!G) newGame(); renderLook(); show('look'); return; }
+    if (t.id === 'b-begin') { const fresh = !G || !Object.keys(G.triage).length; if (!G) newGame(); if (fresh) openBrief(0); else { renderLook(); show('look'); } return; }
     if (t.id === 'b-trans') { if (G) openTranscript(); return; }
     if (t.id === 'vn') { if (typing) typing.fin(); return; }
     if (d.close !== undefined) { closeLayer(); return; }
     if (d.cfg) { setCfg(d.cfg, JSON.parse(d.val)); return; }
+    if (d.bstep) { if (!t.disabled) { bstep = Math.max(0, Math.min(BN - 1, bstep + Number(d.bstep))); renderBrief(); toTop(); } return; }
     if (d.go) { if (d.go === 'start' && cur === 'talk') stopTyping(); show(d.go); return; }
     if (d.open === 'setup') { openSetup(); return; }
     if (d.sel !== undefined) { selectPerson(d.sel); return; }
@@ -581,6 +611,8 @@
       case 'finish': finish(); break;
       case 'restart': { const tr = T.tries + 1; startTalk(T.p.id); T.tries = tr; break; }
       case 'court': sel = null; renderLook(); show('look'); break;
+      case 'observe': sel = null; renderLook(); show('look'); break;
+      case 'brief': openBrief(0); break;
       case 'summary': renderSummary(); break;
       case 'copy': copyReport(t); break;
       case 'again': newGame(); renderLook(); show('look'); break;

@@ -9,10 +9,11 @@ A full-motion prototype of one SayKventures psychological first aid (PFA) traini
 
 ## How it plays
 
-1. **Look.** Study the court photo, tap each person, read the cues, and make a triage call: urgent medical aid, PFA, or coping.
-2. **Listen.** Choose what to say (A, B or C) and use actions without words: water, a quieter spot, breathing together, grounding, or sitting quietly.
-3. **Link.** Connect the person to first aid, the info and headcount desk, the quiet corner, the guidance counselor, or no referral.
-4. **Debrief.** See what helped, what made it harder, and how distress and trust moved. A scenario debrief and a copyable report close the session.
+1. **Brief.** An incident briefing in four short cards: what happened, your responder role, the four people you have noticed, and your task and how you will be assessed.
+2. **Look.** Study the court photo, tap each person, read the cues, and make a triage call: urgent medical aid, PFA, or coping.
+3. **Listen.** Choose what to say (A, B or C) and use actions without words: water, a quieter spot, breathing together, grounding, or sitting quietly.
+4. **Link.** Connect the person to first aid, the info and headcount desk, the quiet corner, the guidance counselor, or no referral.
+5. **Debrief.** See what helped, what made it harder, and how distress and trust moved. A scenario debrief and a copyable report close the session.
 
 Training mode shows the meters and allows another try after a poor response. Field mode hides the meters, so players read the person instead. Spoken lines come in English or Taglish.
 
@@ -20,13 +21,12 @@ Training mode shows the meters and allows another try after a poor response. Fie
 
 | File | What it holds | About how big |
 |---|---|---|
-| `index.html` | Page shell, start and About screens | 114 lines |
-| `style.css` | The whole look, including the motion | 185 lines |
-| `game.js` | The engine: Look, Listen, Link, Debrief | 600 lines |
-| `story.js` | Every word: dialogue, cues, feedback, effects | 470 lines |
-| `img/` | 14 scene photos, 16 mood portraits, logos (WebP) | 1.9 MB |
+| `index.html` | Page shell, start and About screens | 116 lines |
+| `style.css` | The whole look, including the motion | 218 lines |
+| `game.js` | The engine: Brief, Look, Listen, Link, Debrief | 633 lines |
+| `story.js` | Every word: briefing, dialogue, cues, feedback, effects | 504 lines |
+| `img/` | 14 scene photos, 16 mood portraits, 4 briefing crops, logos (WebP) | 2 MB |
 | `VOICEOVER.md` | Recording script and specs, generated from `story.js` | |
-| `SHOTLIST.md` | Ready-to-paste Google Flow prompts for the full-motion clips (`node tools/shot-list.js`) | 23 clips |
 | `tests/smoke.js` | Plays all four conversations in both languages | |
 
 Story edits touch only `story.js`. Look changes touch only `style.css`. This keeps each edit small.
@@ -53,7 +53,7 @@ After editing, run `npm test` (needs `npm install` once), and `npm run voice` to
 
 1. `node --check` on `game.js` and `story.js`
 2. Em dash and en dash scan (none allowed)
-3. `node tests/smoke.js` (457 checks)
+3. `node tests/smoke.js` (485 checks)
 
 ## Credits and notes
 
@@ -61,7 +61,7 @@ Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Sci
 
 - SayKventures: Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna. Working name; a name check is still pending.
 - Look, Listen, Link follows *Psychological First Aid: Guide for Field Workers* (World Health Organization, War Trauma Foundation and World Vision International, 2011).
-- The people and places are AI-generated images made for this prototype. They do not show real people.
+- The scene and character pictures are AI-generated to depict the emotions and visual cues a responder may see on the scene, so players can practice spotting them and shaping their response. Every character is fictional. A small "AI-generated" label sits on each scene photo, and the start screen, briefing and About page explain why.
 - Privacy: nothing leaves the player's device. Settings stay in the browser; the report is shared only if the player copies it. No names are collected (RA 10173).
 - Status: prototype, subject for code and content validation.
 

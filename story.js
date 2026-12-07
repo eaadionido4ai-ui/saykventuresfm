@@ -14,17 +14,47 @@ window.SKV = {
     brief: {
       en: "It is 9:42 AM, ten minutes after a magnitude 6.2 earthquake shook the academic buildings. Students and staff have gathered at the Covered Court. Aftershocks are still possible. Look around first and decide who needs help most, then listen and link.",
       tl: "9:42 AM, sampung minuto matapos ang magnitude 6.2 na lindol. Nagtipon ang mga estudyante at staff sa Covered Court. Posible pa ang aftershocks. Tumingin muna sa paligid at alamin kung sino ang uunahin, saka makinig at i-link sila sa tamang tulong."
+    },
+    /* the incident briefing shown before Look; narration stays in English */
+    briefing: {
+      situation: "At 9:32 AM, a magnitude 6.2 earthquake shook the campus for about 40 seconds. Classes were evacuated, and students and staff have gathered at the Covered Court, the designated evacuation area.",
+      facts: [
+        ["Time now", "9:42 AM, ten minutes after the shaking"],
+        ["Where", "Covered Court, the evacuation area"],
+        ["Hazard", "Aftershocks are still possible"],
+        ["Buildings", "Not yet inspected. No one goes back inside"],
+        ["Updates", "Phone signal is down. News comes by radio"]
+      ],
+      noticed: "From where you stand, four people catch your eye. Some may be hurt, some deeply shaken, and some may be coping well.",
+      discreet: "Check on them discreetly. Watch from a short distance without staring or crowding them, and decide what each person needs before you approach.",
+      steps: [
+        ["Look", "Observe each person and make a call: urgent medical aid, psychological first aid (PFA), or coping and monitor only."],
+        ["Listen", "Approach calmly, introduce yourself and listen. Use your words and simple actions such as water, a quieter spot or breathing together."],
+        ["Link", "Connect each person to the help they need, or let them be if they are coping."]
+      ],
+      assessed: [
+        "Your call for each person: medical aid, PFA, or coping",
+        "Who you go to first",
+        "What you say and do, and how it changes their distress and trust",
+        "Where you link each person"
+      ],
+      lookHint: "Observe each person from where you are. Tap someone to look closer, then make your call before you approach.",
+      aiNote: "These pictures are AI-generated to show the emotions and visual cues you may meet on the scene, so you can practice reading them. Everyone here is fictional."
     }
   },
 
   roles: [
-    { id: "guard", label: "Security guard", desc: "You were posted at the main gate when the shaking stopped.",
+    { id: "guard", label: "Security guard", you: "You are a campus security guard on duty.", strength: "Your uniform makes you a calm, visible safety figure. People look to you for direction.",
+      desc: "You were posted at the main gate when the shaking stopped.",
       intro: { en: "I'm one of the campus security officers on duty.", tl: "Isa po ako sa mga campus security officer na naka-duty ngayon." } },
-    { id: "faculty", label: "Faculty", desc: "You led your class out of the building and down to the court.",
+    { id: "faculty", label: "Faculty", you: "You are a faculty member.", strength: "Students and colleagues know you, and a familiar, steady face helps people settle.",
+      desc: "You led your class out of the building and down to the court.",
       intro: { en: "I'm a faculty member here on campus.", tl: "Isa po akong guro dito sa campus." } },
-    { id: "admin", label: "Admin staff", desc: "You keep the head count and the emergency contact list.",
+    { id: "admin", label: "Admin staff", you: "You are part of the campus admin staff.", strength: "You know where verified updates and headcounts come from, so you can link people to real information.",
+      desc: "You keep the head count and the emergency contact list.",
       intro: { en: "I'm with the campus admin staff helping coordinate today.", tl: "Kasama po ako sa campus admin staff na tumutulong mag-coordinate ngayon." } },
-    { id: "facilities", label: "Facilities staff", desc: "You know every quiet corner, water station and exit on campus.",
+    { id: "facilities", label: "Facilities staff", you: "You are part of the campus facilities team.", strength: "You can quickly find a quiet spot, water or a chair for someone who needs it.",
+      desc: "You know every quiet corner, water station and exit on campus.",
       intro: { en: "I'm part of the campus facilities team, looking out for everyone.", tl: "Kasama po ako sa facilities team dito sa campus." } }
   ],
 
@@ -66,6 +96,7 @@ window.SKV = {
   people: [
     {
       id: "ben", name: "Kuya Ben", short: "Kuya Ben", role: "Maintenance technician", tag: "Man by the gate",
+      seen: "Holding one arm close against his body",
       pr: ["he", "him", "his"], color: "#F8DCC6",
       pin: { x: 11.4, y: 46.4 }, zoom: { x: 11.5, y: 60 },
       triage: "medical",
@@ -170,6 +201,7 @@ window.SKV = {
 
     {
       id: "mateo", name: "Mateo Cruz", short: "Mateo", role: "2nd-year student", tag: "Student pacing",
+      seen: "One hand pressed to his chest",
       pr: ["he", "him", "his"], color: "#D6E2F3",
       pin: { x: 51.8, y: 49 }, zoom: { x: 51.8, y: 60 },
       triage: "pfa",
@@ -273,6 +305,7 @@ window.SKV = {
 
     {
       id: "clara", name: "Prof. Clara", short: "Prof. Clara", role: "Senior faculty member", tag: "Faculty on the bleachers",
+      seen: "Sitting alone, very still",
       pr: ["she", "her", "her"], color: "#E4DAF0",
       pin: { x: 92.8, y: 49 }, zoom: { x: 92, y: 56 },
       triage: "pfa",
@@ -374,6 +407,7 @@ window.SKV = {
 
     {
       id: "aira", name: "Aira Santos", short: "Aira", role: "Student council officer", tag: "Student marshal at the bench",
+      seen: "Tending to a classmate",
       pr: ["she", "her", "her"], color: "#D3ECE6",
       pin: { x: 33.9, y: 52 }, zoom: { x: 31, y: 62 },
       triage: "coping",

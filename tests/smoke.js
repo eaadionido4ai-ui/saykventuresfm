@@ -76,7 +76,7 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
 
   /* start */
   ok(vis('start'), 'start visible');
-  ok($('#b-begin').textContent === 'Begin', 'begin label');
+  ok($('#b-begin').textContent === 'Begin briefing', 'begin label');
   ok($$('#setsum span').length === 4, 'setup summary');
   dashFree('start');
   await click($('[data-open="setup"]'), 'open setup');
@@ -87,9 +87,34 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   await click($('#layer .btn[data-close]'), 'close setup');
   ok(!$('#layer').innerHTML, 'setup closed');
 
-  /* look */
+  /* brief */
+  ok(!!$('#v-start .ai'), 'AI label on start photo');
   await click($('#b-begin'), 'begin');
+  ok(vis('brief'), 'briefing visible');
+  ok(/What happened/.test($('#v-brief').textContent) && $$('#v-brief .facts div').length === 5, 'briefing card 1');
+  ok(!!$('#v-brief .ai'), 'AI label on briefing photo');
+  ok($('#v-brief [data-bstep="-1"]').disabled, 'back disabled on first card');
+  await click($('#v-brief [data-bstep="1"]'), 'next 1');
+  ok(/You are a faculty member\./.test($('#v-brief').textContent), 'role sentence follows setup');
+  ok(/I'm a faculty member here on campus\./.test($('#v-brief .say').textContent), 'role intro shown');
+  await click($('[data-open="setup"]'), 'setup from briefing');
+  await click(d.querySelector('#layer [data-cfg="role"][data-val=\'"guard"\']'), 'role guard');
+  ok(/You are a campus security guard on duty\./.test($('#roledesc').textContent), 'setup shows you-are sentence');
+  ok(/security guard on duty/.test($('#v-brief').textContent), 'briefing follows role change');
+  await click(d.querySelector('#layer [data-cfg="role"][data-val=\'"faculty"\']'), 'role faculty');
+  await click($('#layer .btn[data-close]'), 'close setup');
+  await click($('#v-brief [data-bstep="1"]'), 'next 2');
+  ok($$('#v-brief .seen figure').length === 4, 'four people noticed');
+  ok(/AI-generated to show the emotions and visual cues/.test($('#v-brief .ainote').textContent) && /fictional/.test($('#v-brief .ainote').textContent), 'AI note explains purpose');
+  await click($('#v-brief [data-bstep="1"]'), 'next 3');
+  ok(/How you will be assessed/.test($('#v-brief').textContent), 'assessment listed');
+  await click($('#v-brief [data-bstep="-1"]'), 'back 1');
+  ok($$('#v-brief .seen figure').length === 4, 'back goes to card 3');
+  await click($('#v-brief [data-bstep="1"]'), 'next again');
+  await click($('#v-brief .bnav [data-act="observe"]'), 'start observing');
+  /* look */
   ok(vis('look'), 'look visible');
+  ok(!!$('#court .ai'), 'AI label on court photo');
   ok($$('#court .pin').length === 4, 'four pins');
   ok($$('#lpanel .pbtn').length === 4, 'people list');
   ok(!$('#clock').hidden, 'clock shown');
@@ -119,6 +144,10 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   dashFree('ben debrief');
   await click($('#v-debrief [data-act="court"]'), 'back to court');
   ok(d.querySelector('#court .pin[data-sel="ben"]').classList.contains('done'), 'ben pin done');
+  await click($('#lpanel [data-act="brief"]'), 'read briefing again');
+  ok(vis('brief') && /1 of 4/.test($('#v-brief .bhead').textContent), 'briefing reopens at card 1');
+  await click($('#v-brief .bhead [data-act="observe"]'), 'skip briefing');
+  ok(vis('look'), 'back to look after skip');
 
   /* Mateo: tools, escalation, restart, good path */
   await triage('mateo', 'pfa');
