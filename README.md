@@ -1,6 +1,6 @@
 # SayKventures FM
 
-A full-motion prototype of one SayKventures psychological first aid (PFA) training scenario for campus staff. The people on screen react as you talk with them: the camera leans in when they speak, the photo changes as their mood shifts, and the handheld sway settles as their distress drops.
+A full-motion prototype of one SayKventures scenario, a **Training Practice for Mental Wellness-centric Emergency Response** for campus staff. The people on screen react as you talk with them: the camera leans in when they speak, the photo changes as their mood shifts, and the handheld sway settles as their distress drops.
 
 **Scenario:** After the Big Shake. A magnitude 6.2 earthquake, ten minutes later, at the Covered Court.
 **People you meet:** Kuya Ben (maintenance technician, injured), Mateo Cruz (student, acute panic), Prof. Clara (faculty, quiet shock), Aira Santos (student marshal, coping well).
@@ -9,9 +9,9 @@ A full-motion prototype of one SayKventures psychological first aid (PFA) traini
 
 ## How it plays
 
-The home screen has five buttons, like the other CREDO games: **Learn PFA**, **Incident brief**, **Start training**, **Credits** and **About**. Each part stands on its own.
+The home screen has five buttons, like the other CREDO games: **Learning module**, **Incident brief**, **Start training**, **Credits** and **About**. Each part stands on its own.
 
-1. **Learn PFA** (learning module). Four short lessons from the original SayKventures, each ending with a quick check. A pocket guide is also available during training, behind the book icon.
+1. **Learning module.** Four short lessons from the original SayKventures, each ending with a quick check. A pocket guide is also available during training, behind the book icon.
 2. **Incident brief** (walkthrough). Four short cards: what happened, your responder role, the four people you have noticed, and your task with how you will be assessed.
 3. **Start training** (training module). The scenario itself:
    - **Look.** Study the court photo, tap each person, read the cues, and make a call: urgent medical aid, PFA, or coping.
@@ -29,7 +29,7 @@ Training mode shows the meters and allows another try after a poor response. Fie
 | `style.css` | The whole look, including the motion | 271 lines |
 | `game.js` | The engine: Learn, Brief, Look, Listen, Link, Debrief | 706 lines |
 | `story.js` | Every word: briefing, dialogue, cues, feedback, effects | 504 lines |
-| `lessons.js` | The four Learn PFA lessons and the pocket guide, in English and Taglish | 458 lines |
+| `lessons.js` | The four lessons of the learning module and the pocket guide, in English and Taglish | 458 lines |
 | `img/` | 14 scene photos, 16 mood portraits, 4 briefing crops, logos (WebP) | 2 MB |
 | `VOICEOVER.md` | Recording script and specs, generated from `story.js` | |
 | `tests/smoke.js` | Plays all four conversations in both languages | |
@@ -58,13 +58,14 @@ After editing, run `npm test` (needs `npm install` once), and `npm run voice` to
 
 1. `node --check` on `game.js` and `story.js`
 2. Em dash and en dash scan (none allowed)
-3. `node tests/smoke.js` (534 checks)
+3. `node tests/smoke.js` (535 checks)
 
 ## Credits and notes
 
 Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI).
 
 - SayKventures: Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna. Working name; a name check is still pending.
+- A practice tool, not a certification: the game draws on psychological first aid (PFA) principles, but playing it does not make anyone a PFA provider, counselor or mental health professional.
 - Look, Listen, Link follows *Psychological First Aid: Guide for Field Workers* (World Health Organization, War Trauma Foundation and World Vision International, 2011).
 - The scene and character pictures are AI-generated to depict the emotions and visual cues a responder may see on the scene, so players can practice spotting them and shaping their response. Every character is fictional. A small "AI-generated" label sits on each scene photo, and the start screen, briefing and About page explain why.
 - Privacy: nothing leaves the player's device. Settings stay in the browser; the report is shared only if the player copies it. No names are collected (RA 10173).

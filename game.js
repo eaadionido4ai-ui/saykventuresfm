@@ -103,7 +103,7 @@
   const lcard = (l) => '<button class="lcard' + (lessonsDone.has(l.id) ? ' done' : '') + '" data-lesson="' + l.id + '"><span class="lnum">' + esc(l.number) + '</span><span><b>' + esc(L(l.title)) + '</b><em>' + esc(L(l.subtitle)) + '</em></span><span class="ltime">' + (lessonsDone.has(l.id) ? 'Done' : esc(l.duration)) + '</span></button>';
   function renderLearn() {
     const n = LSN.lessons.length, d = LSN.lessons.filter((l) => lessonsDone.has(l.id)).length;
-    $('#v-learn').innerHTML = '<div class="learn"><div class="row"><button class="lnk" data-go="start">Home</button></div><div class="lhead"><p class="lbl">Learning module</p><h1>Learn PFA</h1><p class="lead">Four short lessons on psychological first aid for campus staff. Each one ends with a quick check.</p>' +
+    $('#v-learn').innerHTML = '<div class="learn"><div class="row"><button class="lnk" data-go="start">Home</button></div><div class="lhead"><h1>Learning module</h1><p class="lead">Four short lessons for mental wellness-centric emergency response, drawn from the principles of psychological first aid (PFA). Each one ends with a quick check.</p><p class="hint">These lessons introduce the basics. They are not formal PFA training or a certification.</p>' +
       '<div class="meter-row"><span class="bar5" style="flex:1"><i style="width:' + (n ? d / n * 100 : 0) + '%"></i></span><b>' + d + ' of ' + n + ' done</b></div></div>' +
       '<div class="lessons">' + LSN.lessons.map(lcard).join('') + '</div>' +
       '<div class="row"><button class="btn" data-act="tobrief">Next: incident brief</button><button class="btn sec" id="b-guide2">Pocket guide</button><button class="lnk" data-go="start">Home</button></div></div>';
@@ -131,7 +131,7 @@
   }
   function openGuide() {
     const g = LSN.guide; if (!g) return;
-    layer('<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="gd-t">' + sheetHead('gd-t', 'PFA pocket guide') +
+    layer('<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="gd-t">' + sheetHead('gd-t', 'Pocket guide') +
       '<ol class="tsteps">' + g.steps.map((x) => '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>').join('') + '</ol>' +
       '<div class="fb good"><h3>Helpful habits</h3><ul class="clean">' + g.helpful.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
       '<div class="fb bad"><h3>Trigger risks to avoid</h3><ul class="clean">' + g.avoid.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
@@ -165,7 +165,7 @@
       () => '<section class="bcard"><h2>Your task</h2><ol class="tsteps">' + B.steps.map((x) => '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>').join('') + '</ol>' +
         '<div><p class="lbl">Help on site</p><ul class="res">' + S.stations.filter((x) => x.id !== 'none').map((x) => '<li>' + esc(x.name) + '</li>').join('') + '</ul></div>' +
         '<div><p class="lbl">How you will be assessed</p><ul class="clean">' + B.assessed.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' +
-        '<p class="hint">New to PFA? <button class="lnk" data-go="learn">Learn PFA first</button></p></section>'
+        '<p class="hint">New to this? <button class="lnk" data-go="learn">Open the learning module first</button></p></section>'
     ];
     const last = bstep === BN - 1;
     if (last) store.set('briefSeen', true);
