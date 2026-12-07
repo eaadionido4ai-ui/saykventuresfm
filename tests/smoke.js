@@ -1,4 +1,5 @@
-/* jsdom smoke test for SayKventures FM: plays all four conversations, both languages, both modes. */
+/* jsdom smoke test for SayKventures FM: plays the earthquake's four conversations in both languages and modes,
+   then the typhoon and fire incidents, their separate saves and the picture stand-ins. */
 const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
@@ -7,6 +8,9 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<sc
 const storySrc = fs.readFileSync(path.join(ROOT, 'story.js'), 'utf8');
 const gameSrc = fs.readFileSync(path.join(ROOT, 'game.js'), 'utf8');
 const lessonSrc = fs.readFileSync(path.join(ROOT, 'lessons.js'), 'utf8');
+/* every story file named in index.html, in page order */
+const storyFiles = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<script src="(story[^"]*\.js)"><\/script>/g) || []).map((t) => t.match(/src="([^"]+)"/)[1]);
+const storyAll = storyFiles.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 
 let pass = 0, fail = 0;
 const errors = [];
@@ -20,7 +24,7 @@ function boot(lsInit) {
   const w = dom.window;
   if (lsInit) Object.entries(lsInit).forEach(([k, v]) => w.localStorage.setItem('skvfm.' + k, JSON.stringify(v)));
   w.SKV_TEST = true;
-  w.eval(storySrc);
+  w.eval(storyAll);
   w.eval(lessonSrc);
   w.eval(gameSrc);
   return w;
@@ -33,7 +37,7 @@ function bootRaw(raw) {
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://example.test/', virtualConsole: vc, pretendToBeVisual: true });
   const w = dom.window;
   Object.entries(raw).forEach(([k, v]) => w.localStorage.setItem(k, v));
-  w.SKV_TEST = true; w.eval(storySrc); w.eval(lessonSrc); w.eval(gameSrc);
+  w.SKV_TEST = true; w.eval(storyAll); w.eval(lessonSrc); w.eval(gameSrc);
   return w;
 }
 
@@ -106,8 +110,8 @@ function bootRaw(raw) {
   const eqCard = () => $('#v-scen [data-scen="quake"]');
   ok(!!eqCard() && /After the Big Shake/.test(eqCard().textContent), 'earthquake scenario ready');
   ok(eqCard().classList.contains('sel') && /Selected/.test(eqCard().textContent), 'earthquake selected by default');
-  ok($$('#v-scen .scard.soon[aria-disabled="true"]').length === 2, 'two scenarios coming soon');
-  ok(/Super Typhoon & Flash Flood/.test($('#v-scen').textContent) && /Science Wing Fire & Smoke Evacuation/.test($('#v-scen').textContent), 'coming soon scenarios named');
+  ok($$('#v-scen .scard.ready').length === 3 && $$('#v-scen .scard.soon').length === 0, 'all three scenarios ready');
+  ok(/Super Typhoon & Flash Flood/.test($('#v-scen').textContent) && /Science Wing Fire & Smoke Evacuation/.test($('#v-scen').textContent), 'typhoon and fire scenarios named');
   ok(/Not started/.test(eqCard().querySelector('.sprog').textContent) && eqCard().querySelector('.scta span').textContent === 'Start', 'scenario not started yet');
   ok($('#hero-k').textContent === 'Scenario 01 · Earthquake' && $('#hero-t').textContent === 'After the Big Shake', 'home shows the selected incident');
   dashFree('scenarios');
@@ -161,8 +165,8 @@ function bootRaw(raw) {
   ok(!$('#v-brief .prog'), 'brief stands apart from the training steps');
   /* the brief starts with the same incident list, coming soon included */
   ok(/Choose an incident/.test($('#v-brief').textContent), 'brief opens with the incident list');
-  ok(!!$('#v-brief [data-scen="quake"][data-mode="brief"]') && $$('#v-brief .scard.soon[aria-disabled="true"]').length === 2, 'brief: earthquake ready, typhoon and fire coming soon');
-  ok(/Super Typhoon & Flash Flood/.test($('#v-brief').textContent) && /Science Wing Fire/.test($('#v-brief').textContent), 'brief names the coming incidents');
+  ok(!!$('#v-brief [data-scen="quake"][data-mode="brief"]') && $$('#v-brief .scard.ready').length === 3, 'brief: all three incidents can be read');
+  ok(/Super Typhoon & Flash Flood/.test($('#v-brief').textContent) && /Science Wing Fire/.test($('#v-brief').textContent), 'brief names the typhoon and fire incidents');
   ok($('#v-brief [data-scen="quake"] .scta span').textContent === 'Read the brief', 'brief card offers to read');
   dashFree('brief list');
   await click($('#v-brief [data-scen="quake"]'), 'pick the earthquake brief');
@@ -467,6 +471,274 @@ function bootRaw(raw) {
     ok(/1 of 4|0 of 4/.test(q('#v-scen [data-scen="quake"] .sprog').textContent), 'scenario card shows progress');
     await go3(q('#v-scen [data-scen="quake"]'));
     ok(!q('#v-talk').hidden, 'scenario card returns to the conversation');
+  }
+
+  /* typhoon and fire: same steps, their own people and saves, labelled stand-ins until the pictures arrive */
+  {
+    const t = boot();
+    const td = t.document;
+    const q = (s) => td.querySelector(s);
+    const qq = (s) => Array.from(td.querySelectorAll(s));
+    const vis2 = (id) => !q('#v-' + id).hidden;
+    const go4 = async (el, msg) => { ok(!!el, 'exists: ' + msg); if (el) { el.click(); await flush(); } };
+    const PK = t.SKV.scenarios;
+    const PP = (sid, pid) => PK[sid].people.find((p) => p.id === pid);
+    const st = () => t.SKVFM.state;
+    const roleIntro = () => { const r = t.SKV.roles.find((x) => x.id === st().cfg.role); return r.intro[st().cfg.lang]; };
+    const btnFor = (sid, pid, node, cid) => {
+      const c = PP(sid, pid).nodes[node].choices.find((x) => x.id === cid);
+      const txt = c.say[st().cfg.lang].replace('{ROLE_INTRO}', roleIntro());
+      return qq('#t-acts .ch').find((b) => b.textContent.includes(txt));
+    };
+    const line = (sid, pid, node) => { const n = PP(sid, pid).nodes[node]; const say = n.end ? n.variants[0].say : n.say; return say[st().cfg.lang].replace('{ROLE_INTRO}', roleIntro()); };
+    const lineIs2 = (sid, pid, node) => ok(q('#t-line') && q('#t-line').textContent === line(sid, pid, node), 'line shown for ' + pid + '.' + node);
+    const say2 = async (sid, pid, node, cid) => { await go4(btnFor(sid, pid, node, cid), 'choice ' + cid); ok(!!q('#t-acts [data-act="next"]'), 'continue after ' + cid); };
+    const next2 = async () => go4(q('#t-acts [data-act="next"]'), 'continue');
+    const shotOn = (name) => qq('#stage .shot.on').some((i) => (i.getAttribute('src') || '').includes(name));
+    const tri2 = async (pid, call) => {
+      await go4(q('#court .pin[data-sel="' + pid + '"]'), 'pin ' + pid);
+      await go4(q('#lpanel [data-tri="' + call + '"]'), 'call ' + call + ' for ' + pid);
+      ok(!!q('#lpanel .fb'), 'triage feedback for ' + pid);
+    };
+    const link2 = async (station, head) => {
+      await go4(q('#v-link [data-link="' + station + '"]'), 'station ' + station);
+      ok(q('#linkfb h3') && q('#linkfb h3').textContent === head, 'link verdict ' + head + ' got ' + (q('#linkfb h3') || {}).textContent);
+      await go4(q('#linkfb [data-act="finish"]'), 'see debrief');
+      ok(vis2('debrief'), 'debrief shown');
+    };
+    const noDash = (where) => ok(!/[\u2013\u2014]/.test(td.body.textContent), 'no em or en dash in rendered text: ' + where);
+    const decode = (src) => decodeURIComponent(String(src).replace(/^data:image\/svg\+xml;charset=utf-8,/, ''));
+    const fail = (el) => el.dispatchEvent(new t.Event('error'));
+
+    ok(!!PK && !!PK.typhoon && !!PK.fire, 'typhoon and fire story files load');
+    await go4(q('#b-train'), 'training');
+    const tyCard = () => q('#v-scen [data-scen="typhoon"]');
+    ok(/Pictures to come/.test(tyCard().textContent) && /4 people to check/.test(tyCard().textContent), 'typhoon card: people and pictures note');
+    ok(/Not started yet/.test(tyCard().textContent) && tyCard().querySelector('.scta span').textContent === 'Start', 'typhoon not started');
+    noDash('scenario list');
+    await go4(tyCard(), 'start the typhoon');
+    ok(vis2('look') && st().cfg.scen === 'typhoon', 'typhoon look');
+    ok(JSON.parse(t.localStorage.getItem('skvfm.scen')) === 'typhoon', 'typhoon remembered');
+    ok(qq('#court .pin').length === 4 && /Main Gate and Gym/.test(q('#court .chip').textContent), 'four people at the Main Gate and Gym');
+    const lookImg = q('#court img.shot');
+    ok(lookImg.getAttribute('src') === 'img/look-typhoon.webp', 'typhoon look picture named');
+    fail(lookImg);
+    ok(/^data:image\/svg\+xml/.test(lookImg.getAttribute('src')) && lookImg.dataset.ph === 'look-typhoon', 'missing look picture gets a stand-in');
+    ok(/Picture to come/.test(decode(lookImg.getAttribute('src'))) && /img\/look-typhoon\.webp/.test(decode(lookImg.getAttribute('src'))), 'stand-in names the picture to add');
+    ok(q('#court').classList.contains('ph'), 'AI label hidden while a stand-in shows');
+    ok(t.SKVFM_PH('p-roberto-angry') !== t.SKVFM_PH('p-roberto-calm') && /angry/.test(decode(t.SKVFM_PH('p-roberto-angry'))), 'face stand-ins name the emotion');
+    ok(!/[\u2013\u2014]/.test(decode(t.SKVFM_PH('roberto-angry'))), 'stand-ins have no dashes');
+    ok(q('#lpanel').textContent.includes('Look · 0 of 4'), 'nobody checked yet');
+
+    /* Toby: urgent care first, no conversation */
+    await tri2('toby', 'medical');
+    ok(q('#lpanel .fb').classList.contains('good'), 'toby right call');
+    ok(!q('#lpanel [data-talk="toby"]') && /Get help for Toby/.test((q('#lpanel [data-linkonly="toby"]') || {}).textContent || ''), 'toby: get help, no talk');
+    await go4(q('#lpanel [data-linkonly="toby"]'), 'get help for toby');
+    ok(vis2('link'), 'toby link view');
+    ok(!!q('#v-link .prog .skip') && /Listen/.test(q('#v-link .prog .skip').textContent), 'Listen marked as skipped');
+    ok(/inhaler is empty/.test(q('#v-link .callout').textContent), 'what you see when you reach toby');
+    ok(qq('#v-link .card').length === 5 && /check breathing/.test(q('#v-link [data-link="first_aid"]').textContent), 'typhoon help stations');
+    ok(q('#v-link .stage img.shot').getAttribute('src') === 'img/toby-scene.webp', 'toby scene picture named');
+    await link2('first_aid', 'Best link');
+    ok(q('#v-debrief .tag').textContent === 'Got urgent care' && q('#v-debrief .tag').classList.contains('good'), 'toby outcome: ' + q('#v-debrief .tag').textContent);
+    ok(!q('#v-debrief svg.spark') && /No conversation needed/.test(q('#v-debrief').textContent), 'look-and-link debrief');
+    ok(qq('#v-debrief .cues li, #v-debrief ul.clean li').length >= 3, 'what you noticed listed');
+    ok(q('#v-debrief [data-act="court"]').textContent === 'Back to the gym', 'back to the gym');
+    noDash('toby debrief');
+    await go4(q('#v-debrief [data-act="court"]'), 'back to the gym');
+    ok(q('#court .pin[data-sel="toby"]').classList.contains('done'), 'toby done');
+
+    /* Mang Roberto: first misstep can be repaired, a second one there ends the talk */
+    await tri2('roberto', 'pfa');
+    await go4(q('#lpanel [data-talk="roberto"]'), 'talk to roberto');
+    ok(vis2('talk') && q('#t-name').textContent === 'Mang Roberto', 'talking with mang roberto');
+    lineIs2('typhoon', 'roberto', 'r_approach');
+    ok(shotOn('roberto-angry') && qq('#t-acts .tool').length === 3, 'roberto angry at the gate, three tools');
+    await say2('typhoon', 'roberto', 'r_approach', 'r1_bad_power'); await next2();
+    ok(q('#t-cover').hidden, 'no walk-away on the first misstep');
+    lineIs2('typhoon', 'roberto', 'r_escalated');
+    await say2('typhoon', 'roberto', 'r_escalated', 'r_esc_bad'); await next2();
+    ok(!q('#t-cover').hidden && /Mang Roberto pushed past you/.test(q('#t-cover').textContent), 'second misstep: he walks away');
+    await go4(q('#t-acts [data-act="restart"]'), 'try again');
+    lineIs2('typhoon', 'roberto', 'r_approach');
+    await go4(q('#t-acts [data-tool="quiet_spot"]'), 'quieter spot');
+    ok(/drier, quieter corner/.test(q('#t-note').textContent), 'typhoon quiet spot reaction');
+    await say2('typhoon', 'roberto', 'r_approach', 'r1_good'); await next2();
+    lineIs2('typhoon', 'roberto', 'r_middle'); ok(shotOn('roberto-anxious'), 'anxious shot');
+    await go4(q('#t-acts [data-tool="water"]'), 'water');
+    await say2('typhoon', 'roberto', 'r_middle', 'r2_good'); await next2();
+    lineIs2('typhoon', 'roberto', 'r_closing'); ok(shotOn('roberto-calm'), 'calm shot');
+    fail(q('#stage .shot.on'));
+    ok(q('#stage').classList.contains('ph') && /Mang Roberto/.test(decode(q('#stage .shot.on').getAttribute('src'))), 'talk stand-in names the person');
+    await go4(q('#t-acts [data-act="tolink"]'), 'to link');
+    ok(!q('#v-link .prog .skip'), 'Listen not skipped after a conversation');
+    await link2('info_desk', 'Best link');
+    ok(q('#v-debrief .tag').textContent === 'Settled and linked', 'roberto outcome: ' + q('#v-debrief .tag').textContent);
+    ok(!!q('#v-debrief svg.spark'), 'roberto sparkline');
+    noDash('roberto debrief');
+    await go4(q('#v-debrief [data-act="court"]'), 'back');
+
+    /* Ate Liza in Taglish, with typhoon grounding lines */
+    await go4(q('[data-open="setup"]'), 'setup');
+    await go4(td.querySelector('#layer [data-cfg="lang"][data-val=\'"tl"\']'), 'taglish');
+    ok(/Main Gate when the floodwater/.test(q('#roledesc').textContent), 'role on the scene follows the typhoon');
+    await go4(q('#layer .btn[data-close]'), 'close');
+    await tri2('liza', 'pfa');
+    await go4(q('#lpanel [data-talk="liza"]'), 'talk to liza');
+    lineIs2('typhoon', 'liza', 'l_approach');
+    await go4(q('#t-acts [data-tool="grounding"]'), 'grounding');
+    ok(/ilaw ng gym/.test(q('#gr-body').textContent), 'grounding lines from the gym, in Taglish');
+    for (let i = 0; i < t.SKV.grounding.length; i++) await go4(q('#gr-next'), 'grounding step ' + (i + 1));
+    await say2('typhoon', 'liza', 'l_approach', 'l1_good'); await next2();
+    lineIs2('typhoon', 'liza', 'l_middle');
+    await say2('typhoon', 'liza', 'l_middle', 'l2_good'); await next2();
+    lineIs2('typhoon', 'liza', 'l_closing');
+    await go4(q('#t-acts [data-act="tolink"]'), 'to link');
+    await link2('info_desk', 'Best link');
+    ok(q('#v-debrief .tag').classList.contains('good'), 'liza settled: ' + q('#v-debrief .tag').textContent);
+    noDash('liza debrief tl');
+
+    /* Sir Dante: coping, a short check-in */
+    await go4(q('#v-debrief [data-act="court"]'), 'back');
+    await tri2('dante', 'coping');
+    ok(/Check in with Sir Dante/.test(q('#lpanel [data-linkonly="dante"]').textContent), 'dante: check in');
+    await go4(q('#lpanel [data-linkonly="dante"]'), 'check in with dante');
+    ok(/Check in with Sir Dante/.test(q('#v-link h2').textContent) && q('#v-link .kick').textContent === 'Check in', 'check-in view');
+    await link2('none', 'Best link');
+    ok(q('#v-debrief .tag').textContent === 'Checked in, coping well', 'dante outcome');
+    ok(!!q('#v-debrief [data-act="summary"]'), 'scene report offered after all four');
+    await go4(q('#v-debrief [data-act="summary"]'), 'typhoon scene report');
+    ok(q('#v-summary h1').textContent === 'The gym is calmer.', 'typhoon headline: ' + q('#v-summary h1').textContent);
+    ok(/Right priority/.test(q('#v-summary .tiles').textContent), 'toby first was the right priority');
+    ok(qq('#v-summary .medal:not(.off)').length === 4, 'all four medals: ' + qq('#v-summary .medal:not(.off)').length);
+    ok(/Anger often hides fear/.test(q('#v-summary').textContent) && !/A wound that keeps bleeding/.test(q('#v-summary').textContent), 'typhoon lessons in the report');
+    const rep2 = q('#rep').value;
+    ok(/SayKventures FM · Super Typhoon & Flash Flood/.test(rep2) && /Toby Lim: Got urgent care\. Link: First aid station\./.test(rep2) && /Mang Roberto: Settled and linked\. Distress/.test(rep2), 'typhoon report');
+    ok(!/[\u2013\u2014]/.test(rep2), 'typhoon report has no dashes');
+    ok(!!q('#v-summary [data-go="scen"]'), 'try another scenario offered');
+    noDash('typhoon summary');
+    ok(!!t.localStorage.getItem('skvfm.save.typhoon') && !t.localStorage.getItem('skvfm.save'), 'typhoon saved in its own slot');
+
+    /* fire: wrong call, late link, two-strike rule, and leaving mid-talk */
+    await go4(q('#v-summary [data-go="scen"]'), 'scenario list');
+    ok(/4 of 4 people checked/.test(tyCard().textContent) && tyCard().querySelector('.scta span').textContent === 'Continue', 'typhoon card keeps its progress');
+    const fiCard = () => q('#v-scen [data-scen="fire"]');
+    ok(/Not started yet/.test(fiCard().textContent), 'fire not started');
+    await go4(fiCard(), 'start the fire');
+    ok(vis2('look') && st().cfg.scen === 'fire' && /Open Assembly Field/.test(q('#court .chip').textContent), 'fire look');
+    ok(!qq('#court .pin.done').length, 'fire starts fresh');
+    await tri2('jomar', 'pfa');
+    await go4(q('#lpanel [data-talk="jomar"]'), 'talk to jomar');
+    lineIs2('fire', 'jomar', 'j_approach');
+    await say2('fire', 'jomar', 'j_approach', PP('fire', 'jomar').nodes.j_approach.choices.find((c) => !c.good).id); await next2();
+    ok(st().T.d >= 98 && q('#t-cover').hidden, 'distress at the top, but a chance to repair');
+    lineIs2('fire', 'jomar', 'j_escalated');
+    await say2('fire', 'jomar', 'j_escalated', PP('fire', 'jomar').nodes.j_escalated.choices[0].id); await next2();
+    lineIs2('fire', 'jomar', 'j_middle');
+    await say2('fire', 'jomar', 'j_middle', PP('fire', 'jomar').nodes.j_middle.choices[0].id); await next2();
+    await go4(q('#t-acts [data-act="tolink"]'), 'to link');
+    await link2('counselor', 'Best link');
+    await go4(q('#v-debrief [data-act="court"]'), 'back to the field');
+    await tri2('nestor', 'coping');
+    ok(q('#lpanel .fb').classList.contains('bad') && /Best call/.test(q('#lpanel .fb').textContent), 'nestor wrong call corrected');
+    await go4(q('#lpanel [data-linkonly="nestor"]'), 'get help for nestor');
+    await link2('first_aid', 'Best link');
+    ok(q('#v-debrief .tag').textContent === 'Got care, but late', 'right help, but late: ' + q('#v-debrief .tag').textContent);
+    ok(/after 1 other person\. Smoke exposure and wheezing should come first\./.test(q('#v-debrief').textContent), 'late warning for nestor');
+    ok(/best: Urgent medical aid first/.test(q('#v-debrief').textContent), 'debrief shows the best call');
+    await go4(q('#v-debrief [data-linkonly="nestor"]'), 'do it again');
+    await link2('quiet_corner', 'Not the best link');
+    ok(q('#v-debrief .tag').textContent === 'Not the right help' && !/other person/.test(q('#v-debrief').textContent), 'replay: wrong help, not counted late');
+    await go4(q('#v-debrief [data-act="court"]'), 'back');
+    await tri2('bea', 'pfa');
+    await go4(q('#lpanel [data-talk="bea"]'), 'talk to bea');
+    await go4(q('#t-acts [data-tool="quiet_spot"]'), 'quieter spot');
+    ok(/shaded trees/.test(q('#t-note').textContent), 'fire quiet spot reaction');
+    const dBea = st().T.d;
+    /* leave mid-conversation, play the earthquake, come back */
+    await go4(q('#b-home'), 'home');
+    ok(q('#hero-k').textContent === 'Scenario 03 · Campus Fire' && /Talking with Bea/.test(q('#cont-t').textContent), 'home shows the fire in progress');
+    ok(/Campus Fire brief|Campus Fire ·/.test(q('#b-brief span').textContent), 'brief row follows the fire');
+    await go4(q('#b-train'), 'training');
+    ok(/2 of 4 people checked/.test(fiCard().textContent), 'fire card progress');
+    await go4(q('#v-scen [data-scen="quake"]'), 'switch to the earthquake');
+    ok(vis2('look') && st().cfg.scen === 'quake' && /Covered Court/.test(q('#court .chip').textContent), 'earthquake look');
+    ok(!qq('#court .pin.done').length && qq('#court .pin').length === 4, 'earthquake has its own fresh progress');
+    ok(q('#court img.shot').getAttribute('src') === 'img/look-court.webp', 'earthquake picture back');
+    await go4(q('#b-home'), 'home');
+    ok(q('#home-bg img').getAttribute('src') === 'img/look-court.webp' && !q('#home-bg').classList.contains('nophoto'), 'home photo follows the earthquake');
+    await go4(q('#b-train'), 'training');
+    await go4(fiCard(), 'back to the fire');
+    ok(vis2('talk') && q('#t-name').textContent === 'Bea Alonzo-Cruz' && st().T.d === dBea, 'fire resumes in the conversation with Bea');
+    ok(q('#t-acts [data-tool="quiet_spot"]').disabled, 'tools used are remembered');
+    await go4(q('#b-home'), 'home');
+    fail(q('#home-bg img'));
+    ok(q('#home-bg').classList.contains('nophoto'), 'home photo hides until the fire picture exists');
+    /* reload */
+    const r = bootRaw(dump(t));
+    const rq = (s) => r.document.querySelector(s);
+    ok(rq('#hero-t').textContent === 'Science Wing Fire & Smoke Evacuation' && /Talking with Bea/.test(rq('#cont-t').textContent), 'after reload: the fire, mid-talk');
+    rq('#b-begin').click(); await flush();
+    ok(!rq('#v-talk').hidden && rq('#t-name').textContent === 'Bea Alonzo-Cruz', 'after reload: back with Bea');
+    rq('#b-home').click(); await flush();
+    rq('#b-train').click(); await flush();
+    ok(/4 of 4 people checked/.test(rq('#v-scen [data-scen="typhoon"]').textContent), 'after reload: typhoon progress kept');
+    /* the typhoon brief */
+    await go4(q('#b-brief'), 'incident brief');
+    await go4(q('#v-brief [data-scen="typhoon"]'), 'typhoon brief');
+    ok(/Scenario 02 · Super Typhoon/.test(q('#v-brief .bhead').textContent) && /Main Gate/.test(q('#v-brief').textContent) && qq('#v-brief .facts div').length === 5, 'typhoon brief card 1');
+    ok(q('#v-brief img.shot').getAttribute('src') === 'img/look-typhoon.webp', 'typhoon brief picture');
+    await go4(q('#v-brief [data-bstep="1"]'), 'next');
+    ok(/floodwater started rising|moved your class into the gym|emergency radio log|dry rooms/.test(q('#v-brief').textContent), 'role on the typhoon scene');
+    await go4(q('#v-brief [data-bstep="1"]'), 'next');
+    ok(qq('#v-brief .seen figure').length === 4 && /placeholders/.test(q('#v-brief .ainote').textContent), 'who you noticed, pictures to come');
+    ok(qq('#v-brief .seen img').some((i) => i.getAttribute('src') === 'img/seen-roberto.webp'), 'seen pictures named');
+    await go4(q('#v-brief [data-bstep="1"]'), 'next');
+    ok(qq('#v-brief .res li').length === 4, 'help stations in the brief');
+    noDash('typhoon brief');
+    await go4(q('#v-brief .bnav [data-act="observe"]'), 'back to training');
+    ok(vis2('look') && st().cfg.scen === 'typhoon', 'brief leads into the typhoon');
+    await go4(q('#b-home'), 'home');
+    ok(/Super Typhoon brief read/.test(q('#b-brief span').textContent), 'typhoon brief marked as read');
+    ok(JSON.parse(t.localStorage.getItem('skvfm.briefs')).includes('typhoon'), 'briefs read are remembered');
+  }
+
+  /* story data for every incident is complete */
+  {
+    const PACKS = Object.assign({ quake: { scenario: S.scenario, people: S.people } }, S.scenarios);
+    const stations = S.stations.map((x) => x.id);
+    const imgList = fs.readFileSync(path.join(ROOT, 'IMAGES.md'), 'utf8');
+    Object.entries(PACKS).forEach(([sid, pk]) => {
+      ok(pk.people.length === 4 && new Set(pk.people.map((p) => p.id)).size === 4, sid + ': four people, unique ids');
+      ok(['medical', 'pfa', 'coping'].every((k) => pk.people.some((p) => p.triage === k)), sid + ': every kind of call is needed');
+      ok(pk.scenario.briefing && pk.scenario.briefing.situation && pk.scenario.briefing.facts.length === 5, sid + ': briefing');
+      ok(Array.isArray(pk.scenario.teaches) && pk.scenario.teaches.length === 4, sid + ': four lessons in the report');
+      ok(pk.scenario.look && pk.scenario.place && pk.scenario.spot && pk.scenario.calm && pk.scenario.needs, sid + ': scene words');
+      pk.people.forEach((p) => {
+        ok(p.cues.length === 3 && ['medical', 'pfa', 'coping'].every((k) => p.triageFb[k]), sid + '/' + p.id + ': cues and call feedback');
+        ok(p.pin.x > 0 && p.pin.x < 100 && p.pin.y > 0 && p.pin.y < 100, sid + '/' + p.id + ': pin on the picture');
+        ok(stations.includes(p.link.ideal) && p.link.ok.every((x) => stations.includes(x)) && p.link.why, sid + '/' + p.id + ': link');
+        ok(p.faces.length > 0 && Object.keys(p.shots).length > 0, sid + '/' + p.id + ': pictures');
+        if (p.talk === false) { ok(!!p.approach && !!p.shots.main, sid + '/' + p.id + ': look and link only'); return; }
+        ok(!!p.nodes[p.start] && p.esc && (typeof p.esc.shot === 'object' ? Object.values(p.esc.shot) : [p.esc.shot]).every((x) => !!p.shots[x]) && p.faces.includes(p.esc.face), sid + '/' + p.id + ': start and walk-away');
+        (p.escFrom || []).forEach((k) => ok(!!p.nodes[k], sid + '/' + p.id + ': escFrom ' + k));
+        Object.entries(p.nodes).forEach(([k, n]) => {
+          (n.end ? n.variants : [n]).forEach((x) => {
+            ok(p.faces.includes(x.face) && !!p.shots[typeof x.shot === 'object' ? Object.values(x.shot)[0] : x.shot], sid + '/' + p.id + '.' + k + ': face and shot');
+            ok(x.say && x.say.en && x.say.tl, sid + '/' + p.id + '.' + k + ': en and tl');
+          });
+          (n.tools || []).forEach((tl) => ok(!!S.tools[tl], sid + '/' + p.id + '.' + k + ': tool ' + tl));
+          (n.choices || []).forEach((c) => { ok(!!p.nodes[c.next] && c.say.en && c.say.tl && c.label && c.fb, sid + '/' + c.id + ': choice complete'); });
+          if (!n.end) ok(n.choices.some((c) => c.good), sid + '/' + p.id + '.' + k + ': a helpful choice exists');
+        });
+      });
+      if (sid !== 'quake') {
+        const names = [pk.scenario.look].concat(...pk.people.map((p) => ['seen-' + p.id].concat(Object.values(p.shots).map((x) => x.img), p.faces.map((f) => 'p-' + p.id + '-' + f))));
+        names.forEach((n) => ok(imgList.includes('`img/' + n + '.webp`'), sid + ': picture listed in IMAGES.md: ' + n));
+      }
+    });
+    storyFiles.forEach((f) => ok(!/[\u2013\u2014]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ' has no em or en dash'));
   }
 
   /* every image the story names exists */

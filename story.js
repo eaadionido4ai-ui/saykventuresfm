@@ -1,4 +1,6 @@
-/* SayKventures FM: story data for "After the Big Shake" (earthquake, Covered Court).
+/* SayKventures FM: story data for "After the Big Shake" (earthquake, Covered Court), plus what all incidents share:
+   the incident list, roles, triage calls, help stations, tools and grounding steps.
+   The typhoon and fire incidents live in story-typhoon.js and story-fire.js.
    Edit the words here; game.js reads this file and never needs to change for story edits.
    Spoken lines have en (English) and tl (Taglish). Narration, cues and feedback are English.
    {ROLE_INTRO} is replaced by the player's role introduction.
@@ -6,19 +8,30 @@
    Voiceover line IDs (for later): <person>.<node> for what the character says,
    and <person>.<node>.<choice id> for what the player says. */
 window.SKV = {
-  version: "0.2.1",
-  /* Every incident in the game. Only "ready" ones can be briefed and played; the rest show as Coming soon.
-     The incident picked in the brief or on the training page carries over to the other. */
+  version: "0.3.0",
+  /* Every incident in the game. Only "ready" ones with story data can be briefed and played; the rest show as Coming soon.
+     The incident picked in the brief or on the training page carries over to the other.
+     note: a short line on the incident card, such as pictures still to come. */
   catalog: [
     { id: "quake", no: "01", kind: "Earthquake", title: "After the Big Shake", meta: "Magnitude 6.2 earthquake · Covered Court evacuation", people: "4 people to check", status: "ready", img: "look-court" },
-    { id: "typhoon", no: "02", kind: "Super Typhoon", title: "Super Typhoon & Flash Flood", meta: "Main Gate & Gym Shelter", status: "soon", art: "typhoon" },
-    { id: "fire", no: "03", kind: "Campus Fire", title: "Science Wing Fire & Smoke Evacuation", meta: "Open Assembly Field", status: "soon", art: "fire" }
+    { id: "typhoon", no: "02", kind: "Super Typhoon", title: "Super Typhoon & Flash Flood", meta: "Flash flood at the Main Gate · Gym shelter", people: "4 people to check", status: "ready", img: "look-typhoon", art: "typhoon", note: "Pictures to come: labelled placeholders for now" },
+    { id: "fire", no: "03", kind: "Campus Fire", title: "Science Wing Fire & Smoke Evacuation", meta: "Stockroom fire · Open Assembly Field", people: "4 people to check", status: "ready", img: "look-fire", art: "fire", note: "Pictures to come: labelled placeholders for now" }
   ],
   scenario: {
     id: "quake",
     title: "After the Big Shake",
     sub: "Magnitude 6.2 earthquake · Covered Court",
     clock: [9, 42],
+    /* the Look picture, where it is, and the words the game uses for it */
+    look: "look-court", lookAlt: "The Covered Court ten minutes after the earthquake",
+    place: "Covered Court", spot: "court", calm: "The court is calmer.", needs: "The court still needs you.",
+    pings: [[51.8, 49], [33.9, 52]], /* the two pulsing markers on the home photo, in percent */
+    teaches: [
+      "Safety and urgent medical needs come first. A wound that keeps bleeding cannot wait.",
+      "Not everyone needs PFA. A short, respectful check-in is enough for people who are coping.",
+      "Calm, honest and unhurried works. No orders to calm down, no promises you cannot keep, no pushing for details.",
+      "Link, do not take over. Walk people to the help they need, and know the limits of your role."
+    ],
     brief: {
       en: "It is 9:42 AM, ten minutes after a magnitude 6.2 earthquake shook the academic buildings. Students and staff have gathered at the Covered Court. Aftershocks are still possible. Look around first and decide who needs help most, then listen and link.",
       tl: "9:42 AM, sampung minuto matapos ang magnitude 6.2 na lindol. Nagtipon ang mga estudyante at staff sa Covered Court. Posible pa ang aftershocks. Tumingin muna sa paligid at alamin kung sino ang uunahin, saka makinig at i-link sila sa tamang tulong."
@@ -120,7 +133,7 @@ window.SKV = {
       },
       stats: { d: 50, t: 45 },
       start: "b1",
-      late: { node: "b_worse", addD: 12, note: "He has been bleeding for a while now." },
+      late: { node: "b_worse", addD: 12, note: "He has been bleeding for a while now." }, lateWhy: "Bleeding and dizziness should come first.",
       link: { ideal: "first_aid", ok: [], why: "Bleeding and dizziness need the first aid station. Staying with him and keeping calm is PFA too, but medical care comes first." },
       place: "By the main gate",
       shots: {

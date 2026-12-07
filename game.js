@@ -2,7 +2,10 @@
    Reads window.SKV from story.js. Vanilla JS, no build step, no network calls. */
 {
   'use strict';
-  const S = window.SKV;
+  /* story data: the earthquake in story.js, other incidents in story-<id>.js; S is the incident being played */
+  const BASE = window.SKV;
+  const PACKS = Object.assign({ quake: { scenario: BASE.scenario, people: BASE.people } }, BASE.scenarios || {});
+  let S = BASE;
   const LSN = window.SKV_LESSONS || { lessons: [], guide: null };
   const TEST = !!window.SKV_TEST;
   const $ = (s, r = document) => r.querySelector(s);
@@ -50,13 +53,79 @@
   };
   const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const cfg = { role: store.get('role', 'guard'), lang: store.get('lang', 'en'), meters: store.get('meters', true), motion: store.get('motion', !reduced) };
-  const roleOf = () => S.roles.find((r) => r.id === cfg.role) || S.roles[0];
+  const roleOf = () => {
+    const r = S.roles.find((x) => x.id === cfg.role) || S.roles[0];
+    const d = S.roleDesc && S.roleDesc[r.id];
+    return d ? Object.assign({}, r, { desc: d }) : r;
+  };
   /* incidents: the one picked in the brief or on the training page carries over to the other */
-  const CAT = S.catalog || [{ id: 'quake', no: '01', kind: 'Earthquake', title: S.scenario.title, meta: S.scenario.sub, status: 'ready', img: 'look-court' }];
-  const isReady = (id) => CAT.some((c) => c.id === id && c.status === 'ready');
-  cfg.scen = isReady(store.get('scen', '')) ? store.get('scen', '') : (CAT.find((c) => c.status === 'ready') || CAT[0]).id;
+  const CAT = BASE.catalog || [{ id: 'quake', no: '01', kind: 'Earthquake', title: BASE.scenario.title, meta: BASE.scenario.sub, status: 'ready', img: 'look-court' }];
+  const isReady = (id) => !!PACKS[id] && CAT.some((c) => c.id === id && c.status === 'ready');
+  cfg.scen = isReady(store.get('scen', '')) ? store.get('scen', '') : (CAT.find((c) => isReady(c.id)) || CAT[0]).id;
   const scenOf = () => CAT.find((c) => c.id === cfg.scen) || CAT[0];
-  const pickScen = (id) => { if (!isReady(id)) return false; cfg.scen = id; store.set('scen', id); return true; };
+  /* each incident brings its own people, places, help stations and grounding lines, and keeps its own saved progress */
+  function useScenario(id) {
+    const pk = PACKS[id] || PACKS.quake, q = BASE.scenario;
+    const sc = Object.assign({ look: 'look-court', place: 'Covered Court', spot: 'court', calm: 'The court is calmer.', needs: 'The court still needs you.', teaches: q.teaches || [] }, pk.scenario);
+    sc.briefing = Object.assign({}, q.briefing, pk.scenario.briefing);
+    const tools = {};
+    Object.keys(BASE.tools).forEach((k) => { tools[k] = Object.assign({}, BASE.tools[k], (pk.tools || {})[k]); });
+    S = Object.assign({}, BASE, { scenario: sc, people: pk.people, tools, grounding: pk.grounding || BASE.grounding, roleDesc: pk.roleDesc || null,
+      stations: BASE.stations.map((x) => Object.assign({}, x, (pk.stations || {})[x.id])) });
+  }
+  useScenario(cfg.scen);
+  const pickScen = (id) => {
+    if (!isReady(id)) return false;
+    if (id !== cfg.scen) { save(); stopTyping(); cfg.scen = id; useScenario(id); loadSave(); }
+    store.set('scen', id);
+    return true;
+  };
+  const briefs = new Set(store.get('briefs', store.get('briefSeen', false) ? ['quake'] : []));
+  const markBrief = () => { if (!briefs.has(cfg.scen)) { briefs.add(cfg.scen); store.set('briefs', Array.from(briefs)); } };
+
+  /* pictures not made yet: a labelled stand-in is drawn here until the file is added to img/ */
+  const PHC = { quake: ['#2A3A42', '#0E1B22'], typhoon: ['#1F4068', '#0E1B22'], fire: ['#4A2A20', '#0E1B22'] };
+  const PH = {};
+  Object.keys(PACKS).forEach((sid) => {
+    const pk = PACKS[sid];
+    PH[pk.scenario.look || 'look-court'] = { scen: sid, kind: 'look', label: '' };
+    pk.people.forEach((p) => {
+      PH['seen-' + p.id] = { scen: sid, kind: 'seen', label: p.name };
+      Object.keys(p.shots).forEach((k) => { PH[p.shots[k].img] = { scen: sid, kind: 'shot', label: p.name + (k === 'main' ? '' : ' · ' + k) }; });
+      p.faces.forEach((f) => { PH['p-' + p.id + '-' + f] = { scen: sid, kind: 'face', label: f }; });
+    });
+  });
+  function placeholder(name, map) {
+    const m = PH[name] || { scen: cfg.scen, kind: /^p-/.test(name) ? 'face' : /^seen-/.test(name) ? 'seen' : 'shot', label: '' };
+    const c = PHC[m.scen] || PHC.quake;
+    const [W, H] = { look: [1200, 896], shot: [1600, 900], seen: [600, 800], face: [400, 400] }[m.kind];
+    const ink = (o) => 'rgba(255,246,233,' + o + ')';
+    const txt = (x, y, size, o, str, bold) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="' + size + '"' + (bold ? ' font-weight="700"' : '') + ' fill="' + ink(o) + '">' + esc(str) + '</text>';
+    const who = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + ink(0.22) + '"/><path d="M' + (x - 1.8 * r) + ' ' + (y + 3 * r) + 'C' + (x - 1.8 * r) + ' ' + (y + 1.6 * r) + ' ' + (x - r) + ' ' + (y + 1.2 * r) + ' ' + x + ' ' + (y + 1.2 * r) +
+      'C' + (x + r) + ' ' + (y + 1.2 * r) + ' ' + (x + 1.8 * r) + ' ' + (y + 1.6 * r) + ' ' + (x + 1.8 * r) + ' ' + (y + 3 * r) + 'Z" fill="' + ink(0.22) + '"/>';
+    const file = 'img/' + name + '.webp';
+    let body = '';
+    if (m.kind === 'face') body = who(200, 128, 62) + txt(200, 318, 40, 0.92, m.label, true);
+    else if (m.kind === 'seen') body = who(300, 240, 80) + txt(300, 590, 34, 0.75, 'Picture to come', true) + txt(300, 634, 22, 0.5, file); /* no name: names show only after your call */
+    else if (m.kind === 'shot') body = who(800, 200, 72) + txt(800, 520, 46, 0.92, m.label, true) + txt(800, 574, 34, 0.7, 'Picture to come') + txt(800, 620, 26, 0.5, file);
+    else {
+      const art = (CAT.find((x) => x.id === m.scen) || {}).art;
+      const glyph = (x, y, z) => (art && ART[art] ? '<svg x="' + x + '" y="' + y + '" width="' + z + '" height="' + z + '" viewBox="0 0 96 96">' + ART[art].replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</svg>' : '');
+      if (map) { /* the Look scene: a faint grid, with the label low so the people markers stay clear */
+        let grid = '';
+        for (let x = 100; x < W; x += 100) grid += '<path d="M' + x + ' 18V' + (H - 18) + '" stroke="' + ink(0.05) + '" stroke-width="2"/>';
+        for (let y = 96; y < H; y += 100) grid += '<path d="M18 ' + y + 'H' + (W - 18) + '" stroke="' + ink(0.05) + '" stroke-width="2"/>';
+        body = grid + glyph(418, 776, 72) + '<text x="508" y="812" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="30" font-weight="700" fill="' + ink(0.85) + '">Picture to come</text>' +
+          '<text x="508" y="846" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="21" fill="' + ink(0.5) + '">' + esc(file) + '</text>';
+      } else body = (glyph(520, 250, 160) || who(600, 270, 60)) + txt(600, 486, 38, 0.85, 'Picture to come', true) + txt(600, 530, 26, 0.5, file);
+    }
+    const frame = m.kind === 'face' ? '' : '<rect x="18" y="18" width="' + (W - 36) + '" height="' + (H - 36) + '" rx="22" fill="none" stroke="' + ink(0.2) + '" stroke-width="3" stroke-dasharray="14 12"/>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#g)"/>' + frame + body + '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  const srcOf = (im) => (im.dataset.ph ? IMG(im.dataset.ph) : im.getAttribute('src'));
+  const setSrc = (im, src) => { if (srcOf(im) === src) return false; delete im.dataset.ph; im.setAttribute('src', src); return true; };
   const lessonsDone = new Set(store.get('lessons', []));
   const saveLessons = () => store.set('lessons', Array.from(lessonsDone));
   const L = (v) => {
@@ -87,14 +156,28 @@
   let lastPlay = 'look';
   const newGame = () => { G = { min: 0, triage: {}, res: {}, started: [], trans: [] }; T = null; sel = null; lastPlay = 'look'; save(); };
   /* progress is saved in this browser so a player can continue after leaving */
+  /* the earthquake keeps the original save slot; every other incident has its own */
+  const saveKey = (id) => { const k = id || cfg.scen; return k === 'quake' ? 'save' : 'save.' + k; };
   function save() {
     if (!G) return;
     const t = T && !T.done ? { pid: T.p.id, node: T.node, d: T.d, t: T.t, d0: T.d0, t0: T.t0, loc: T.loc, used: T.used, path: T.path, tools: T.tools, hist: T.hist,
-      esc: T.esc, late: T.late, tries: T.tries, shot: T.shot, face: T.face, picked: T.picked ? T.picked.id : null, link: T.link, linkV: T.linkV || null } : null;
-    store.set('save', { v: 1, at: Date.now(), view: lastPlay, G, T: t });
+      esc: T.esc, late: T.late, tries: T.tries, shot: T.shot, face: T.face, picked: T.picked ? T.picked.id : null, link: T.link, linkV: T.linkV || null, notalk: !!T.notalk } : null;
+    store.set(saveKey(), { v: 1, at: Date.now(), view: lastPlay, G, T: t });
   }
   let pending = null;
-  { const s = store.get('save', null); if (s && s.v === 1 && s.G && s.G.triage) { G = s.G; pending = s; } }
+  function loadSave() {
+    G = null; T = null; sel = null; pending = null; lastPlay = 'look';
+    const s = store.get(saveKey(), null);
+    if (s && s.v === 1 && s.G && s.G.triage) { G = s.G; pending = s; }
+  }
+  loadSave();
+  /* progress for any incident, for the incident cards */
+  function progOf(id) {
+    const pk = PACKS[id], total = pk ? pk.people.length : 0;
+    let g = id === cfg.scen ? G : null;
+    if (id !== cfg.scen) { const s = store.get(saveKey(id), null); if (s && s.v === 1 && s.G && s.G.triage) g = s.G; }
+    return { started: !!(g && Object.keys(g.triage).length), done: g && pk ? pk.people.filter((p) => g.res[p.id]).length : 0, total };
+  }
   const clockText = () => {
     const [h, m] = S.scenario.clock;
     const t = h * 60 + m + (G ? G.min : 0);
@@ -102,7 +185,8 @@
     return ((hh + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' PM' : ' AM');
   };
   const tick = (n) => { G.min += n; $('#clock').textContent = clockText(); };
-  const prog = (step) => ['Look', 'Listen', 'Link', 'Debrief'].map((n, i) => '<div class="' + (i < step ? 'done' : i === step ? 'on' : '') + '"><i></i>' + n + '</div>').join('');
+  /* skip marks Listen as not needed, for people you only look at and link */
+  const prog = (step, skip) => ['Look', 'Listen', 'Link', 'Debrief'].map((n, i) => '<div class="' + (skip && i === 1 ? 'skip' : i < step ? 'done' : i === step ? 'on' : '') + '"><i></i>' + n + '</div>').join('');
   const label = (p) => (G && G.triage[p.id] ? p.short : p.tag);
   const AI = '<span class="ai">AI-generated</span>';
   const VIEWS = ['start', 'scen', 'learn', 'lesson', 'brief', 'look', 'talk', 'link', 'debrief', 'summary', 'about', 'credits'];
@@ -138,9 +222,17 @@
     else if (T && !T.done) { pid = T.p.id; face = T.face; }
     const p = pid && P(pid);
     if (p && view === 'talk') return { title: 'Talking with ' + p.short, img: IMG('p-' + p.id + '-' + (face || p.faces[0])) };
-    if (p && view === 'link') return { title: 'Linking ' + p.short + ' to help', img: IMG('seen-' + p.id) };
+    if (p && view === 'link') return { title: (p.talk === false && p.triage === 'coping' ? 'Checking in with ' : 'Linking ') + p.short + (p.talk === false && p.triage === 'coping' ? '' : ' to help'), img: IMG('seen-' + p.id) };
     if (view === 'debrief' || view === 'summary') return { title: 'Your debrief is ready', img: 'img/logo-emblem.webp' };
-    return { title: 'Scanning the scene', img: 'img/look-court.webp' };
+    return { title: 'Scanning the scene', img: IMG(S.scenario.look) };
+  }
+  /* the home photo and its two pulsing markers follow the selected incident */
+  function homeBg() {
+    const hb = $('#home-bg'), im = $('#home-bg .hb-photo img');
+    if (setSrc(im, IMG(S.scenario.look))) hb.classList.remove('nophoto');
+    hb.style.setProperty('--glow', (PHC[cfg.scen] || PHC.quake)[0]);
+    const pg = S.scenario.pings || [];
+    $$('#home-bg .ping').forEach((el, i) => { el.hidden = !pg[i]; if (pg[i]) { el.style.left = pg[i][0] + '%'; el.style.top = pg[i][1] + '%'; } });
   }
   let restartArmed = false;
   function renderSetSum() {
@@ -151,44 +243,42 @@
     const sc = scenOf();
     $('#hero-k').textContent = 'Scenario ' + sc.no + ' · ' + sc.kind;
     $('#hero-t').textContent = sc.title;
-    const w = inProgress ? contWhere() : { title: sc.title, img: IMG(sc.img || 'look-court') };
+    const w = inProgress ? contWhere() : { title: sc.title, img: IMG(sc.img || S.scenario.look) };
     $('#b-begin b').textContent = inProgress ? 'Continue training' : 'Start training';
     $('#cont-t').textContent = w.title;
-    $('#cont-m').textContent = inProgress ? 'Pick up where you left off · ' + doneN + ' of ' + total + ' people checked' : 'Earthquake at the Covered Court · ' + total + ' people to check';
-    const im = $('#cont-img'); if (im.getAttribute('src') !== w.img) im.setAttribute('src', w.img);
+    $('#cont-m').textContent = inProgress ? 'Pick up where you left off · ' + doneN + ' of ' + total + ' people checked' : sc.kind + ' at the ' + S.scenario.place + ' · ' + total + ' people to check';
+    setSrc($('#cont-img'), w.img);
+    homeBg();
     $('#cont-ring').style.setProperty('--cd', (doneN / total * 220).toFixed(1));
     $('#b-restart').hidden = !inProgress; $('#b-restart').textContent = 'Start the training over'; restartArmed = false;
     const n = LSN.lessons.length, done = LSN.lessons.filter((l) => lessonsDone.has(l.id)).length;
     $('#b-learn span').textContent = 'Four short lessons' + (done ? ' · ' + done + ' of ' + n + ' done' : '');
     $('#learn-ring').innerHTML = ring(done, n, '#FFC55C');
-    const seen = store.get('briefSeen', false);
+    const seen = briefs.has(cfg.scen);
     $('#b-brief span').textContent = sc.kind + (seen ? ' brief read · open it again any time' : ' · what happened, your role, who you noticed');
-    $('#b-train span').textContent = 'Selected: ' + sc.kind + ' · ' + CAT.filter((c) => c.status === 'ready').length + ' of ' + CAT.length + ' ready';
+    $('#b-train span').textContent = 'Selected: ' + sc.kind + ' · ' + CAT.filter((c) => isReady(c.id)).length + ' of ' + CAT.length + ' ready';
     const bm = $('#brief-mark'); bm.className = 'mr' + (seen ? ' ok' : ''); bm.innerHTML = seen ? ICON.check : ICON.chev;
   }
   /* the incident list, shared by the training page and the incident brief */
   function scenCards(mode) {
-    const inProgress = !!(G && Object.keys(G.triage).length > 0);
-    const total = S.people.length, doneN = G ? S.people.filter((p) => G.res[p.id]).length : 0;
-    const seen = store.get('briefSeen', false);
     const card = (c) => {
-      const on = c.id === cfg.scen;
+      const on = c.id === cfg.scen, pr = progOf(c.id);
       const prog = mode === 'train'
-        ? '<span class="sprog"><i class="bar"><i style="width:' + (doneN / total * 100).toFixed(0) + '%"></i></i><span>' + (inProgress ? doneN + ' of ' + total + ' people checked' : 'Not started yet') + '</span></span>'
-        : '<span class="sprog"><span>' + (seen ? 'Brief read' : 'Four short cards') + '</span></span>';
-      const cta = mode === 'train' ? (inProgress ? 'Continue' : 'Start') : 'Read the brief';
+        ? '<span class="sprog"><i class="bar"><i style="width:' + (pr.total ? pr.done / pr.total * 100 : 0).toFixed(0) + '%"></i></i><span>' + (pr.started ? pr.done + ' of ' + pr.total + ' people checked' : 'Not started yet') + '</span></span>'
+        : '<span class="sprog"><span>' + (briefs.has(c.id) ? 'Brief read' : 'Four short cards') + '</span></span>';
+      const cta = mode === 'train' ? (pr.started ? 'Continue' : 'Start') : 'Read the brief';
       return '<button class="scard ready' + (on ? ' sel' : '') + '" data-scen="' + c.id + '" data-mode="' + mode + '" aria-pressed="' + on + '">' +
         '<span class="sph"><img src="' + IMG(c.img || 'look-court') + '" alt=""><span class="schips"><i class="chip-ready">Ready</i>' + (on ? '<i class="chip-sel">Selected</i>' : '') + '</span>' + (c.people ? '<i class="chip-n">' + esc(c.people) + '</i>' : '') +
         '<span class="sti"><i class="kick">Scenario ' + esc(c.no) + ' · ' + esc(c.kind) + '</i><b>' + esc(c.title) + '</b></span></span>' +
-        '<span class="sbody"><span class="smeta">' + esc(c.meta) + '</span>' + prog + '<i class="scta"><span>' + cta + '</span>' + ICON.arrow + '</i></span></button>';
+        '<span class="sbody"><span class="smeta">' + esc(c.meta) + '</span>' + (c.note ? '<span class="snote">' + ICON.eye + esc(c.note) + '</span>' : '') + prog + '<i class="scta"><span>' + cta + '</span>' + ICON.arrow + '</i></span></button>';
     };
     const soon = (c) => '<div class="scard soon" aria-disabled="true">' + (ART[c.art] || '') + '<span class="stx"><i class="soonchip">Coming soon</i><b>' + esc(c.title) + '</b><span>' + esc(c.meta) + '</span></span><span class="lock">' + ICON.lock + '</span></div>';
-    const soonList = CAT.filter((c) => c.status !== 'ready');
-    return CAT.filter((c) => c.status === 'ready').map(card).join('') +
+    const soonList = CAT.filter((c) => !isReady(c.id));
+    return CAT.filter((c) => isReady(c.id)).map(card).join('') +
       (soonList.length ? '<div class="sect"><span>Coming soon</span><span>' + soonList.length + ' in development</span></div>' + soonList.map(soon).join('') : '');
   }
   function renderScen() {
-    $('#v-scen').innerHTML = '<div class="scen"><div class="shead"><p class="kick">Training</p><h1>Choose a scenario</h1><p class="lead">Start with the earthquake. More campus emergencies are on the way, built on the same Look, Listen and Link steps.</p></div>' +
+    $('#v-scen').innerHTML = '<div class="scen"><div class="shead"><p class="kick">Training</p><h1>Choose a scenario</h1><p class="lead">Three campus emergencies, each built on the same Look, Listen and Link steps. Pick any one; each keeps its own progress.</p></div>' +
       scenCards('train') + '<p class="fine center">Your progress is saved on this device. The incident you pick here or in the incident brief carries over to the other.</p></div>';
   }
 
@@ -254,7 +344,7 @@
     const B = S.scenario.briefing, r = roleOf(), sc = scenOf();
     const intro = r.intro[cfg.lang] || r.intro.en;
     const cards = [
-      () => '<section class="bcard split"><div class="stage court" aria-hidden="true"><div class="cam" style="--z:1.06;--fx:45%;--fy:55%"><div class="sway" style="--sd:13s;--sa:.25%"><img class="shot on" src="img/look-court.webp" alt=""></div></div><div class="vig"></div>' + AI + '</div>' +
+      () => '<section class="bcard split"><div class="stage court" aria-hidden="true"><div class="cam" style="--z:1.06;--fx:45%;--fy:55%"><div class="sway" style="--sd:13s;--sa:.25%"><img class="shot on" src="' + IMG(S.scenario.look) + '" alt=""></div></div><div class="vig"></div>' + AI + '</div>' +
         '<div style="display:grid;gap:10px"><h2>What happened</h2><p>' + esc(B.situation) + '</p><dl class="facts">' + B.facts.map((f) => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl></div></section>',
       () => '<section class="bcard"><h2>Your role</h2><p class="you-are">' + esc(r.you) + '</p><p>' + esc(r.desc) + ' ' + esc(r.strength) + '</p>' +
         '<div class="say"><span class="lbl">When you approach someone, you introduce yourself:</span><p>"' + esc(intro) + '"</p></div>' +
@@ -268,7 +358,7 @@
         '<p class="hint">New to this? <button class="lnk" data-go="learn">Open the learning module first</button></p></section>'
     ];
     const last = bstep === BN - 1;
-    if (last) store.set('briefSeen', true);
+    if (last) markBrief();
     const going = G && Object.keys(G.triage).length > 0;
     $('#v-brief').innerHTML = '<div class="brief"><div class="bhead"><div><p class="kick">Scenario ' + esc(sc.no) + ' · ' + esc(sc.kind) + '</p><h1>Incident brief</h1></div><span class="lbl">' + (bstep + 1) + ' of ' + BN + '</span></div>' +
       cards[bstep]() + '<div class="bnav"><button class="btn sec" data-bstep="-1">' + (bstep === 0 ? 'All incidents' : 'Back') + '</button><span class="dots" aria-hidden="true">' +
@@ -281,9 +371,9 @@
   function renderLook() {
     const v = $('#v-look');
     v.innerHTML = '<div class="prog">' + prog(0) + '</div><div class="grid2"><div class="stcol"><div class="stage court" id="court">' +
-      '<div class="cam" id="lcam"><div class="sway" style="--sd:12s;--sa:.22%"><img class="shot on" src="img/look-court.webp" alt="The Covered Court ten minutes after the earthquake">' +
+      '<div class="cam" id="lcam"><div class="sway" style="--sd:12s;--sa:.22%"><img class="shot on" src="' + IMG(S.scenario.look) + '" alt="' + esc(S.scenario.lookAlt || S.scenario.place) + '">' +
       S.people.map((p, i) => '<button class="pin' + (p.pin.x > 70 ? ' r' : p.pin.x < 20 ? ' l' : '') + '" style="--x:' + p.pin.x + '%;--y:' + p.pin.y + '%" data-sel="' + p.id + '"><i class="rt" aria-hidden="true"></i><b>' + (i + 1) + '</b><span></span></button>').join('') +
-      '</div></div><div class="vig"></div><i class="scanline" aria-hidden="true"></i>' + AI + '<div class="chip tl"><span><small id="lclock">' + clockText() + '</small>Covered Court</span></div></div></div>' +
+      '</div></div><div class="vig"></div><i class="scanline" aria-hidden="true"></i>' + AI + '<div class="chip tl"><span><small id="lclock">' + clockText() + '</small>' + esc(S.scenario.place) + '</span></div></div></div>' +
       '<div class="panel" id="lpanel"></div></div>';
     updPins(); renderLookPanel(); applyLookCam();
   }
@@ -322,9 +412,12 @@
     const idx = S.people.indexOf(p);
     const call = G.triage[p.id], done = G.res[p.id];
     let foot = '';
-    if (call && done) foot = '<p class="hint">Done: ' + esc(outcome(done).label) + '.</p><div class="row"><button class="btn sec" data-deb="' + p.id + '">See debrief</button><button class="lnk" data-talk="' + p.id + '">Talk again</button></div>';
-    else if (call) foot = '<button class="btn wide" data-talk="' + p.id + '">Talk to ' + esc(p.short) + ICON.arrow + '</button>';
-    el.innerHTML = '<div class="box"><div class="lsh"><img class="seenth" src="img/seen-' + p.id + '.webp" alt=""><div><p class="kick">Person ' + (idx + 1) + ' of ' + S.people.length + '</p><h2>' + esc(call ? p.name : p.tag) + '</h2><p class="hint">' + esc(call ? p.role : p.seen) + '</p></div><button class="lnk back" data-sel="">Back to court</button></div>' +
+    const only = p.talk === false; /* look and link only: no conversation for this person */
+    if (call && done) foot = '<p class="hint">Done: ' + esc(outcome(done).label) + '.</p><div class="row"><button class="btn sec" data-deb="' + p.id + '">See debrief</button>' +
+      (only ? '<button class="lnk" data-linkonly="' + p.id + '">Do this again</button>' : '<button class="lnk" data-talk="' + p.id + '">Talk again</button>') + '</div>';
+    else if (call) foot = only ? '<button class="btn wide" data-linkonly="' + p.id + '">' + (p.triage === 'coping' ? 'Check in with ' : 'Get help for ') + esc(p.short) + ICON.arrow + '</button>'
+      : '<button class="btn wide" data-talk="' + p.id + '">Talk to ' + esc(p.short) + ICON.arrow + '</button>';
+    el.innerHTML = '<div class="box"><div class="lsh"><img class="seenth" src="img/seen-' + p.id + '.webp" alt=""><div><p class="kick">Person ' + (idx + 1) + ' of ' + S.people.length + '</p><h2>' + esc(call ? p.name : p.tag) + '</h2><p class="hint">' + esc(call ? p.role : p.seen) + '</p></div><button class="lnk back" data-sel="">Back to the ' + esc(S.scenario.spot) + '</button></div>' +
       '<p class="lbl">What you notice</p><ul class="cues">' + p.cues.map((c, i) => '<li style="animation-delay:' + (call ? 0 : 0.5 + i * 0.45) + 's">' + ICON.eye + '<span>' + esc(c) + '</span></li>').join('') + '</ul>' +
       '<p class="lbl">Your call</p><div class="tri" role="group" aria-label="Your call">' + Object.keys(S.triage).map((k) => '<button class="t-' + k + '" data-tri="' + k + '" aria-pressed="' + (call === k) + '"' + (call ? ' disabled' : '') + '><i>' + ICON[TRI_ICON[k]] + '</i><span>' + esc(S.triage[k]) + '</span></button>').join('') + '</div>' +
       (call ? triFb(p, call) : '') + foot + '</div>';
@@ -411,12 +504,12 @@
     const a = $('#shA'), b = $('#shB');
     const now = a.classList.contains('on') ? a : (b.classList.contains('on') ? b : null);
     const src = IMG(sh.img);
-    if (now && now.getAttribute('src') === src) return;
+    if (now && srcOf(now) === src) return;
     const nxt = now === a ? b : a;
     let swapped = false;
     const swap = () => { if (swapped) return; swapped = true; nxt.classList.add('on'); if (now) now.classList.remove('on'); };
     nxt.onload = swap; nxt.onerror = swap;
-    nxt.setAttribute('src', src);
+    delete nxt.dataset.ph; nxt.setAttribute('src', src);
     nxt.alt = T.p.name + ', ' + (sh.place || T.p.place);
     if (nxt.complete && nxt.naturalWidth) swap();
     later(swap, 2500);
@@ -427,9 +520,9 @@
     const a = $('#poA'), b = $('#poB');
     const src = IMG('p-' + T.p.id + '-' + f);
     const now = a.classList.contains('on') ? a : (b.classList.contains('on') ? b : null);
-    if (now && now.getAttribute('src') === src) return;
+    if (now && srcOf(now) === src) return;
     const nxt = now === a ? b : a;
-    nxt.setAttribute('src', src); nxt.alt = T.p.short + ' looks ' + f;
+    delete nxt.dataset.ph; nxt.setAttribute('src', src); nxt.alt = T.p.short + ' looks ' + f;
     nxt.classList.add('on'); if (now) now.classList.remove('on');
   }
   function setPlace() {
@@ -455,6 +548,8 @@
     p.faces.forEach((f) => { const i = new Image(); i.src = IMG('p-' + p.id + '-' + f); });
   }
 
+  /* distress at the top ends the talk; people with escFrom only walk away if it happens again at that moment */
+  const mustEsc = () => T.d >= 98 && (!T.p.escFrom || T.p.escFrom.includes(T.node));
   function startTalk(id) {
     const p = P(id);
     if (!G.started.includes(id)) G.started.push(id);
@@ -465,6 +560,17 @@
     G.trans.push({ k: 'sep', text: p.name + ' · ' + clockText() });
     setupTalk(p);
     enterNode(late ? p.late.node : p.start, late ? p.late.note : '');
+  }
+  /* people with no conversation in this incident: you look, make your call, then link them to help */
+  function startLinkOnly(id) {
+    const p = P(id);
+    if (!G.started.includes(id)) G.started.push(id);
+    const late = p.triage === 'medical' && !G.res[id] ? Object.keys(G.res).filter((k) => k !== id).length : 0;
+    T = { p, notalk: true, d: p.stats.d, t: p.stats.t, d0: p.stats.d, t0: p.stats.t, loc: null, used: [], path: [], tools: [], hist: [[p.stats.d, p.stats.t]],
+      esc: false, late, tries: 0, shot: 'main', face: p.faces[0], order: null, picked: null, link: null, node: null };
+    G.trans.push({ k: 'sep', text: p.name + ' · ' + clockText() });
+    if (p.approach) G.trans.push({ k: 'act', text: p.approach });
+    renderLink();
   }
   function setupTalk(p, skipLastNpc) {
     show('talk');
@@ -484,13 +590,13 @@
     const s = pending; pending = null;
     if (s) {
       const st = s.T, p = st && P(st.pid);
-      if (st && p && p.nodes[st.node] && (s.view === 'talk' || s.view === 'link')) {
+      if (st && p && (st.notalk || p.nodes[st.node]) && (s.view === 'talk' || s.view === 'link')) {
         T = Object.assign({}, st, { p, cur: null, order: null, picked: null, snap: null, shot: null, face: null });
-        if (s.view === 'link') { T.shot = st.shot; if (T.link) finish(); else renderLink(); return; }
+        if (s.view === 'link' || st.notalk) { T.shot = st.shot; T.face = st.face; if (T.link) finish(); else renderLink(); return; }
         const ch = st.picked && (p.nodes[st.node].choices || []).find((c) => c.id === st.picked);
         setupTalk(p, !st.esc && !ch); setShot(st.shot); setFace(st.face);
         if (T.esc) { escalate(true); return; }
-        if (ch) { if (T.d >= 98) escalate(); else enterNode(ch.next); return; }
+        if (ch) { if (mustEsc()) escalate(); else enterNode(ch.next); return; }
         enterNode(st.node, '', true);
         return;
       }
@@ -580,7 +686,7 @@
       if (!T || T.picked !== c) return;
       let f = nx && nx.face;
       if (nx && nx.end) { const v = nx.variants.find((x) => (x.maxD == null || T.d <= x.maxD) && (x.minT == null || T.t >= x.minT)) || nx.variants[nx.variants.length - 1]; f = v.face; }
-      if (T.d >= 98) f = T.p.esc.face;
+      if (mustEsc()) f = T.p.esc.face;
       setFace(f);
     }, 700);
     const turn = T.path.length;
@@ -594,7 +700,7 @@
   function nextStep() {
     const c = T.picked; if (!c) return;
     tick(1);
-    if (T.d >= 98) { escalate(); return; }
+    if (mustEsc()) { escalate(); return; }
     enterNode(c.next);
   }
   function retry() {
@@ -660,12 +766,13 @@
 
   /* LINK */
   function renderLink() {
-    const p = T.p, sh = focus();
+    const p = T.p, sh = focus(), only = !!T.notalk, chk = only && p.triage === 'coping';
     show('link');
-    $('#v-link').innerHTML = '<div class="prog">' + prog(2) + '</div><div class="grid2"><div class="stcol"><div class="stage" aria-hidden="true">' +
+    $('#v-link').innerHTML = '<div class="prog">' + prog(2, only) + '</div><div class="grid2"><div class="stcol"><div class="stage" aria-hidden="true">' +
       '<div class="cam" style="--z:1.08;--fx:' + sh.fx + '%;--fy:' + sh.fy + '%"><div class="sway" style="--sd:10s;--sa:.2%"><img class="shot on" src="' + IMG(sh.img) + '" alt=""></div></div><div class="vig"></div>' + AI +
-      '<div class="chip tl"><span><small>' + clockText() + '</small>' + esc(p.short) + '</span></div></div></div>' +
-      '<div class="panel"><div class="box"><p class="kick">Link</p><h2>Link ' + esc(p.short) + ' to help</h2><p>Where will you connect ' + esc(p.pr[1]) + ' next?</p>' +
+      '<div class="chip tl"><span><small>' + clockText() + '</small>' + esc(only ? sh.place || p.place : p.short) + '</span></div></div></div>' +
+      '<div class="panel"><div class="box"><p class="kick">' + (only ? (chk ? 'Check in' : 'Get help') : 'Link') + '</p><h2>' + (chk ? 'Check in with ' + esc(p.short) : 'Link ' + esc(p.short) + ' to help') + '</h2>' +
+      (only && p.approach ? '<div class="callout">' + ICON.eye + '<p>' + esc(p.approach) + '</p></div>' : '') + '<p>Where will you connect ' + esc(p.pr[1]) + ' next?</p>' +
       '<div class="cards" role="group" aria-label="Where to link">' + S.stations.map((s) => '<button class="card" data-link="' + s.id + '" aria-pressed="false"><b>' + esc(s.name) + '</b><span>' + esc(s.desc) + '</span></button>').join('') + '</div>' +
       '<div id="linkfb"></div></div></div></div>';
   }
@@ -687,6 +794,10 @@
 
   /* DEBRIEF */
   function outcome(r) {
+    if (r.notalk) {
+      if (r.linkV === 'ideal') return r.late ? { k: 'mid', label: 'Got care, but late' } : { k: 'good', label: r.kind === 'coping' ? 'Checked in, coping well' : 'Got urgent care' };
+      return r.linkV === 'ok' ? { k: 'mid', label: 'Linked, not the best fit' } : { k: 'bad', label: 'Not the right help' };
+    }
     if (r.esc) return { k: 'bad', label: 'Pulled away' };
     if (r.d <= 40 && r.linkV === 'ideal') return { k: 'good', label: 'Settled and linked' };
     if (r.d <= 60 && r.linkV !== 'no') return { k: 'mid', label: 'Partly settled' };
@@ -694,7 +805,7 @@
   }
   function finish() {
     const p = T.p;
-    G.res[p.id] = { d0: T.d0, t0: T.t0, d: T.d, t: T.t, hist: T.hist.slice(), path: T.path.slice(), tools: T.tools.slice(), link: T.link, linkV: T.linkV || null, esc: T.esc, late: T.late, tries: T.tries, face: T.face };
+    G.res[p.id] = { d0: T.d0, t0: T.t0, d: T.d, t: T.t, hist: T.hist.slice(), path: T.path.slice(), tools: T.tools.slice(), link: T.link, linkV: T.linkV || null, esc: T.esc, late: T.late, tries: T.tries, face: T.face, notalk: !!T.notalk, kind: p.triage };
     T.done = true;
     renderDebrief(p.id);
   }
@@ -710,23 +821,31 @@
   function renderDebrief(id) {
     const p = P(id), r = G.res[id], o = outcome(r), call = G.triage[id];
     show('debrief');
+    const allDone = S.people.every((q) => G.res[q.id]);
+    const late = r.late ? '<div class="fb bad"><p>You reached ' + esc(p.short) + ' after ' + r.late + ' other ' + (r.notalk ? 'person' : 'conversation') + (r.late > 1 ? 's' : '') + '. ' + esc(p.lateWhy || 'Urgent medical needs should come first.') + '</p></div>' : '';
+    const head = '<div class="box"><div class="head"><span class="avatar ' + o.k + '"><img src="' + IMG('p-' + id + '-' + r.face) + '" alt=""></span><div><p class="kick">Debrief</p><h2>' + esc(p.name) + '</h2><span class="tag ' + o.k + '">' + esc(o.label) + '</span></div></div>' + late +
+      '<p><b>Your call in Look:</b> ' + (call ? esc(S.triage[call]) + (call === p.triage ? ' (right call)' : ' (best: ' + esc(S.triage[p.triage]) + ')') : 'none') + '</p></div>';
+    const st = r.link && S.stations.find((s) => s.id === r.link);
+    const linkBox = '<div class="box"><p class="lbl">Link</p>' + (st ? '<p><b>' + esc(st.name) + '</b> (' + (r.linkV === 'ideal' ? 'best choice' : r.linkV === 'ok' ? 'acceptable' : 'not the best') + ')</p>' : '<p>Not linked: the conversation ended early.</p>') + '<p class="hint">' + esc(p.link.why) + '</p></div>';
+    const nav = (again) => '<div class="row">' + (allDone ? '<button class="btn" data-act="summary">See your scene report</button>' : '') +
+      '<button class="' + (allDone ? 'lnk' : 'btn') + '" data-act="court">Back to the ' + esc(S.scenario.spot) + '</button>' + again + '</div>';
+    if (r.notalk) { /* looked and linked, no conversation */
+      $('#v-debrief').innerHTML = '<div class="prog">' + prog(3, true) + '</div><div class="grid2"><div class="panel">' + head +
+        '<div class="box"><p class="lbl">What you noticed</p>' + list(p.cues, '') + '<p class="hint">' + esc(p.triageFb[p.triage]) + '</p></div></div>' +
+        '<div class="panel">' + linkBox + '<div class="box"><p class="lbl">No conversation needed</p><p>' + (p.triage === 'coping' ? 'A short, respectful check-in was enough. Save your time for the people who need more.' : 'Urgent medical needs come before talking. Staying calm and getting help fast is psychological first aid too.') + '</p></div>' +
+        nav('<button class="lnk" data-linkonly="' + id + '">Do this again</button>') + '</div></div>';
+      return;
+    }
     const helped = r.path.filter((x) => x.good && !x.undone).map((x) => x.label)
       .concat(r.tools.filter((x) => !x.notNeeded).map((x) => fill(S.tools[x.id].label, p)));
     const harder = r.path.filter((x) => !x.good).map((x) => x.label + (x.undone ? ' (you tried another response)' : ''))
       .concat(r.tools.filter((x) => x.notNeeded).map((x) => fill(S.tools[x.id].label, p) + ' (not needed)'));
-    const st = r.link && S.stations.find((s) => s.id === r.link);
-    const allDone = S.people.every((q) => G.res[q.id]);
-    $('#v-debrief').innerHTML = '<div class="prog">' + prog(3) + '</div><div class="grid2"><div class="panel">' +
-      '<div class="box"><div class="head"><span class="avatar ' + o.k + '"><img src="' + IMG('p-' + id + '-' + r.face) + '" alt=""></span><div><p class="kick">Debrief</p><h2>' + esc(p.name) + '</h2><span class="tag ' + o.k + '">' + esc(o.label) + '</span></div></div>' +
-      (r.late ? '<div class="fb bad"><p>You reached ' + esc(p.short) + ' after ' + r.late + ' other conversation' + (r.late > 1 ? 's' : '') + '. Bleeding and dizziness should come first.</p></div>' : '') +
-      '<p><b>Your call in Look:</b> ' + (call ? esc(S.triage[call]) + (call === p.triage ? ' (right call)' : ' (best: ' + esc(S.triage[p.triage]) + ')') : 'none') + '</p></div>' +
+    $('#v-debrief').innerHTML = '<div class="prog">' + prog(3) + '</div><div class="grid2"><div class="panel">' + head +
       '<div class="box"><p class="lbl">Distress and trust, step by step</p>' + spark(r.hist) +
       '<div class="legend"><span><i style="background:#7C9BE0"></i>Distress ' + r.d0 + ' to ' + r.d + '</span><span><i style="background:#8FD1A8"></i>Trust ' + r.t0 + ' to ' + r.t + '</span></div></div>' +
       '</div><div class="panel"><div class="box"><p class="lbl">What helped</p>' + list(helped, 'Nothing yet. Replay to try a calmer approach.') +
-      '<p class="lbl">What made it harder</p>' + list(harder, 'Nothing. Well done.') + '</div>' +
-      '<div class="box"><p class="lbl">Link</p>' + (st ? '<p><b>' + esc(st.name) + '</b> (' + (r.linkV === 'ideal' ? 'best choice' : r.linkV === 'ok' ? 'acceptable' : 'not the best') + ')</p>' : '<p>Not linked: the conversation ended early.</p>') + '<p class="hint">' + esc(p.link.why) + '</p></div>' +
-      '<div class="row">' + (allDone ? '<button class="btn" data-act="summary">See your scene report</button><button class="lnk" data-act="court">Back to the court</button>' : '<button class="btn" data-act="court">Back to the court</button>') +
-      '<button class="lnk" data-talk="' + id + '">Replay this conversation</button></div></div></div>';
+      '<p class="lbl">What made it harder</p>' + list(harder, 'Nothing. Well done.') + '</div>' + linkBox +
+      nav('<button class="lnk" data-talk="' + id + '">Replay this conversation</button>') + '</div></div>';
   }
 
   /* SUMMARY: the scene report */
@@ -743,7 +862,7 @@
       const r = G.res[p.id];
       if (!r) { out.push(p.name + ': not reached'); return; }
       const st = r.link && S.stations.find((s) => s.id === r.link);
-      out.push(p.name + ': ' + outcome(r).label + '. Distress ' + r.d0 + ' to ' + r.d + ', trust ' + r.t0 + ' to ' + r.t + '. Link: ' + (st ? st.name : 'none') + '.');
+      out.push(p.name + ': ' + outcome(r).label + '.' + (r.notalk ? '' : ' Distress ' + r.d0 + ' to ' + r.d + ', trust ' + r.t0 + ' to ' + r.t + '.') + ' Link: ' + (st ? st.name : 'none') + '.');
     });
     return out.join('\n');
   }
@@ -762,7 +881,7 @@
     const reached = S.people.filter((p) => G.res[p.id]).length;
     const settled = S.people.filter((p) => G.res[p.id] && outcome(G.res[p.id]).k === 'good').length;
     const ideal = S.people.filter((p) => G.res[p.id] && G.res[p.id].linkV === 'ideal').length;
-    const headline = settled >= 3 ? 'The court is calmer.' : settled >= 1 ? 'Some people are steadier.' : 'The court still needs you.';
+    const headline = settled >= 3 ? S.scenario.calm : settled >= 1 ? 'Some people are steadier.' : S.scenario.needs;
     const medals = [
       { name: 'Safety first', on: !!(first && urgent && first.id === urgent.id), icon: 'shield' },
       { name: 'Right calls', on: tri >= 3, icon: 'eye' },
@@ -778,18 +897,14 @@
       '<div class="cards">' + S.people.map((p) => {
         const r = G.res[p.id]; const o = r ? outcome(r) : { k: 'mid', label: 'Not reached' };
         const st = r && r.link && S.stations.find((s) => s.id === r.link);
-        return '<button class="card pcard" data-deb="' + p.id + '"' + (r ? '' : ' disabled') + '><span class="avatar ' + o.k + '"><img src="' + IMG(r ? 'p-' + p.id + '-' + r.face : 'seen-' + p.id) + '" alt=""></span><span class="pc"><b>' + esc(p.name) + '</b><span class="tag ' + o.k + '">' + esc(o.label) + '</span>' + (st ? '<span>Linked to ' + esc(st.name) + '</span>' : '') + '</span></button>';
+        return '<button class="card pcard" data-deb="' + p.id + '"' + (r ? '' : ' disabled') + '><span class="avatar ' + o.k + '"><img src="' + IMG(r ? 'p-' + p.id + '-' + r.face : 'seen-' + p.id) + '" alt=""></span><span class="pc"><b>' + esc(p.name) + '</b><span class="tag ' + o.k + '">' + esc(o.label) + '</span>' + (st ? '<span>' + (st.id === 'none' ? 'No referral needed' : 'Linked to ' + esc(st.name)) + '</span>' : '') + '</span></button>';
       }).join('') + '</div>' +
       '<div class="box"><p class="lbl">What you did well</p><div class="medals">' + medals.map((m) => '<div class="medal' + (m.on ? '' : ' off') + '"><i>' + ICON[m.icon] + '</i>' + esc(m.name) + (m.on ? '' : '<em>not yet</em>') + '</div>').join('') + '</div></div>' +
-      '<div class="box"><h2>What this scenario teaches</h2><ul class="clean">' +
-      '<li>Safety and urgent medical needs come first. A wound that keeps bleeding cannot wait.</li>' +
-      '<li>Not everyone needs PFA. A short, respectful check-in is enough for people who are coping.</li>' +
-      '<li>Calm, honest and unhurried works. No orders to calm down, no promises you cannot keep, no pushing for details.</li>' +
-      '<li>Link, do not take over. Walk people to the help they need, and know the limits of your role.</li></ul></div>' +
+      '<div class="box"><h2>What this scenario teaches</h2><ul class="clean">' + S.scenario.teaches.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
       (function () { const rec = recommend(); return '<div class="box"><p class="kick">Try next</p><h2>Keep learning</h2>' + (rec.length ? '<p class="hint">Based on this run, these lessons will help most.</p><div class="lessons">' + rec.map(lcard).join('') + '</div>' : '<p>You handled the key points well. Revisit any lesson at any time.</p>') + '<div class="row"><button class="lnk" data-go="learn">All lessons</button></div></div>'; })() +
       '<div class="box"><h2>Your report</h2><p class="hint">Stays on this device unless you copy it. No names are included.</p><textarea class="rep" id="rep" readonly>' + esc(report()) + '</textarea>' +
       '<div class="row"><button class="btn sec" data-act="copy">Copy report</button></div></div>' +
-      '<div class="row"><button class="btn" data-act="again">Play again</button><button class="lnk" data-go="start">Back to home</button></div>' +
+      '<div class="row"><button class="btn" data-act="again">Play again</button><button class="lnk" data-go="scen">Try another scenario</button><button class="lnk" data-go="start">Back to home</button></div>' +
       '<p class="fine center">A learning and practice game, not a certification course.</p></div>';
   }
   async function copyReport(btn) {
@@ -883,7 +998,7 @@
   function begin() { if (G && Object.keys(G.triage).length) { continueTraining(); return; } if (!G) newGame(); pending = null; sel = null; renderLook(); show('look'); }
   document.addEventListener('click', (e) => {
     if (e.target.classList && e.target.classList.contains('scrim')) { closeLayer(); return; }
-    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-say],[data-why],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],[data-scen],#b-begin,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#b-replay,#vn');
+    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-say],[data-why],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],[data-scen],[data-linkonly],#b-begin,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#b-replay,#vn');
     if (!t) return;
     const d = t.dataset;
     if (t.id === 'b-begin') { begin(); return; }
@@ -905,6 +1020,7 @@
     if (d.sel !== undefined) { selectPerson(d.sel); return; }
     if (d.tri) { if (sel && !G.triage[sel]) { G.triage[sel] = d.tri; tick(1); $('#lclock').textContent = clockText(); updPins(); renderLookPanel(); save(); } return; }
     if (d.talk) { startTalk(d.talk); return; }
+    if (d.linkonly) { startLinkOnly(d.linkonly); return; }
     if (d.deb) { renderDebrief(d.deb); return; }
     if (d.ch !== undefined) { if (narrow()) selectChoice(Number(d.ch)); else pick(Number(d.ch)); return; }
     if (d.say !== undefined) { pick(Number(d.say)); return; }
@@ -934,6 +1050,22 @@
     if (idx != null && T && !T.picked && !typing) { const b = $$('#t-acts .ch')[idx]; if (b) b.click(); }
   });
 
+  /* a picture that is not in img/ yet shows a labelled stand-in; the AI label hides while a stand-in is on stage */
+  document.addEventListener('error', (e) => {
+    const im = e.target;
+    if (!im || im.tagName !== 'IMG') return;
+    const m = (im.getAttribute('src') || '').match(/^img\/([\w-]+)\.webp$/);
+    if (!m) return;
+    if (im.closest('#home-bg')) { $('#home-bg').classList.add('nophoto'); return; }
+    if (im.classList.contains('shot')) { const st = im.closest('.stage'); if (st) st.classList.add('ph'); }
+    im.dataset.ph = m[1];
+    im.setAttribute('src', placeholder(m[1], !!im.closest('#court')));
+  }, true);
+  document.addEventListener('load', (e) => {
+    const im = e.target;
+    if (im && im.tagName === 'IMG' && im.classList.contains('shot') && /^img\//.test(im.getAttribute('src') || '')) { const st = im.closest('.stage'); if (st) st.classList.remove('ph'); }
+  }, true);
+  window.SKVFM_PH = placeholder; /* for the stand-in check in tests */
   $('#ver').textContent = S.version;
   applyCfg();
   document.body.classList.toggle('home-on', cur === 'start');
