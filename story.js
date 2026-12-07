@@ -6,7 +6,7 @@
    Voiceover line IDs (for later): <person>.<node> for what the character says,
    and <person>.<node>.<choice id> for what the player says. */
 window.SKV = {
-  version: "0.1.0",
+  version: "0.2.0",
   scenario: {
     title: "After the Big Shake",
     sub: "Magnitude 6.2 earthquake · Covered Court",

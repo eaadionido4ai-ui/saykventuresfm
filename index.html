@@ -2,43 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1B22">
 <title>SayKventures FM</title>
 <meta name="description" content="SayKventures FM: Learning and Practice for Mental Wellness-Centered Campus Response. A full-motion scenario for campus staff.">
 <link rel="icon" href="img/logo-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Rubik:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="home-bg" id="home-bg" aria-hidden="true"></div>
+<div class="home-bg" id="home-bg" aria-hidden="true">
+  <div class="hb-photo"><img src="img/look-court.webp" alt=""><i class="ping" style="left:51.8%;top:49%"></i><i class="ping gold" style="left:33.9%;top:52%"></i></div>
+</div>
 <header class="top">
+  <button class="homebtn" id="b-home" data-go="start" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>Home</span></button>
   <button class="brand" data-go="start" aria-label="SayKventures FM home"><img src="img/logo-emblem.webp" alt=""><span>SayKventures</span><small>FM</small></button>
-  <button class="homebtn" id="b-home" data-go="start" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button>
   <span class="grow"></span>
   <span class="clock" id="clock" hidden>9:42 AM</span>
   <button class="ico" id="b-trans" aria-label="Conversation transcript" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
-  <button class="ico" id="b-guide" aria-label="Pocket guide" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.6-1.3-4-2-7-2v14c3 0 5.4.7 7 2 1.6-1.3 4-2 7-2V4c-3 0-5.4.7-7 2zM12 6v14"/></svg></button>
-  <button class="ico" data-open="setup" aria-label="Your setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  <button class="ico" id="b-guide" aria-label="Pocket guide" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button>
+  <button class="ico" data-open="setup" aria-label="Responder settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
 
 <main id="main">
   <section class="view home" id="v-start">
     <div class="home-in">
-      <img class="home-em" src="img/logo-emblem.webp" alt="">
-      <img class="home-wm" src="img/logo-wordmark.webp" alt="SayKventures">
-      <p class="home-tag">Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna</p>
-      <p class="home-sub">Learning and Practice for Mental Wellness-Centered Campus Response</p>
-      <nav class="menu" aria-label="Main menu">
-        <button class="mbtn" id="b-learn" data-go="learn"><b>Learning module</b><span>Four short lessons</span></button>
-        <button class="mbtn" id="b-brief"><b>Incident brief</b><span>What happened, your role, who you noticed</span></button>
-        <button class="mbtn main" id="b-begin"><b>Start training</b><span>Earthquake at the Covered Court</span></button>
-        <div class="mini"><button class="mbtn sm" data-go="credits"><b>Credits</b></button><button class="mbtn sm" data-go="about"><b>About</b></button></div>
-      </nav>
+      <div class="hbrand">
+        <img src="img/logo-emblem.webp" alt="">
+        <div><p class="hname">SayKventures <span>FM</span></p><p class="home-sub">Learning and Practice for Mental Wellness-Centered Campus Response</p></div>
+      </div>
+      <div class="hgap"></div>
+      <div class="hhero"><p class="kick">Scenario 01 · Earthquake</p><h1>After the Big Shake</h1></div>
+      <button class="cont" id="b-begin">
+        <i class="cring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="rt" cx="40" cy="40" r="35"/><circle class="rv" id="cont-ring" cx="40" cy="40" r="35"/></svg><img id="cont-img" src="img/look-court.webp" alt=""></i>
+        <b>Start training</b>
+        <strong id="cont-t">After the Big Shake</strong>
+        <span id="cont-m">Earthquake at the Covered Court</span>
+        <i class="cplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></i>
+      </button>
       <button class="lnk" id="b-restart" hidden>Start the training over</button>
-      <div class="setsum" id="setsum"></div>
-      <p class="fine">Prototype, subject for code and content validation. A practice tool, not a certification. Pictures are AI-generated to show emotions and visual cues for practice; all characters are fictional.</p>
+      <button class="rset" data-open="setup" id="b-setup">
+        <i class="rsb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></i>
+        <b>Responder settings</b>
+        <span class="setsum" id="setsum"></span>
+        <i class="rsc" aria-hidden="true">Change</i>
+      </button>
+      <div class="sect"><span>Three parts</span><span>Open any, any time</span></div>
+      <nav class="menu" aria-label="Main menu">
+        <button class="mrow" id="b-learn" data-go="learn"><i class="mb gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></i><b>Learning module</b><span>Four short lessons</span><i class="mr" id="learn-ring" aria-hidden="true"></i></button>
+        <button class="mrow" id="b-brief"><i class="mb cream" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg></i><b>Incident brief</b><span>What happened, your role, who you noticed</span><i class="mr" id="brief-mark" aria-hidden="true"></i></button>
+        <button class="mrow" id="b-train" data-go="scen"><i class="mb coral" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></i><b>Training</b><span>Choose a scenario · 1 ready</span><i class="mr go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i></button>
+      </nav>
+      <div class="hfoot"><button class="lnk" data-go="credits">Credits</button><span aria-hidden="true">·</span><button class="lnk" data-go="about">About the game</button></div>
+      <p class="fine">Prototype for code and content validation. Pictures are AI-generated to show emotions and visual cues for practice; all characters are fictional.</p>
+      <p class="quote" id="home-quote">A learning and practice game, not a certification course, for a more mental wellness-centered campus response.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-scen" hidden>
+    <div class="scen">
+      <div class="shead"><p class="kick">Training</p><h1>Choose a scenario</h1><p class="lead">Start with the earthquake. More campus emergencies are on the way, built on the same Look, Listen and Link steps.</p></div>
+      <button class="scard ready" id="b-scen-eq">
+        <span class="sph"><img src="img/look-court.webp" alt=""><i class="chip-ready">Ready</i><i class="chip-n">4 people to check</i><span class="sti"><i class="kick">Scenario 01 · Earthquake</i><b>After the Big Shake</b></span></span>
+        <span class="sbody"><span class="smeta">Magnitude 6.2 earthquake · Covered Court evacuation</span><span class="sprog"><i class="bar"><i id="scen-bar"></i></i><span id="scen-prog">Not started yet</span></span><i class="scta"><span id="scen-cta">Start</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i></span>
+      </button>
+      <div class="sect"><span>Coming soon</span><span>2 in development</span></div>
+      <div class="scard soon" aria-disabled="true">
+        <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="#1C3A5E"/><g fill="#2F5A8A"><circle cx="34" cy="30" r="14"/><circle cx="52" cy="26" r="16"/><circle cx="68" cy="32" r="12"/><rect x="22" y="30" width="56" height="14" rx="7"/></g><path d="M30 52l-6 12M44 52l-6 12M58 52l-6 12M72 52l-6 12" stroke="#9CC3F0" stroke-width="3" stroke-linecap="round"/><path d="M8 80c8-6 16-6 24 0s16 6 24 0 16-6 24 0" fill="none" stroke="#CFE3FF" stroke-width="3" stroke-linecap="round"/></svg>
+        <span class="stx"><i class="soonchip">Coming soon</i><b>Super Typhoon &amp; Flash Flood</b><span>Main Gate &amp; Gym Shelter</span></span>
+        <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <div class="scard soon" aria-disabled="true">
+        <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="#3A1F1A"/><g fill="rgba(255,246,233,.16)"><circle cx="30" cy="24" r="10"/><circle cx="44" cy="18" r="12"/><circle cx="60" cy="22" r="9"/></g><path d="M48 82c-14 0-22-9-22-20 0-10 7-16 11-24 2 6 5 9 9 11-1-9 3-17 10-22 0 10 14 18 14 33 0 13-9 22-22 22z" fill="#FF7A59"/><path d="M48 82c-7 0-11-5-11-11 0-5 4-9 6-13 2 4 4 6 7 7 0-5 3-9 6-11 1 6 6 10 6 17 0 7-6 11-14 11z" fill="#FFC55C"/></svg>
+        <span class="stx"><i class="soonchip">Coming soon</i><b>Science Wing Fire &amp; Smoke Evacuation</b><span>Open Assembly Field</span></span>
+        <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <p class="fine center">Your progress in each scenario is saved on this device.</p>
     </div>
   </section>
 
@@ -48,25 +89,28 @@
   <section class="view" id="v-look" hidden></section>
   <section class="view" id="v-talk" hidden>
     <div class="prog" id="t-prog"></div>
-    <div class="grid2">
+    <div class="grid2 talk">
       <div class="stcol">
         <div class="stage" id="stage">
           <div class="cam" id="cam"><div class="sway" id="sway"><img class="shot" id="shA" alt=""><img class="shot" id="shB" alt=""></div></div>
+          <div class="tint" id="tint"></div>
           <div class="vig" id="vig"></div>
           <div class="chip tl" id="t-place"></div>
-          <div class="chip tr meters" id="t-meters"></div>
           <span class="ai">AI-generated</span>
+          <button class="replay" id="b-replay" aria-label="Replay this moment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Replay</button>
+          <div class="ident">
+            <div class="por" id="por"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="rt" cx="32" cy="32" r="28"/><circle class="rv" id="t-ring" cx="32" cy="32" r="28"/></svg><img id="poA" alt=""><img id="poB" alt=""></div>
+            <div class="who"><span class="name" id="t-name"></span><span class="role" id="t-role"></span></div>
+            <div class="meters" id="t-meters"></div>
+          </div>
+          <div class="beat" aria-hidden="true"><i id="t-beat"></i></div>
           <div class="cover" id="t-cover" hidden></div>
         </div>
       </div>
-      <div class="panel">
-        <div class="vn" id="vn" tabindex="0" aria-label="Tap to show the full line">
-          <div class="vhead"><div class="por" id="por"><img id="poA" alt=""><img id="poB" alt=""></div><div><span class="name" id="t-name"></span><span class="role" id="t-role"></span></div></div>
-          <p class="line" id="t-line"></p>
-          <span class="desc" id="t-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span></span></span>
-        </div>
+      <div class="dlg">
+        <div class="thread" id="vn" tabindex="0" aria-label="Conversation. Tap to show the full line."><div class="tin" id="t-thread"></div></div>
         <p class="sr" id="t-live" aria-live="polite"></p>
-        <div class="panel" id="t-acts"></div>
+        <div class="composer" id="t-acts"></div>
       </div>
     </div>
   </section>
@@ -84,7 +128,7 @@
         <ul class="clean">
           <li><b>Learning module.</b> Four short lessons, each with a quick check, and a pocket guide you can open during training.</li>
           <li><b>Incident brief.</b> A walkthrough of the scenario: what happened, your responder role, the people you have noticed, your task and how you will be assessed.</li>
-          <li><b>Training.</b> Look at the scene and make a call for each person, listen as you talk with them, link them to the right help, then see your debrief.</li>
+          <li><b>Training.</b> Choose a scenario, look at the scene and make a call for each person, listen as you talk with them, link them to the right help, then see your debrief. The earthquake scenario is ready; a typhoon and a campus fire scenario are coming.</li>
         </ul>
       </div>
       <div class="box">
@@ -92,17 +136,19 @@
         <p>SayKventures draws on the principles of psychological first aid (PFA), but playing it does not make you a PFA provider, a counselor or a mental health professional. Use it to practice and to refresh what you know. For formal training, take a PFA course from a recognized provider, and refer people who need specialized care to trained professionals.</p>
       </div>
       <div class="box">
-        <h2>Your setup</h2>
+        <h2>Responder settings</h2>
         <p>Choose your responder role, the language of the spoken lines (English or Taglish), training or field mode, and full or reduced motion. Training mode shows the distress and trust meters and lets you try another response; field mode hides the meters so you read the person instead.</p>
       </div>
       <div class="box">
         <h2>Your privacy</h2>
-        <p>Nothing you do here leaves your device. Your setup, lesson progress and training progress are saved only in this browser, so you can continue where you left off, and your debrief report is shared only if you copy it yourself. No names are asked for or stored, in line with the Data Privacy Act of 2012 (RA 10173).</p>
+        <p>Nothing you do here leaves your device. Your settings, lesson progress and training progress are saved only in this browser, so you can continue where you left off, and your debrief report is shared only if you copy it yourself. No names are asked for or stored, in line with the Data Privacy Act of 2012 (RA 10173).</p>
       </div>
       <div class="box">
         <h2>Coming next</h2>
-        <p><b>User manual.</b> A detailed guide for facilitators and players. Placeholder.</p>
+        <p><b>More scenarios.</b> Super Typhoon &amp; Flash Flood, and Science Wing Fire &amp; Smoke Evacuation.</p>
+        <p><b>Full-motion video.</b> Short clips for each moment of a conversation, in place of the living stills.</p>
         <p><b>Voiceover.</b> English and Taglish voices for every character. Planned.</p>
+        <p><b>User manual.</b> A detailed guide for facilitators and players. Placeholder.</p>
       </div>
       <div class="row"><button class="btn" data-go="start">Back to home</button></div>
     </div>
@@ -120,7 +166,7 @@
       <div class="box">
         <h2>Sources</h2>
         <p>Look, Listen, Link follows Psychological First Aid: Guide for Field Workers (World Health Organization, War Trauma Foundation and World Vision International, 2011).</p>
-        <p class="hint">The lessons in the learning module come from the original SayKventures game.</p>
+        <p class="hint">The lessons in the learning module and the scenario list come from the original SayKventures game.</p>
       </div>
       <div class="box">
         <h2>Pictures and characters</h2>
@@ -128,7 +174,7 @@
       </div>
       <div class="box">
         <h2>Typefaces</h2>
-        <p class="hint">Rubik and Atkinson Hyperlegible, from Google Fonts, under the SIL Open Font License.</p>
+        <p class="hint">Unbounded and Atkinson Hyperlegible, from Google Fonts, under the SIL Open Font License.</p>
       </div>
       <p class="fine">Version <span id="ver"></span> · Subject for code and content validation.</p>
       <div class="row"><button class="btn" data-go="start">Back to home</button></div>

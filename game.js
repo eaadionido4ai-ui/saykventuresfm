@@ -15,13 +15,29 @@
   const sv = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const ICON = {
     eye: sv('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
-    water: sv('<path d="M6 4h12l-1.5 15a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2zM7 9h10"/>'),
-    quiet_spot: sv('<path d="M7 3v9h10M7 12v9M17 12v9M7 16h10"/>'),
-    breathing: sv('<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>'),
-    grounding: sv('<path d="M12 21c-4-3-7-6.5-7-10a7 7 0 0 1 14 0c0 3.5-3 7-7 10z"/><circle cx="12" cy="11" r="2.5"/>'),
-    silence: sv('<path d="M4 10v4h4l5 4V6L8 10zM17 9l4 6M21 9l-4 6"/>'),
-    x: sv('<path d="M6 6l12 12M18 6L6 18"/>')
+    water: sv('<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>'),
+    quiet_spot: sv('<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0z"/><path d="M5 18v2M19 18v2"/>'),
+    breathing: sv('<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'),
+    grounding: sv('<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'),
+    silence: sv('<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>'),
+    x: sv('<path d="M6 6l12 12M18 6L6 18"/>'),
+    check: sv('<path d="M20 6 9 17l-5-5"/>'),
+    alert: sv('<path d="M12 7v6M12 17h.01"/>'),
+    arrow: sv('<path d="M5 12h14M12 5l7 7-7 7"/>'),
+    chev: sv('<path d="M9 6l6 6-6 6"/>'),
+    plus: sv('<path d="M12 5v14M5 12h14"/>'),
+    heart: sv('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
+    shield: sv('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+    cap: sv('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>'),
+    clip: sv('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6"/>'),
+    wrench: sv('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+    link: sv('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+    sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
+    lock: sv('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')
   };
+  const TRI_ICON = { medical: 'plus', pfa: 'heart', coping: 'eye' };
+  const ROLE_ICON = { guard: 'shield', faculty: 'cap', admin: 'clip', facilities: 'wrench' };
+  const TSHORT = { quiet_spot: 'Quiet spot', water: 'Water', breathing: 'Breathe', grounding: 'Grounding', silence: 'Sit nearby' };
 
   /* settings, kept only in this browser */
   const store = {
@@ -50,14 +66,16 @@
   const narrow = () => window.innerWidth < 900;
   const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { /* jsdom */ } };
   const reveal = (el) => { if (el && narrow() && el.scrollIntoView) el.scrollIntoView({ behavior: cfg.motion ? 'smooth' : 'auto', block: 'nearest' }); };
+  const ring = (n, of, col) => '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,246,233,.15)" stroke-width="4"/>' +
+    '<circle cx="20" cy="20" r="16" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (of ? (n / of * 100.5).toFixed(1) : 0) + ' 101" transform="rotate(-90 20 20)"/></svg><em>' + n + '/' + of + '</em>';
 
   /* game state */
   let G = null; // whole scenario
   let T = null; // current conversation
   let sel = null; // person selected in Look
   let cur = 'start';
-  const newGame = () => { G = { min: 0, triage: {}, res: {}, started: [], trans: [] }; T = null; sel = null; lastPlay = 'look'; save(); };
   let lastPlay = 'look';
+  const newGame = () => { G = { min: 0, triage: {}, res: {}, started: [], trans: [] }; T = null; sel = null; lastPlay = 'look'; save(); };
   /* progress is saved in this browser so a player can continue after leaving */
   function save() {
     if (!G) return;
@@ -77,20 +95,22 @@
   const prog = (step) => ['Look', 'Listen', 'Link', 'Debrief'].map((n, i) => '<div class="' + (i < step ? 'done' : i === step ? 'on' : '') + '"><i></i>' + n + '</div>').join('');
   const label = (p) => (G && G.triage[p.id] ? p.short : p.tag);
   const AI = '<span class="ai">AI-generated</span>';
+  const VIEWS = ['start', 'scen', 'learn', 'lesson', 'brief', 'look', 'talk', 'link', 'debrief', 'summary', 'about', 'credits'];
 
   function show(v) {
     cur = v;
-    ['start', 'learn', 'lesson', 'brief', 'look', 'talk', 'link', 'debrief', 'summary', 'about', 'credits'].forEach((x) => { $('#v-' + x).hidden = x !== v; });
+    VIEWS.forEach((x) => { $('#v-' + x).hidden = x !== v; });
     const playing = ['look', 'talk', 'link', 'debrief'].includes(v);
     $('#b-guide').hidden = !playing;
     $('#home-bg').hidden = v !== 'start';
+    document.body.classList.toggle('home-on', v === 'start');
     $('#clock').hidden = !playing;
     if (G) $('#clock').textContent = clockText();
     $('#b-trans').hidden = !(G && G.trans.length && playing);
     if (v !== 'talk' && typing) typing.fin();
     $('#b-home').hidden = v === 'start';
     if (playing || v === 'summary') { lastPlay = v; save(); }
-    if (v === 'start') renderSetSum();
+    if (v === 'start' || v === 'scen') renderSetSum();
     const el = $('#v-' + v); el.classList.remove('view'); void el.offsetWidth; el.classList.add('view');
     toTop();
   }
@@ -100,17 +120,39 @@
     document.body.classList.toggle('nometer', !cfg.meters);
     renderSetSum();
   }
+  /* where the continue card picks up */
+  function contWhere() {
+    let pid = null, view = lastPlay, face = null;
+    if (pending) { view = pending.view; if (pending.T) { pid = pending.T.pid; face = pending.T.face; } }
+    else if (T && !T.done) { pid = T.p.id; face = T.face; }
+    const p = pid && P(pid);
+    if (p && view === 'talk') return { title: 'Talking with ' + p.short, img: IMG('p-' + p.id + '-' + (face || p.faces[0])) };
+    if (p && view === 'link') return { title: 'Linking ' + p.short + ' to help', img: IMG('seen-' + p.id) };
+    if (view === 'debrief' || view === 'summary') return { title: 'Your debrief is ready', img: 'img/logo-emblem.webp' };
+    return { title: 'Scanning the scene', img: 'img/look-court.webp' };
+  }
   let restartArmed = false;
   function renderSetSum() {
     $('#setsum').innerHTML = [roleOf().label, cfg.lang === 'tl' ? 'Taglish' : 'English', cfg.meters ? 'Training mode' : 'Field mode', cfg.motion ? 'Full motion' : 'Reduced motion']
-      .map((x) => '<span>' + esc(x) + '</span>').join('') + '<button class="lnk" data-open="setup">Change setup</button>';
-    const inProgress = G && Object.keys(G.triage).length > 0;
+      .map((x) => '<span>' + esc(x) + '</span>').join('');
+    const inProgress = !!(G && Object.keys(G.triage).length > 0);
+    const total = S.people.length, doneN = G ? S.people.filter((p) => G.res[p.id]).length : 0;
+    const w = inProgress ? contWhere() : { title: S.scenario.title, img: 'img/look-court.webp' };
     $('#b-begin b').textContent = inProgress ? 'Continue training' : 'Start training';
-    $('#b-begin span').textContent = inProgress ? 'Pick up where you left off' : 'Earthquake at the Covered Court';
+    $('#cont-t').textContent = w.title;
+    $('#cont-m').textContent = inProgress ? 'Pick up where you left off · ' + doneN + ' of ' + total + ' people checked' : 'Earthquake at the Covered Court · ' + total + ' people to check';
+    const im = $('#cont-img'); if (im.getAttribute('src') !== w.img) im.setAttribute('src', w.img);
+    $('#cont-ring').style.setProperty('--cd', (doneN / total * 220).toFixed(1));
     $('#b-restart').hidden = !inProgress; $('#b-restart').textContent = 'Start the training over'; restartArmed = false;
-    const done = LSN.lessons.filter((l) => lessonsDone.has(l.id)).length;
-    $('#b-learn span').textContent = 'Four short lessons' + (done ? ' · ' + done + ' of ' + LSN.lessons.length + ' done' : '');
-    $('#b-brief span').textContent = store.get('briefSeen', false) ? 'Read · open it again any time' : 'What happened, your role, who you noticed';
+    const n = LSN.lessons.length, done = LSN.lessons.filter((l) => lessonsDone.has(l.id)).length;
+    $('#b-learn span').textContent = 'Four short lessons' + (done ? ' · ' + done + ' of ' + n + ' done' : '');
+    $('#learn-ring').innerHTML = ring(done, n, '#FFC55C');
+    const seen = store.get('briefSeen', false);
+    $('#b-brief span').textContent = seen ? 'Read · open it again any time' : 'What happened, your role, who you noticed';
+    const bm = $('#brief-mark'); bm.className = 'mr' + (seen ? ' ok' : ''); bm.innerHTML = seen ? ICON.check : ICON.chev;
+    $('#scen-bar').style.width = (doneN / total * 100).toFixed(0) + '%';
+    $('#scen-prog').textContent = inProgress ? doneN + ' of ' + total + ' people checked' : 'Not started yet';
+    $('#scen-cta').textContent = inProgress ? 'Continue' : 'Start';
   }
 
   /* LEARN: the four PFA lessons and the pocket guide */
@@ -118,7 +160,7 @@
   const lcard = (l) => '<button class="lcard' + (lessonsDone.has(l.id) ? ' done' : '') + '" data-lesson="' + l.id + '"><span class="lnum">' + esc(l.number) + '</span><span><b>' + esc(L(l.title)) + '</b><em>' + esc(L(l.subtitle)) + '</em></span><span class="ltime">' + (lessonsDone.has(l.id) ? 'Done' : esc(l.duration)) + '</span></button>';
   function renderLearn() {
     const n = LSN.lessons.length, d = LSN.lessons.filter((l) => lessonsDone.has(l.id)).length;
-    $('#v-learn').innerHTML = '<div class="learn"><div class="lhead"><h1>Learning module</h1><p class="lead">Four short lessons for mental wellness-centered campus response, drawn from the principles of psychological first aid (PFA). Each one ends with a quick check.</p><p class="hint">These lessons introduce the basics. They are not formal PFA training or a certification.</p>' +
+    $('#v-learn').innerHTML = '<div class="learn"><div class="lhead"><p class="kick">Part one</p><h1>Learning module</h1><p class="lead">Four short lessons for mental wellness-centered campus response, drawn from the principles of psychological first aid (PFA). Each one ends with a quick check.</p><p class="hint">These lessons introduce the basics. They are not formal PFA training or a certification.</p>' +
       '<div class="meter-row"><span class="bar5" style="flex:1"><i style="width:' + (n ? d / n * 100 : 0) + '%"></i></span><b>' + d + ' of ' + n + ' done</b></div></div>' +
       '<div class="lessons">' + LSN.lessons.map(lcard).join('') + '</div>' +
       '<div class="row"><button class="btn" data-act="tobrief">Next: incident brief</button><button class="btn sec" id="b-guide2">Pocket guide</button></div></div>';
@@ -197,8 +239,8 @@
     const v = $('#v-look');
     v.innerHTML = '<div class="prog">' + prog(0) + '</div><div class="grid2"><div class="stcol"><div class="stage court" id="court">' +
       '<div class="cam" id="lcam"><div class="sway" style="--sd:12s;--sa:.22%"><img class="shot on" src="img/look-court.webp" alt="The Covered Court ten minutes after the earthquake">' +
-      S.people.map((p, i) => '<button class="pin' + (p.pin.x > 70 ? ' r' : '') + '" style="--x:' + p.pin.x + '%;--y:' + p.pin.y + '%" data-sel="' + p.id + '"><b>' + (i + 1) + '</b><span></span></button>').join('') +
-      '</div></div><div class="vig"></div>' + AI + '<div class="chip tl"><span><small id="lclock">' + clockText() + '</small>Covered Court</span></div></div></div>' +
+      S.people.map((p, i) => '<button class="pin' + (p.pin.x > 70 ? ' r' : p.pin.x < 20 ? ' l' : '') + '" style="--x:' + p.pin.x + '%;--y:' + p.pin.y + '%" data-sel="' + p.id + '"><i class="rt" aria-hidden="true"></i><b>' + (i + 1) + '</b><span></span></button>').join('') +
+      '</div></div><div class="vig"></div><i class="scanline" aria-hidden="true"></i>' + AI + '<div class="chip tl"><span><small id="lclock">' + clockText() + '</small>Covered Court</span></div></div></div>' +
       '<div class="panel" id="lpanel"></div></div>';
     updPins(); renderLookPanel(); applyLookCam();
   }
@@ -216,6 +258,7 @@
     const p = sel && P(sel);
     if (p) { c.style.setProperty('--fx', p.zoom.x + '%'); c.style.setProperty('--fy', p.zoom.y + '%'); c.style.setProperty('--z', narrow() ? 2.2 : 2); }
     else c.style.setProperty('--z', 1);
+    $('#court').classList.toggle('zoomed', !!p);
   }
   function status(p) {
     const r = G.res[p.id];
@@ -226,20 +269,21 @@
   function renderLookPanel() {
     const el = $('#lpanel'); const p = sel && P(sel);
     const allDone = S.people.every((q) => G.res[q.id]);
+    const doneN = S.people.filter((q) => G.res[q.id]).length;
     if (!p) {
-      el.innerHTML = '<div class="box"><h2>Look</h2><p>' + esc(S.scenario.briefing.lookHint) + '</p><div class="row"><button class="lnk" data-act="brief">Read the incident brief</button></div></div>' +
-        '<div class="plist">' + S.people.map((q, i) => '<button class="pbtn' + (G.res[q.id] ? ' done' : '') + '" data-sel="' + q.id + '"><span class="n">' + (i + 1) + '</span><span>' + esc(label(q)) + '<em>' + esc(status(q)) + '</em></span></button>').join('') + '</div>' +
-        (allDone ? '<div class="row"><button class="btn" data-act="summary">See your scenario debrief</button></div>' : '');
+      el.innerHTML = '<div class="box"><p class="kick">Look · ' + doneN + ' of ' + S.people.length + ' checked</p><h2>Scan the scene</h2><p>' + esc(S.scenario.briefing.lookHint) + '</p><div class="row"><button class="lnk" data-act="brief">Read the incident brief</button></div></div>' +
+        '<div class="plist">' + S.people.map((q, i) => '<button class="pbtn' + (G.res[q.id] ? ' done' : '') + '" data-sel="' + q.id + '"><span class="n">' + (G.res[q.id] ? ICON.check : (i + 1)) + '</span><span>' + esc(label(q)) + '<em>' + esc(status(q)) + '</em></span>' + ICON.chev + '</button>').join('') + '</div>' +
+        (allDone ? '<div class="row"><button class="btn" data-act="summary">See your scene report</button></div>' : '');
       return;
     }
+    const idx = S.people.indexOf(p);
     const call = G.triage[p.id], done = G.res[p.id];
     let foot = '';
     if (call && done) foot = '<p class="hint">Done: ' + esc(outcome(done).label) + '.</p><div class="row"><button class="btn sec" data-deb="' + p.id + '">See debrief</button><button class="lnk" data-talk="' + p.id + '">Talk again</button></div>';
-    else if (call) foot = '<div class="row"><button class="btn" data-talk="' + p.id + '">Go to ' + esc(p.short) + '</button></div>';
-    el.innerHTML = '<div class="box"><div class="row" style="justify-content:space-between"><h2>' + esc(call ? p.name : p.tag) + '</h2><button class="lnk" data-sel="">Back to the court</button></div>' +
-      (call ? '<p class="hint">' + esc(p.role) + '</p>' : '') +
+    else if (call) foot = '<button class="btn wide" data-talk="' + p.id + '">Talk to ' + esc(p.short) + ICON.arrow + '</button>';
+    el.innerHTML = '<div class="box"><div class="lsh"><img class="seenth" src="img/seen-' + p.id + '.webp" alt=""><div><p class="kick">Person ' + (idx + 1) + ' of ' + S.people.length + '</p><h2>' + esc(call ? p.name : p.tag) + '</h2><p class="hint">' + esc(call ? p.role : p.seen) + '</p></div><button class="lnk back" data-sel="">Back to court</button></div>' +
       '<p class="lbl">What you notice</p><ul class="cues">' + p.cues.map((c, i) => '<li style="animation-delay:' + (call ? 0 : 0.5 + i * 0.45) + 's">' + ICON.eye + '<span>' + esc(c) + '</span></li>').join('') + '</ul>' +
-      '<p class="lbl">Your call</p><div class="tri" role="group" aria-label="Your call">' + Object.keys(S.triage).map((k) => '<button data-tri="' + k + '" aria-pressed="' + (call === k) + '"' + (call ? ' disabled' : '') + '>' + esc(S.triage[k]) + '</button>').join('') + '</div>' +
+      '<p class="lbl">Your call</p><div class="tri" role="group" aria-label="Your call">' + Object.keys(S.triage).map((k) => '<button class="t-' + k + '" data-tri="' + k + '" aria-pressed="' + (call === k) + '"' + (call ? ' disabled' : '') + '><i>' + ICON[TRI_ICON[k]] + '</i><span>' + esc(S.triage[k]) + '</span></button>').join('') + '</div>' +
       (call ? triFb(p, call) : '') + foot + '</div>';
   }
   function triFb(p, call) {
@@ -252,18 +296,61 @@
     if (sel && narrow()) toTop();
   }
 
-  /* LISTEN: the living still */
+  /* LISTEN: the living still above, the conversation below */
   let typing = null;
   function stopTyping() { if (typing) { clearInterval(typing.timer); typing = null; } }
+  const scrollThread = () => {
+    const v = $('#vn'); if (!v) return;
+    v.scrollTop = v.scrollHeight;
+    if (window.requestAnimationFrame) requestAnimationFrame(() => { v.scrollTop = v.scrollHeight; });
+  };
   function typeLine(text, done) {
     stopTyping();
-    const el = $('#t-line');
+    const el = $('#t-line'), bar = $('#t-beat');
     $('#t-live').textContent = text;
-    if (!cfg.motion || TEST) { el.textContent = text; done(); return; }
+    if (!cfg.motion || TEST) { el.textContent = text; bar.style.width = '100%'; scrollThread(); done(); return; }
     let i = 0, finished = false;
-    const fin = () => { if (finished) return; finished = true; stopTyping(); el.textContent = text; done(); };
-    el.textContent = '';
-    typing = { fin, timer: setInterval(() => { i += 2; if (i >= text.length) { fin(); return; } el.innerHTML = esc(text.slice(0, i)) + '<span class="caret"></span>'; }, 32) };
+    const fin = () => { if (finished) return; finished = true; stopTyping(); el.textContent = text; bar.style.width = '100%'; scrollThread(); done(); };
+    el.textContent = ''; bar.style.width = '0%';
+    typing = { fin, timer: setInterval(() => { i += 2; if (i >= text.length) { fin(); return; } el.innerHTML = esc(text.slice(0, i)) + '<span class="caret"></span>'; bar.style.width = (i / text.length * 100).toFixed(1) + '%'; }, 32) };
+  }
+  function addEl(cls, html, turn) {
+    const el = document.createElement('div');
+    el.className = cls + ' msg'; el.innerHTML = html;
+    if (turn != null) el.dataset.turn = String(turn);
+    $('#t-thread').appendChild(el); scrollThread();
+    return el;
+  }
+  function addNpc(text, face) {
+    const old = $('#t-line'); if (old) old.removeAttribute('id');
+    const p = T.p;
+    const el = addEl('npc speaking', '<img src="' + IMG('p-' + p.id + '-' + (face || T.face || p.faces[0])) + '" alt=""><div class="bub"><span class="who2">' + esc(p.short) + '<i class="wv" aria-hidden="true"><i></i><i></i><i></i></i></span><p class="line"></p></div>');
+    const ln = el.querySelector('.line'); ln.id = 't-line'; ln.textContent = text || '';
+    return el;
+  }
+  const addYou = (text, turn) => addEl('you', '<b>You · ' + esc(roleOf().label) + '</b>' + esc(text), turn);
+  function addNarr(text) {
+    const old = $('#t-note'); if (old) old.removeAttribute('id');
+    const el = addEl('narr', ICON.eye + '<span>' + esc(text) + '</span>');
+    el.id = 't-note';
+    return el;
+  }
+  function addCoach(c, turn) {
+    addEl('fb coach ' + (c.good ? 'good' : 'bad'), '<div class="chd"><span class="cic">' + (c.good ? ICON.check : ICON.alert) + '</span><div><p class="kick2">Coach · ' + (c.good ? 'That helped' : 'That made it harder') + '</p><h3>' + esc(c.label) + '</h3></div><button class="why" data-why aria-expanded="false">Why?</button></div>' +
+      '<div class="deltas"><span>Distress ' + sign(c.d) + '</span><span>Trust ' + sign(c.t) + '</span></div><p class="whyt">' + esc(c.fb) + '</p>', turn);
+  }
+  /* the conversation so far, rebuilt from the transcript after a reload */
+  function rebuildThread(skipLastNpc) {
+    $('#t-thread').innerHTML = '';
+    const tr = G.trans; let s = 0;
+    for (let i = tr.length - 1; i >= 0; i--) if (tr[i].k === 'sep') { s = i + 1; break; }
+    let items = tr.slice(s);
+    if (skipLastNpc) for (let i = items.length - 1; i >= 0; i--) if (items[i].k === 'npc') { items = items.slice(0, i).concat(items.slice(i + 1)); break; }
+    items.forEach((x) => {
+      if (x.k === 'npc') addNpc(x.text).classList.remove('speaking');
+      else if (x.k === 'me') addYou(x.text);
+      else addNarr(x.text);
+    });
   }
   function setCam(fx, fy, z, instant) {
     const c = $('#cam');
@@ -290,7 +377,6 @@
     nxt.alt = T.p.name + ', ' + (sh.place || T.p.place);
     if (nxt.complete && nxt.naturalWidth) swap();
     later(swap, 2500);
-    $('#vn').style.setProperty('--tail', sh.fx + '%');
   }
   function setFace(f) {
     if (!f) return;
@@ -307,22 +393,20 @@
     const sh = focus();
     $('#t-place').innerHTML = '<span><small>' + clockText() + '</small>' + esc((sh && sh.place) || T.p.place) + '</span>';
   }
-  const bars = (n, col) => [5, 7.5, 10, 12.5, 15].map((h, i) => '<i style="height:' + h + 'px;background:' + (i < n ? col : 'var(--line)') + '"></i>').join('');
   function updMeters() {
-    const lv = Math.max(1, Math.ceil(T.d / 20)), tl = Math.round(T.t / 20);
-    $('#t-meters').innerHTML = '<div><div class="meter-row"><span class="bars">' + bars(lv, '#B4533A') + '</span><span>Distress<em> ' + lv + ' of 5</em></span></div>' +
-      '<div class="meter-row"><span class="bars">' + bars(tl, '#2C6E7F') + '</span><span>Trust<em> ' + tl + ' of 5</em></span></div></div>';
-    const k = T.d / 100; /* tension drives the handheld sway, the vignette and the breathing of the portrait */
+    const d = T.d, t = T.t, col = d >= 70 ? '#7C9BE0' : '#FFC55C';
+    $('#m-d').textContent = d; $('#m-t').textContent = t;
+    $('#m-db').style.width = d + '%'; $('#m-db').style.background = col; $('#m-tb').style.width = t + '%';
+    const r = $('#t-ring'); r.style.setProperty('--rd', (175.9 * d / 100).toFixed(1)); r.style.setProperty('--rc', col);
+    /* the scene runs cool and stormy while someone is distressed, and warms as they settle */
+    $('#tint').style.setProperty('--tint', d >= 85 ? 'rgba(30,50,120,.42)' : d >= 70 ? 'rgba(46,78,150,.26)' : d >= 50 ? 'rgba(255,170,90,.08)' : 'rgba(255,180,90,.18)');
+    const k = d / 100; /* tension drives the handheld sway, the vignette and the breathing of the portrait */
     $('#sway').style.setProperty('--sd', (9.5 - 6.5 * k).toFixed(2) + 's');
     $('#sway').style.setProperty('--sa', (0.22 + 0.7 * k).toFixed(2) + '%');
     $('#vig').style.setProperty('--vo', (0.22 + 0.38 * k).toFixed(2));
     $('#por').style.setProperty('--bd', (5.2 - 3.4 * k).toFixed(2) + 's');
   }
-  function note(txt) {
-    const n = $('#t-note');
-    n.querySelector('span').textContent = txt || '';
-    n.classList.toggle('on', !!txt);
-  }
+  function note(txt) { if (txt) addNarr(txt); }
   function preload(p) {
     Object.values(p.shots).forEach((s) => { const i = new Image(); i.src = IMG(s.img); });
     p.faces.forEach((f) => { const i = new Image(); i.src = IMG('p-' + p.id + '-' + f); });
@@ -339,13 +423,16 @@
     setupTalk(p);
     enterNode(late ? p.late.node : p.start, late ? p.late.note : '');
   }
-  function setupTalk(p) {
+  function setupTalk(p, skipLastNpc) {
     show('talk');
     $('#b-trans').hidden = false;
     $('#t-prog').innerHTML = prog(1);
-    $('#t-name').textContent = p.name; $('#t-name').style.setProperty('--nc', p.color);
+    $('#t-name').textContent = p.name;
     $('#t-role').textContent = p.role;
     $('#t-cover').hidden = true;
+    $('#t-meters').innerHTML = '<div class="mt"><span>Distress</span><b id="m-d"></b><i><i id="m-db"></i></i></div><div class="mt"><span>Trust</span><b id="m-t"></b><i><i id="m-tb"></i></i></div>';
+    $('#t-beat').style.width = '0%';
+    rebuildThread(skipLastNpc);
     preload(p);
     setCam(50, 50, 1, true);
   }
@@ -357,9 +444,9 @@
       if (st && p && p.nodes[st.node] && (s.view === 'talk' || s.view === 'link')) {
         T = Object.assign({}, st, { p, cur: null, order: null, picked: null, snap: null, shot: null, face: null });
         if (s.view === 'link') { T.shot = st.shot; if (T.link) finish(); else renderLink(); return; }
-        setupTalk(p); setShot(st.shot); setFace(st.face);
-        if (T.esc) { escalate(true); return; }
         const ch = st.picked && (p.nodes[st.node].choices || []).find((c) => c.id === st.picked);
+        setupTalk(p, !st.esc && !ch); setShot(st.shot); setFace(st.face);
+        if (T.esc) { escalate(true); return; }
         if (ch) { if (T.d >= 98) escalate(); else enterNode(ch.next); return; }
         enterNode(st.node, '', true);
         return;
@@ -378,7 +465,7 @@
     T.cur = n;
     setShot(shotKey(n) || T.shot);
     setFace(n.face);
-    setPlace(); updMeters(); note('');
+    setPlace(); updMeters();
     $('#t-acts').innerHTML = '';
     const line = L(n.say);
     if (!resume) G.trans.push({ k: 'npc', who: p.short, text: line });
@@ -386,28 +473,52 @@
     const sh = focus();
     setCam(sh.fx, sh.fy, zIn()); /* the camera leans in while they speak */
     $('#por').classList.add('talk');
+    const bub = addNpc('', n.face);
     typeLine(line, () => {
-      $('#por').classList.remove('talk');
+      $('#por').classList.remove('talk'); bub.classList.remove('speaking');
       note(extra ? n.note + ' ' + extra : n.note);
       later(() => { if (T && T.cur === n && !T.picked && !T.esc) setCam(focus().fx, focus().fy, zMid()); }, 900);
       renderActs();
     });
   }
+  /* replay the moment: the line plays again, the camera leans in again; a video clip will replay here later */
+  function replayBeat() {
+    if (!T || !T.cur || typing || T.esc || cur !== 'talk' || !$('#t-line')) return;
+    const sh = focus();
+    setCam(sh.fx, sh.fy, zIn());
+    $('#por').classList.add('talk');
+    const b = $('#t-line').closest('.npc'); if (b) b.classList.add('speaking');
+    typeLine(L(T.cur.say), () => {
+      $('#por').classList.remove('talk'); if (b) b.classList.remove('speaking');
+      later(() => { if (T && !T.esc) setCam(focus().fx, focus().fy, T.picked ? 1 : zMid()); }, 900);
+    });
+  }
   function renderActs() {
     const p = T.p, n = T.cur, A = $('#t-acts');
     if (n.end) {
-      A.innerHTML = '<div class="box"><p class="hint">The conversation has settled. Choose where to link ' + esc(p.short) + ' next.</p><div class="row"><button class="btn" data-act="tolink">Link ' + esc(p.short) + ' to help</button></div></div>';
-      reveal(A); return;
+      A.innerHTML = '<p class="hint">The conversation has settled. Choose where to link ' + esc(p.short) + ' next.</p><div class="row"><button class="btn" data-act="tolink">Link ' + esc(p.short) + ' to help' + ICON.arrow + '</button></div>';
+      scrollThread(); reveal(A); return;
     }
     if (!T.order) T.order = shuffle(n.choices.map((c, i) => i));
     const tools = (n.tools || []).map((id) => {
-      const used = T.used.includes(id);
-      return '<button class="tool" data-tool="' + id + '"' + (used ? ' disabled' : '') + '>' + (ICON[id] || '') + '<span>' + esc(fill(S.tools[id].label, p)) + (used ? ' (done)' : '') + '</span></button>';
+      const used = T.used.includes(id), full = fill(S.tools[id].label, p);
+      return '<button class="tool" data-tool="' + id + '" title="' + esc(full) + '" aria-label="' + esc(full) + (used ? ' (done)' : '') + '"' + (used ? ' disabled' : '') + '><i>' + (used ? ICON.check : (ICON[id] || '')) + '</i><span>' + esc(TSHORT[id] || full) + '</span></button>';
     }).join('');
-    A.innerHTML = '<div class="box">' + (tools ? '<p class="lbl">Without words, any time</p><div class="tools">' + tools + '</div>' : '') +
-      '<p class="lbl">What do you say?</p><div class="chs" role="group" aria-label="What do you say?">' +
-      T.order.map((ci, k) => '<button class="ch" data-ch="' + ci + '" style="animation-delay:' + (k * 0.12) + 's"><span class="key">' + 'ABC'[k] + '</span><span>' + esc(L(n.choices[ci].say)) + '</span></button>').join('') +
-      '</div></div>';
+    A.innerHTML = '<div class="ctop"><span class="yt"><i></i>Your turn</span>' + (tools ? '<div class="tools" role="group" aria-label="Without words, any time">' + tools + '</div>' : '') + '</div>' +
+      '<div class="chs" role="group" aria-label="What do you say?">' +
+      T.order.map((ci, k) => '<div class="chw"><button class="ch" data-ch="' + ci + '" aria-expanded="false" style="animation-delay:' + (k * 0.12) + 's"><span class="key">' + 'ABC'[k] + '</span><span class="cht">' + esc(L(n.choices[ci].say)) + '</span></button>' +
+        '<button class="btn sayit" data-say="' + ci + '" hidden>Say it' + ICON.arrow + '</button></div>').join('') + '</div>';
+    scrollThread(); reveal(A);
+  }
+  /* on phones a long line is shortened, so the first tap opens it in full and a second step says it */
+  function selectChoice(ci) {
+    if (!T || T.picked || typing) return;
+    $$('#t-acts .chw').forEach((w) => {
+      const b = w.querySelector('.ch'), open = Number(b.dataset.ch) === ci && b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      w.querySelector('.sayit').hidden = !open;
+    });
+    scrollThread(); reveal($('#t-acts .sayit:not([hidden])'));
   }
   function pick(ci) {
     if (!T || T.picked || typing) return;
@@ -429,10 +540,12 @@
       if (T.d >= 98) f = T.p.esc.face;
       setFace(f);
     }, 700);
-    $('#t-acts').innerHTML = '<div class="box"><div class="you"><b>You</b>' + esc(L(c.say)) + '</div>' +
-      '<div class="fb ' + (c.good ? 'good' : 'bad') + '"><h3>' + esc(c.label) + '</h3><div class="deltas"><span>Distress ' + sign(c.d) + '</span><span>Trust ' + sign(c.t) + '</span></div><p>' + esc(c.fb) + '</p>' +
-      '<div class="row"><button class="btn" data-act="next">Continue</button>' + (!c.good && cfg.meters ? '<button class="lnk" data-act="retry">Try another response</button>' : '') + '</div></div></div>';
-    reveal($('#t-acts .fb'));
+    const turn = T.path.length;
+    $$('#t-thread .coach').forEach((x) => x.classList.add('old'));
+    addYou(L(c.say), turn);
+    addCoach(c, turn);
+    $('#t-acts').innerHTML = '<div class="row"><button class="btn" data-act="next">Continue' + ICON.arrow + '</button>' + (!c.good && cfg.meters ? '<button class="lnk" data-act="retry">Try another response</button>' : '') + '</div>';
+    scrollThread(); reveal($('#t-acts'));
     save();
   }
   function nextStep() {
@@ -440,10 +553,10 @@
     tick(1);
     if (T.d >= 98) { escalate(); return; }
     enterNode(c.next);
-    if (narrow()) toTop();
   }
   function retry() {
     const s = T.snap; if (!s || !T.picked) return;
+    $$('#t-thread [data-turn="' + T.path.length + '"]').forEach((x) => x.remove());
     T.d = s.d; T.t = s.t; T.loc = s.loc; T.hist.length = s.hist; G.trans.length = s.trans;
     T.path[T.path.length - 1].undone = true; T.tries++;
     T.picked = null;
@@ -483,7 +596,7 @@
     const step = () => {
       if (!T || cur !== 'talk') return;
       if (n <= 0) { done(); return; }
-      span.textContent = 'Staying quietly... ' + n; n -= 1;
+      span.textContent = 'Quiet ' + n; n -= 1;
       setTimeout(step, 1000);
     };
     step();
@@ -495,11 +608,11 @@
     setCam(focus().fx, focus().fy, 1.08);
     $('#t-cover').innerHTML = '<h3>' + esc(e.title) + '</h3><p>' + esc(e.text) + '</p>';
     $('#t-cover').hidden = false;
-    $('#t-line').textContent = ''; note('');
-    if (!resume) G.trans.push({ k: 'act', text: e.title + '. ' + e.text });
+    if (!resume) { G.trans.push({ k: 'act', text: e.title + '. ' + e.text }); addNarr(e.title + '. ' + e.text); }
     save();
-    $('#t-acts').innerHTML = '<div class="box"><h2>' + esc(e.title) + '</h2><p>' + esc(e.text) + '</p><p class="hint">Distress rose past the point where ' + esc(p.short) + ' could keep talking with you. Check what pushed it up, then try a calmer approach.</p>' +
+    $('#t-acts').innerHTML = '<div class="esc"><h2>' + esc(e.title) + '</h2><p>' + esc(e.text) + '</p><p class="hint">Distress rose past the point where ' + esc(p.short) + ' could keep talking with you. Check what pushed it up, then try a calmer approach.</p>' +
       '<div class="row"><button class="btn" data-act="restart">Try this conversation again</button><button class="lnk" data-act="finish">See debrief</button></div></div>';
+    scrollThread(); reveal($('#t-acts'));
   }
 
   /* LINK */
@@ -509,7 +622,7 @@
     $('#v-link').innerHTML = '<div class="prog">' + prog(2) + '</div><div class="grid2"><div class="stcol"><div class="stage" aria-hidden="true">' +
       '<div class="cam" style="--z:1.08;--fx:' + sh.fx + '%;--fy:' + sh.fy + '%"><div class="sway" style="--sd:10s;--sa:.2%"><img class="shot on" src="' + IMG(sh.img) + '" alt=""></div></div><div class="vig"></div>' + AI +
       '<div class="chip tl"><span><small>' + clockText() + '</small>' + esc(p.short) + '</span></div></div></div>' +
-      '<div class="panel"><div class="box"><h2>Link ' + esc(p.short) + '</h2><p>Where will you connect ' + esc(p.pr[1]) + ' next?</p>' +
+      '<div class="panel"><div class="box"><p class="kick">Link</p><h2>Link ' + esc(p.short) + ' to help</h2><p>Where will you connect ' + esc(p.pr[1]) + ' next?</p>' +
       '<div class="cards" role="group" aria-label="Where to link">' + S.stations.map((s) => '<button class="card" data-link="' + s.id + '" aria-pressed="false"><b>' + esc(s.name) + '</b><span>' + esc(s.desc) + '</span></button>').join('') + '</div>' +
       '<div id="linkfb"></div></div></div></div>';
   }
@@ -546,9 +659,9 @@
     const h = hist.length > 1 ? hist : [hist[0], hist[0]];
     const pts = (k) => h.map((v, i) => (i / (h.length - 1) * 300).toFixed(1) + ',' + (86 - v[k] * 0.8).toFixed(1)).join(' ');
     return '<svg class="spark" viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Distress and trust over the conversation">' +
-      '<path d="M0 86H300" stroke="#CFC8BD" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
-      '<polyline points="' + pts(0) + '" fill="none" stroke="#B4533A" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
-      '<polyline points="' + pts(1) + '" fill="none" stroke="#2C6E7F" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+      '<path d="M0 86H300" stroke="rgba(255,246,233,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+      '<polyline points="' + pts(0) + '" fill="none" stroke="#7C9BE0" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '<polyline points="' + pts(1) + '" fill="none" stroke="#8FD1A8" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
   }
   const list = (a, empty) => (a.length ? '<ul class="clean">' + a.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="hint">' + esc(empty) + '</p>');
   function renderDebrief(id) {
@@ -561,19 +674,19 @@
     const st = r.link && S.stations.find((s) => s.id === r.link);
     const allDone = S.people.every((q) => G.res[q.id]);
     $('#v-debrief').innerHTML = '<div class="prog">' + prog(3) + '</div><div class="grid2"><div class="panel">' +
-      '<div class="box"><div class="head"><div class="por"><img class="on" src="' + IMG('p-' + id + '-' + r.face) + '" alt=""></div><div><h2>' + esc(p.name) + '</h2><span class="tag ' + o.k + '">' + esc(o.label) + '</span></div></div>' +
+      '<div class="box"><div class="head"><span class="avatar ' + o.k + '"><img src="' + IMG('p-' + id + '-' + r.face) + '" alt=""></span><div><p class="kick">Debrief</p><h2>' + esc(p.name) + '</h2><span class="tag ' + o.k + '">' + esc(o.label) + '</span></div></div>' +
       (r.late ? '<div class="fb bad"><p>You reached ' + esc(p.short) + ' after ' + r.late + ' other conversation' + (r.late > 1 ? 's' : '') + '. Bleeding and dizziness should come first.</p></div>' : '') +
       '<p><b>Your call in Look:</b> ' + (call ? esc(S.triage[call]) + (call === p.triage ? ' (right call)' : ' (best: ' + esc(S.triage[p.triage]) + ')') : 'none') + '</p></div>' +
       '<div class="box"><p class="lbl">Distress and trust, step by step</p>' + spark(r.hist) +
-      '<div class="legend"><span><i style="background:#B4533A"></i>Distress ' + r.d0 + ' to ' + r.d + '</span><span><i style="background:#2C6E7F"></i>Trust ' + r.t0 + ' to ' + r.t + '</span></div></div>' +
+      '<div class="legend"><span><i style="background:#7C9BE0"></i>Distress ' + r.d0 + ' to ' + r.d + '</span><span><i style="background:#8FD1A8"></i>Trust ' + r.t0 + ' to ' + r.t + '</span></div></div>' +
       '</div><div class="panel"><div class="box"><p class="lbl">What helped</p>' + list(helped, 'Nothing yet. Replay to try a calmer approach.') +
       '<p class="lbl">What made it harder</p>' + list(harder, 'Nothing. Well done.') + '</div>' +
       '<div class="box"><p class="lbl">Link</p>' + (st ? '<p><b>' + esc(st.name) + '</b> (' + (r.linkV === 'ideal' ? 'best choice' : r.linkV === 'ok' ? 'acceptable' : 'not the best') + ')</p>' : '<p>Not linked: the conversation ended early.</p>') + '<p class="hint">' + esc(p.link.why) + '</p></div>' +
-      '<div class="row">' + (allDone ? '<button class="btn" data-act="summary">See your scenario debrief</button><button class="lnk" data-act="court">Back to the court</button>' : '<button class="btn" data-act="court">Back to the court</button>') +
+      '<div class="row">' + (allDone ? '<button class="btn" data-act="summary">See your scene report</button><button class="lnk" data-act="court">Back to the court</button>' : '<button class="btn" data-act="court">Back to the court</button>') +
       '<button class="lnk" data-talk="' + id + '">Replay this conversation</button></div></div></div>';
   }
 
-  /* SUMMARY */
+  /* SUMMARY: the scene report */
   function report() {
     const urgent = S.people.find((p) => p.triage === 'medical');
     const first = G.started[0] ? P(G.started[0]) : null;
@@ -591,33 +704,50 @@
     });
     return out.join('\n');
   }
+  const RAYS = 'M259.0 150.0L279.0 150.0M256.8 166.6L276.1 171.7M250.4 182.0L267.7 192.0M240.3 195.3L254.4 209.4M227.0 205.4L237.0 222.7M211.6 211.8L216.7 231.1M195.0 214.0L195.0 234.0M178.4 211.8L173.3 231.1M163.0 205.4L153.0 222.7M149.7 195.3L135.6 209.4M139.6 182.0L122.3 192.0M133.2 166.6L113.9 171.7M131.0 150.0L111.0 150.0M133.2 133.4L113.9 128.3M139.6 118.0L122.3 108.0M149.7 104.7L135.6 90.6M163.0 94.6L153.0 77.3M178.4 88.2L173.3 68.9M195.0 86.0L195.0 66.0M211.6 88.2L216.7 68.9M227.0 94.6L237.0 77.3M240.3 104.7L254.4 90.6M250.4 118.0L267.7 108.0M256.8 133.4L276.1 128.3';
+  const sunrise = () => '<svg class="sunrise" viewBox="0 0 390 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="0" y="96" width="390" height="54" fill="#11252C"/><rect x="0" y="124" width="390" height="26" fill="#17363E"/>' +
+    '<path class="rays" d="' + RAYS + '" fill="none" stroke="#FFC55C" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><circle cx="195" cy="150" r="62" fill="#FF7A59" fill-opacity=".28"/><circle cx="195" cy="150" r="50" fill="#FF7A59"/><circle cx="195" cy="150" r="36" fill="#FFC55C"/>' +
+    '<line x1="16" y1="149" x2="374" y2="149" stroke="#FFC55C" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></svg>';
   function renderSummary() {
     show('summary');
     const urgent = S.people.find((p) => p.triage === 'medical');
     const first = G.started[0] ? P(G.started[0]) : null;
     const all = S.people.flatMap((p) => (G.res[p.id] ? G.res[p.id].path.filter((x) => !x.undone) : []));
+    const goodN = all.filter((x) => x.good).length;
     const tri = S.people.filter((p) => G.triage[p.id] === p.triage).length;
     const escN = S.people.filter((p) => G.res[p.id] && G.res[p.id].esc).length;
-    $('#v-summary').innerHTML = '<div style="display:grid;gap:16px">' +
-      '<div><p class="lbl">' + esc(S.scenario.sub) + '</p><h1 style="font-size:clamp(30px,5vw,44px)">Scenario debrief</h1></div>' +
+    const reached = S.people.filter((p) => G.res[p.id]).length;
+    const settled = S.people.filter((p) => G.res[p.id] && outcome(G.res[p.id]).k === 'good').length;
+    const ideal = S.people.filter((p) => G.res[p.id] && G.res[p.id].linkV === 'ideal').length;
+    const headline = settled >= 3 ? 'The court is calmer.' : settled >= 1 ? 'Some people are steadier.' : 'The court still needs you.';
+    const medals = [
+      { name: 'Safety first', on: !!(first && urgent && first.id === urgent.id), icon: 'shield' },
+      { name: 'Right calls', on: tri >= 3, icon: 'eye' },
+      { name: 'Calm presence', on: all.length > 0 && goodN / all.length >= 0.6 && escN === 0, icon: 'sun' },
+      { name: 'Right links', on: ideal >= 3, icon: 'link' }
+    ];
+    $('#v-summary').innerHTML = '<div class="report">' +
+      '<div class="rhero">' + sunrise() + '<p class="kick">Scene report · ' + esc(S.scenario.title) + '</p><h1>' + headline + '</h1><p class="lead">You reached ' + reached + ' of ' + S.people.length + ' people. ' + settled + ' of them ' + (settled === 1 ? 'is' : 'are') + ' settled and linked to the right help.</p></div>' +
       '<div class="tiles"><div class="tile"><b>' + tri + ' of ' + S.people.length + '</b><span>Triage calls right</span></div>' +
       '<div class="tile"><b>' + esc(first ? first.short : 'None') + '</b><span>' + (first && urgent && first.id === urgent.id ? 'First person you reached. Right priority.' : 'First person you reached. ' + esc(urgent.short) + ' should come first.') + '</span></div>' +
-      '<div class="tile"><b>' + all.filter((x) => x.good).length + ' of ' + all.length + '</b><span>Helpful responses</span></div>' +
+      '<div class="tile"><b>' + goodN + ' of ' + all.length + '</b><span>Helpful responses</span></div>' +
       '<div class="tile"><b>' + escN + '</b><span>Conversations where someone pulled away</span></div></div>' +
       '<div class="cards">' + S.people.map((p) => {
         const r = G.res[p.id]; const o = r ? outcome(r) : { k: 'mid', label: 'Not reached' };
         const st = r && r.link && S.stations.find((s) => s.id === r.link);
-        return '<button class="card" data-deb="' + p.id + '"' + (r ? '' : ' disabled') + '><b>' + esc(p.name) + '</b><span><span class="tag ' + o.k + '">' + esc(o.label) + '</span> ' + (st ? 'Linked to ' + esc(st.name) : '') + '</span></button>';
+        return '<button class="card pcard" data-deb="' + p.id + '"' + (r ? '' : ' disabled') + '><span class="avatar ' + o.k + '"><img src="' + IMG(r ? 'p-' + p.id + '-' + r.face : 'seen-' + p.id) + '" alt=""></span><span class="pc"><b>' + esc(p.name) + '</b><span class="tag ' + o.k + '">' + esc(o.label) + '</span>' + (st ? '<span>Linked to ' + esc(st.name) + '</span>' : '') + '</span></button>';
       }).join('') + '</div>' +
+      '<div class="box"><p class="lbl">What you did well</p><div class="medals">' + medals.map((m) => '<div class="medal' + (m.on ? '' : ' off') + '"><i>' + ICON[m.icon] + '</i>' + esc(m.name) + (m.on ? '' : '<em>not yet</em>') + '</div>').join('') + '</div></div>' +
       '<div class="box"><h2>What this scenario teaches</h2><ul class="clean">' +
       '<li>Safety and urgent medical needs come first. A wound that keeps bleeding cannot wait.</li>' +
       '<li>Not everyone needs PFA. A short, respectful check-in is enough for people who are coping.</li>' +
       '<li>Calm, honest and unhurried works. No orders to calm down, no promises you cannot keep, no pushing for details.</li>' +
       '<li>Link, do not take over. Walk people to the help they need, and know the limits of your role.</li></ul></div>' +
-      (function () { const rec = recommend(); return '<div class="box"><h2>Keep learning</h2>' + (rec.length ? '<p class="hint">Based on this run, these lessons will help most.</p><div class="lessons">' + rec.map(lcard).join('') + '</div>' : '<p>You handled the key points well. Revisit any lesson at any time.</p>') + '<div class="row"><button class="lnk" data-go="learn">All lessons</button></div></div>'; })() +
+      (function () { const rec = recommend(); return '<div class="box"><p class="kick">Try next</p><h2>Keep learning</h2>' + (rec.length ? '<p class="hint">Based on this run, these lessons will help most.</p><div class="lessons">' + rec.map(lcard).join('') + '</div>' : '<p>You handled the key points well. Revisit any lesson at any time.</p>') + '<div class="row"><button class="lnk" data-go="learn">All lessons</button></div></div>'; })() +
       '<div class="box"><h2>Your report</h2><p class="hint">Stays on this device unless you copy it. No names are included.</p><textarea class="rep" id="rep" readonly>' + esc(report()) + '</textarea>' +
       '<div class="row"><button class="btn sec" data-act="copy">Copy report</button></div></div>' +
-      '<div class="row"><button class="btn" data-act="again">Play again</button><button class="lnk" data-go="start">Back to home</button></div></div>';
+      '<div class="row"><button class="btn" data-act="again">Play again</button><button class="lnk" data-go="start">Back to home</button></div>' +
+      '<p class="fine center">A learning and practice game, not a certification course.</p></div>';
   }
   async function copyReport(btn) {
     const ta = $('#rep');
@@ -630,19 +760,28 @@
   function layer(html, cb) { $('#layer').innerHTML = html; onClose = cb || null; const f = $('#layer .sheet button'); if (f) f.focus(); }
   function closeLayer() { if (!$('#layer').innerHTML) return; $('#layer').innerHTML = ''; const cb = onClose; onClose = null; if (cb) cb(); }
   const opt = (k, v, lab) => '<button class="opt" role="radio" aria-checked="' + (cfg[k] === v) + '" data-cfg="' + k + '" data-val=\'' + JSON.stringify(v) + '\'>' + esc(lab) + '</button>';
+  const optRole = (r) => '<button class="opt" role="radio" aria-checked="' + (cfg.role === r.id) + '" data-cfg="role" data-val=\'' + JSON.stringify(r.id) + '\'><i>' + (ICON[ROLE_ICON[r.id]] || '') + '</i><span>' + esc(r.label) + '</span></button>';
   const sheetHead = (id, title) => '<span class="grab"></span><div class="row" style="justify-content:space-between"><h2 id="' + id + '">' + esc(title) + '</h2><button class="ico" data-close aria-label="Close">' + ICON.x + '</button></div>';
+  const introLine = () => { const r = roleOf(); return 'You will introduce yourself as: "' + (r.intro[cfg.lang] || r.intro.en) + '"'; };
+  const modeHelp = () => (cfg.meters ? 'Training shows the distress and trust meters and lets you try another response.' : 'Field hides the meters so you read the person instead.');
   function openSetup() {
-    layer('<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="su-t">' + sheetHead('su-t', 'Your setup') +
-      '<div><p class="lbl" id="l-role">Your responder role</p><div class="opts" role="radiogroup" aria-labelledby="l-role">' + S.roles.map((r) => opt('role', r.id, r.label)).join('') + '</div><p class="hint" id="roledesc" style="margin-top:8px">' + esc(roleOf().you + ' ' + roleOf().desc) + '</p></div>' +
-      '<div><p class="lbl" id="l-lang">Spoken lines</p><div class="opts" role="radiogroup" aria-labelledby="l-lang">' + opt('lang', 'en', 'English') + opt('lang', 'tl', 'Taglish') + '</div></div>' +
-      '<div><p class="lbl" id="l-met">Meters</p><div class="opts" role="radiogroup" aria-labelledby="l-met">' + opt('meters', true, 'Training mode: show') + opt('meters', false, 'Field mode: hide') + '</div></div>' +
-      '<div><p class="lbl" id="l-mo">Motion</p><div class="opts" role="radiogroup" aria-labelledby="l-mo">' + opt('motion', true, 'Full motion') + opt('motion', false, 'Reduced motion') + '</div></div>' +
+    const r = roleOf();
+    layer('<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="su-t">' + sheetHead('su-t', 'Responder settings') +
+      '<div><p class="lbl" id="l-role">Your role</p><div class="opts" role="radiogroup" aria-labelledby="l-role" style="margin-top:8px">' + S.roles.map(optRole).join('') + '</div></div>' +
+      '<div class="scene-card"><p class="kick">On the scene</p><p id="roledesc">' + esc(r.you + ' ' + r.desc) + '</p><p id="roleintro">' + esc(introLine()) + '</p></div>' +
+      '<div class="segrow"><span id="l-lang">Spoken lines</span><div class="seg" role="radiogroup" aria-labelledby="l-lang">' + opt('lang', 'en', 'English') + opt('lang', 'tl', 'Taglish') + '</div></div>' +
+      '<div class="segrow"><span id="l-met">Mode</span><div class="seg" role="radiogroup" aria-labelledby="l-met">' + opt('meters', true, 'Training') + opt('meters', false, 'Field') + '</div></div>' +
+      '<p class="hint" id="modehelp">' + esc(modeHelp()) + '</p>' +
+      '<div class="segrow"><span id="l-mo">Motion</span><div class="seg" role="radiogroup" aria-labelledby="l-mo">' + opt('motion', true, 'Full') + opt('motion', false, 'Reduced') + '</div></div>' +
+      '<p class="fine lockn">' + ICON.lock + 'Saved only in this browser. No names are asked for or stored.</p>' +
       '<button class="btn" data-close>Done</button></section></div>');
   }
   function setCfg(k, v) {
     cfg[k] = v; store.set(k, v); applyCfg();
     $$('#layer .opt').forEach((b) => { if (b.dataset.cfg === k) b.setAttribute('aria-checked', String(JSON.parse(b.dataset.val) === v)); });
     const rd = $('#roledesc'); if (rd) rd.textContent = roleOf().you + ' ' + roleOf().desc;
+    const ri = $('#roleintro'); if (ri) ri.textContent = introLine();
+    const mh = $('#modehelp'); if (mh) mh.textContent = modeHelp();
     if (cur === 'brief') renderBrief();
     if (cur === 'talk' && T && !T.picked && !T.esc && !typing) renderActs();
     if (cur === 'look' && G) renderLookPanel();
@@ -681,7 +820,7 @@
       '<div class="row"><button class="btn" id="gr-next">Next</button><button class="lnk" data-close>Cancel</button></div></section></div>');
     const draw = () => {
       const s = steps[i];
-      $('#gr-body').innerHTML = '<p class="lbl">Step ' + (i + 1) + ' of ' + steps.length + '</p><div class="you"><b>You</b>' + esc(L(s.ask)) + '</div><p class="desc on" style="font-style:normal"><span><b>' + esc(p.short) + ':</b> ' + esc(L(s.reply)) + '</span></p>';
+      $('#gr-body').innerHTML = '<p class="lbl">Step ' + (i + 1) + ' of ' + steps.length + '</p><div class="you"><b>You</b>' + esc(L(s.ask)) + '</div><p class="desc"><span><b>' + esc(p.short) + ':</b> ' + esc(L(s.reply)) + '</span></p>';
       $('#gr-next').textContent = i < steps.length - 1 ? 'Next' : 'Done';
     };
     draw();
@@ -698,18 +837,21 @@
   }
 
   /* events */
+  function begin() { if (G && Object.keys(G.triage).length) { continueTraining(); return; } if (!G) newGame(); pending = null; sel = null; renderLook(); show('look'); }
   document.addEventListener('click', (e) => {
     if (e.target.classList && e.target.classList.contains('scrim')) { closeLayer(); return; }
-    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],#b-begin,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#vn');
+    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-say],[data-why],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],#b-begin,#b-scen-eq,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#b-replay,#vn');
     if (!t) return;
     const d = t.dataset;
-    if (t.id === 'b-begin') { if (G && Object.keys(G.triage).length) { continueTraining(); return; } if (!G) newGame(); pending = null; sel = null; renderLook(); show('look'); return; }
+    if (t.id === 'b-begin' || t.id === 'b-scen-eq') { begin(); return; }
     if (t.id === 'b-restart') { if (!restartArmed) { restartArmed = true; t.textContent = 'Tap again to clear your training progress'; return; } newGame(); pending = null; renderSetSum(); return; }
     if (t.id === 'b-brief') { openBrief(0); return; }
     if (t.id === 'b-trans') { if (G) openTranscript(); return; }
     if (t.id === 'b-guide' || t.id === 'b-guide2') { openGuide(); return; }
+    if (t.id === 'b-replay') { replayBeat(); return; }
     if (d.lesson) { openLesson(d.lesson); return; }
     if (d.q !== undefined) { answer(Number(d.q)); return; }
+    if (d.why !== undefined) { const c = t.closest('.coach'); const o = c.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); t.textContent = o ? 'Hide' : 'Why?'; return; }
     if (t.id === 'vn') { if (typing) typing.fin(); return; }
     if (d.close !== undefined) { closeLayer(); return; }
     if (d.cfg) { setCfg(d.cfg, JSON.parse(d.val)); return; }
@@ -720,7 +862,8 @@
     if (d.tri) { if (sel && !G.triage[sel]) { G.triage[sel] = d.tri; tick(1); $('#lclock').textContent = clockText(); updPins(); renderLookPanel(); save(); } return; }
     if (d.talk) { startTalk(d.talk); return; }
     if (d.deb) { renderDebrief(d.deb); return; }
-    if (d.ch !== undefined) { pick(Number(d.ch)); return; }
+    if (d.ch !== undefined) { if (narrow()) selectChoice(Number(d.ch)); else pick(Number(d.ch)); return; }
+    if (d.say !== undefined) { pick(Number(d.say)); return; }
     if (d.tool) { useTool(d.tool, t); return; }
     if (d.link) { pickLink(d.link); return; }
     switch (d.act) {
@@ -749,5 +892,7 @@
 
   $('#ver').textContent = S.version;
   applyCfg();
+  document.body.classList.toggle('home-on', cur === 'start');
+  window.addEventListener('resize', () => { if (cur === 'talk') scrollThread(); });
   window.SKVFM = { get state() { return { G, T, cfg, cur }; } }; /* read-only hook for tests */
 }

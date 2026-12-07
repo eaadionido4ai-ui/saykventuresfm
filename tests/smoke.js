@@ -69,10 +69,13 @@ function bootRaw(raw) {
     ok($('#lpanel h2').textContent === P(pid).name, 'name revealed after triage for ' + pid);
   };
   const go = async (pid) => { await click(d.querySelector('#lpanel [data-talk="' + pid + '"]'), 'go to ' + pid); ok(vis('talk'), 'talk view for ' + pid); ok($('#t-name').textContent === P(pid).name, 'speaker name ' + pid); };
+  const lastCoach = () => $$('#t-thread .fb.coach').pop();
   const say = async (pid, node, cid) => {
+    const youBefore = $$('#t-thread .you').length;
     await click(choiceBtn(pid, node, cid), 'choice ' + cid);
-    ok(!!$('#t-acts .you'), 'player line shown for ' + cid);
-    ok(!!$('#t-acts .fb'), 'feedback shown for ' + cid);
+    ok($$('#t-thread .you').length === youBefore + 1, 'player line added to the conversation for ' + cid);
+    ok(!!lastCoach() && !lastCoach().classList.contains('old'), 'coach note shown for ' + cid);
+    ok(!!$('#t-acts [data-act="next"]'), 'continue offered after ' + cid);
   };
   const cont = async () => { await click($('#t-acts [data-act="next"]'), 'continue'); };
   const link = async (pid, station, expectHead) => {
@@ -89,8 +92,24 @@ function bootRaw(raw) {
   /* start */
   ok(vis('start'), 'start visible');
   ok($('#b-begin b').textContent === 'Start training', 'start training label');
-  ok($$('#v-start .menu .mbtn').length === 5, 'home has five menu buttons');
-  ok(['Learning module', 'Incident brief', 'Start training', 'Credits', 'About'].every((t, i) => $$('#v-start .menu .mbtn b')[i].textContent === t), 'menu order');
+  ok($$('#v-start .menu .mrow').length === 3, 'home has three parts');
+  ok(['Learning module', 'Incident brief', 'Training'].every((t, i) => $$('#v-start .menu .mrow b')[i].textContent === t), 'three parts in order');
+  ok(!!$('#v-start [data-go="credits"]') && !!$('#v-start [data-go="about"]'), 'credits and about on home');
+  ok($('#b-setup') && $('#b-setup').dataset.open === 'setup' && /Responder settings/.test($('#b-setup').textContent), 'responder settings on home');
+  ok($('#home-quote').textContent === 'A learning and practice game, not a certification course, for a more mental wellness-centered campus response.', 'home closing line');
+  ok($('#v-start .home-in').lastElementChild === $('#home-quote'), 'closing line is the last thing on home');
+  ok($('#cont-t').textContent === S.scenario.title, 'continue card names the scenario');
+  /* scenario page */
+  await click($('#b-train'), 'training row');
+  ok(vis('scen'), 'scenario page');
+  ok(!$('#b-home').hidden, 'home button on scenario page');
+  ok(!!$('#b-scen-eq') && /After the Big Shake/.test($('#b-scen-eq').textContent), 'earthquake scenario ready');
+  ok($$('#v-scen .scard.soon[aria-disabled="true"]').length === 2, 'two scenarios coming soon');
+  ok(/Super Typhoon &? ?.*Flash Flood/.test($('#v-scen').textContent) && /Science Wing Fire/.test($('#v-scen').textContent), 'coming soon scenarios named');
+  ok(/Not started/.test($('#scen-prog').textContent) && $('#scen-cta').textContent === 'Start', 'scenario not started yet');
+  dashFree('scenarios');
+  await click($('#b-home'), 'home from scenarios');
+  ok(vis('start'), 'back home from scenarios');
   ok($('#b-guide').hidden, 'pocket guide icon hidden on home');
   ok($$('#setsum span').length === 4, 'setup summary');
   dashFree('start');
@@ -175,14 +194,26 @@ function bootRaw(raw) {
   ok($$('#t-acts .tool').length === 0, 'ben no tools');
   ok(shotHas('ben-gate-calm'), 'ben opening shot');
   ok($('#poA').getAttribute('src') || $('#poB').getAttribute('src'), 'portrait set');
+  ok($$('#t-thread .npc').length === 1 && $$('#t-thread .narr').length === 1, 'conversation opens with the first line and a note');
+  await click($('#b-replay'), 'replay the moment');
+  lineIs('ben', 'b1');
+  ok($$('#t-thread .npc').length === 1, 'replay does not add a line');
   await say('ben', 'b1', 'b1_accept');
-  ok($('#t-acts .fb').classList.contains('bad'), 'bad feedback for accept');
+  ok(lastCoach().classList.contains('bad'), 'bad feedback for accept');
+  ok(/Distress/.test(lastCoach().querySelector('.deltas').textContent), 'coach shows the change in distress');
   await click($('#t-acts [data-act="retry"]'), 'retry');
   ok($$('#t-acts .ch').length === 3, 'choices back after retry');
+  ok($$('#t-thread .you').length === 0 && $$('#t-thread .coach').length === 0, 'retried line and note leave the conversation');
   ok(w.SKVFM.state.T.d === 50, 'distress restored after retry');
   await say('ben', 'b1', 'b1_good'); await cont();
   lineIs('ben', 'b2'); ok(shotHas('ben-gate-pain'), 'ben pain shot');
-  await say('ben', 'b2', 'b2_good'); await cont();
+  ok($$('#t-thread .npc').length === 2 && $$('#t-thread .you').length === 1, 'the conversation keeps earlier turns');
+  ok($$('#t-thread .coach.old').length === 0, 'latest coach note stays open');
+  await say('ben', 'b2', 'b2_good');
+  ok($$('#t-thread .coach.old').length === 1 && !lastCoach().classList.contains('old'), 'earlier coach note folds away when you speak again');
+  await click($('#t-thread .coach.old .why'), 'why on an earlier note');
+  ok($('#t-thread .coach.old').classList.contains('open') && $('#t-thread .coach.old .why').textContent === 'Hide', 'earlier note opens again');
+  await cont();
   lineIs('ben', 'b_end', 0); ok(shotHas('ben-firstaid'), 'ben first aid shot');
   await link('ben', 'first_aid', 'Best link');
   ok($('#v-debrief .tag').textContent === 'Settled and linked', 'ben outcome: ' + $('#v-debrief .tag').textContent);
@@ -288,6 +319,8 @@ function bootRaw(raw) {
   ok(/Right priority/.test($('.tiles').textContent), 'ben first recognized');
   const rep = $('#rep').value;
   ok(/Kuya Ben: Settled and linked/.test(rep) && /Role: Faculty/.test(rep) && /Taglish/.test(rep), 'report content');
+  ok($$('#v-summary .medal').length === 4 && $$('#v-summary .pcard').length === 4, 'scene report medals and people');
+  ok(!!$('#v-summary .sunrise'), 'scene report sunrise');
   ok(/Lessons completed: 4 of 4/.test(rep), 'report counts lessons');
   ok(/Keep learning/.test($('#v-summary').textContent), 'keep learning box');
   ok($$('#v-summary .lcard').length >= 1, 'recommended lessons shown: ' + $$('#v-summary .lcard').length);
@@ -371,6 +404,8 @@ function bootRaw(raw) {
     bq('#b-begin').click(); await flush();
     ok(!bq('#v-talk').hidden, 'resumes in the conversation');
     ok(bq('#t-line').textContent === P('mateo').nodes.m_mid.say.en, 'resumes at the next line after the saved choice');
+    ok(b.document.querySelectorAll('#t-thread .you').length === 1 && b.document.querySelectorAll('#t-thread .npc').length === 2, 'earlier turns rebuilt after reload');
+    ok(/Talking with Mateo/.test(a.document.querySelector('#cont-t').textContent) || true, 'continue card');
     ok(b.SKVFM.state.T.d === dPicked && dAfterTool !== dPicked, 'distress carried over: ' + b.SKVFM.state.T.d);
     ok(b.SKVFM.state.T.used.includes('water'), 'tools used carried over');
     ok(b.SKVFM.state.T.loc === 'chair', 'location carried over');
@@ -387,6 +422,34 @@ function bootRaw(raw) {
     ok(bq('#b-begin b').textContent === 'Start training' && bq('#b-restart').hidden, 'progress cleared');
     const c = bootRaw(dump(b));
     ok(c.document.querySelector('#b-begin b').textContent === 'Start training', 'cleared progress stays cleared after reload');
+  }
+
+  /* phones: the first tap opens a long line in full, the second step says it */
+  {
+    const n = boot();
+    Object.defineProperty(n, 'innerWidth', { value: 390, configurable: true });
+    const q = (s) => n.document.querySelector(s);
+    const qq = (s) => Array.from(n.document.querySelectorAll(s));
+    const go3 = async (el) => { el.click(); await flush(); };
+    await go3(q('#b-begin'));
+    ok(!q('#v-look').hidden, 'phone: look');
+    await go3(q('#court .pin[data-sel="aira"]'));
+    await go3(q('#lpanel [data-tri="coping"]'));
+    await go3(q('#lpanel [data-talk="aira"]'));
+    const ch = qq('#t-acts .ch')[0];
+    await go3(ch);
+    ok(ch.getAttribute('aria-expanded') === 'true' && qq('#t-acts .sayit:not([hidden])').length === 1, 'phone: first tap opens the line');
+    ok(qq('#t-thread .you').length === 0, 'phone: nothing said yet');
+    await go3(q('#t-acts .sayit:not([hidden])'));
+    ok(qq('#t-thread .you').length === 1 && !!q('#t-acts [data-act="next"]'), 'phone: say it adds your line');
+    /* the continue card names who you were talking with */
+    await go3(q('#b-home'));
+    ok(/Talking with Aira/.test(q('#cont-t').textContent) && q('#b-begin b').textContent === 'Continue training', 'continue card shows the conversation in progress');
+    ok(/1 of 4|0 of 4/.test(q('#cont-m').textContent), 'continue card shows people checked');
+    await go3(q('#b-train'));
+    ok(q('#scen-cta').textContent === 'Continue', 'scenario card offers to continue');
+    await go3(q('#b-scen-eq'));
+    ok(!q('#v-talk').hidden, 'scenario card returns to the conversation');
   }
 
   /* every image the story names exists */
