@@ -59,7 +59,7 @@ After editing, run `npm test` (needs `npm install` once), and `npm run voice` to
 
 Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI).
 
-- SayKventures: Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Panganib. Working name; a name check is still pending.
+- SayKventures: Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna. Working name; a name check is still pending.
 - Look, Listen, Link follows *Psychological First Aid: Guide for Field Workers* (World Health Organization, War Trauma Foundation and World Vision International, 2011).
 - The people and places are AI-generated images made for this prototype. They do not show real people.
 - Privacy: nothing leaves the player's device. Settings stay in the browser; the report is shared only if the player copies it. No names are collected (RA 10173).
