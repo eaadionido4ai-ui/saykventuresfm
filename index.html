@@ -12,32 +12,31 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="home-bg" id="home-bg" aria-hidden="true"></div>
 <header class="top">
   <button class="brand" data-go="start" aria-label="SayKventures FM home"><img src="img/logo-emblem.webp" alt=""><span>SayKventures</span><small>FM</small></button>
   <span class="grow"></span>
   <span class="clock" id="clock" hidden>9:42 AM</span>
   <button class="ico" id="b-trans" aria-label="Conversation transcript" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
-  <button class="ico" id="b-guide" aria-label="PFA pocket guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.6-1.3-4-2-7-2v14c3 0 5.4.7 7 2 1.6-1.3 4-2 7-2V4c-3 0-5.4.7-7 2zM12 6v14"/></svg></button>
+  <button class="ico" id="b-guide" aria-label="PFA pocket guide" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.6-1.3-4-2-7-2v14c3 0 5.4.7 7 2 1.6-1.3 4-2 7-2V4c-3 0-5.4.7-7 2zM12 6v14"/></svg></button>
   <button class="ico" data-open="setup" aria-label="Your setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-  <button class="ico" data-go="about" aria-label="About this game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
 </header>
 
 <main id="main">
-  <section class="view" id="v-start">
-    <div class="hero">
-      <div class="stage court" aria-hidden="true">
-        <div class="cam" style="--z:1.06;--fx:40%;--fy:55%"><div class="sway" style="--sd:14s;--sa:.25%"><img class="shot on" src="img/look-court.webp" alt=""></div></div>
-        <div class="vig"></div><span class="ai">AI-generated</span>
-      </div>
-      <div style="display:grid;gap:14px">
-        <div class="brandblock"><img class="em" src="img/logo-emblem.webp" alt=""><div><img class="wm" src="img/logo-wordmark.webp" alt="SayKventures"><small>Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna</small></div></div>
-        <p class="lbl">Full-motion prototype · Earthquake scenario</p>
-        <h1>After the Big Shake</h1>
-        <p class="lead">Ten minutes after a strong earthquake, students and staff gather at the Covered Court. Four people need you to notice them. Look closely, listen well, and link each one to the right help.</p>
-        <div class="setsum" id="setsum"></div>
-        <div class="row"><button class="btn" id="b-begin">Begin briefing</button><button class="btn sec" id="b-learn" data-go="learn">Learn PFA first</button></div>
-        <p class="fine">Prototype for review. Subject for code and content validation. Scene pictures are AI-generated to show emotions and visual cues for practice; all characters are fictional.</p>
-      </div>
+  <section class="view home" id="v-start">
+    <div class="home-in">
+      <img class="home-em" src="img/logo-emblem.webp" alt="">
+      <img class="home-wm" src="img/logo-wordmark.webp" alt="SayKventures">
+      <p class="home-tag">Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna</p>
+      <p class="home-sub">Psychological first aid training for campus responders</p>
+      <nav class="menu" aria-label="Main menu">
+        <button class="mbtn" id="b-learn" data-go="learn"><b>Learn PFA</b><span>Four short lessons</span></button>
+        <button class="mbtn" id="b-brief"><b>Incident brief</b><span>What happened, your role, who you noticed</span></button>
+        <button class="mbtn main" id="b-begin"><b>Start training</b><span>Earthquake at the Covered Court</span></button>
+        <div class="mini"><button class="mbtn sm" data-go="credits"><b>Credits</b></button><button class="mbtn sm" data-go="about"><b>About</b></button></div>
+      </nav>
+      <div class="setsum" id="setsum"></div>
+      <p class="fine">Prototype, subject for code and content validation. Pictures are AI-generated to show emotions and visual cues for practice; all characters are fictional.</p>
     </div>
   </section>
 
@@ -75,40 +74,58 @@
 
   <section class="view" id="v-about" hidden>
     <div class="about">
-      <img class="lock" src="img/logo-lockup.webp" alt="SayKventures logo: a sheltering hand over a person held in another hand, inside a shield, with a rising sun">
-      <h1>About SayKventures FM</h1>
-      <p class="lead">A full-motion prototype of one SayKventures scenario. The people on screen react as you talk with them: the camera leans in when they speak, and their faces and posture change with your words and actions.</p>
+      <img class="about-em" src="img/logo-emblem.webp" alt="">
+      <h1>About the game</h1>
+      <p class="lead">SayKventures stands for Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna. It trains campus staff to give psychological first aid (PFA) in the first minutes after a disaster. This full-motion version brings one scenario to life: the people on screen react as you talk with them.</p>
       <div class="box">
-        <h2>How it works</h2>
+        <h2>Three parts</h2>
         <ul class="clean">
-          <li><b>Learn.</b> Four short PFA lessons, each with a quick check. The book icon opens a pocket guide at any time.</li>
-          <li><b>Brief.</b> Read what happened, your role, who you have noticed, and how you will be assessed.</li>
-          <li><b>Look.</b> Study the Covered Court. Tap each person, read the cues, and decide who needs urgent medical aid, who needs psychological first aid (PFA), and who is coping.</li>
-          <li><b>Listen.</b> Approach each person. Choose what to say, and use actions without words such as water, a quieter spot or breathing together.</li>
-          <li><b>Link.</b> Connect each person to the right help on campus.</li>
-          <li><b>Debrief.</b> See what helped, what made things harder, and how distress and trust changed.</li>
+          <li><b>Learn PFA.</b> Four short lessons, each with a quick check, and a pocket guide you can open during training.</li>
+          <li><b>Incident brief.</b> A walkthrough of the scenario: what happened, your responder role, the people you have noticed, your task and how you will be assessed.</li>
+          <li><b>Training.</b> Look at the scene and make a call for each person, listen as you talk with them, link them to the right help, then see your debrief.</li>
         </ul>
-        <p class="hint">Training mode shows the distress and trust meters. Field mode hides them, so you read the person instead. English or Taglish applies to what people say.</p>
       </div>
       <div class="box">
-        <h2>Credits</h2>
-        <p>Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI).</p>
-        <p class="hint">SayKventures stands for Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna. This is a working name; a name check is still pending.</p>
-        <p class="hint">The Look, Listen, Link actions follow Psychological First Aid: Guide for Field Workers (World Health Organization, War Trauma Foundation and World Vision International, 2011).</p>
-        <p class="hint">The scene and character pictures are AI-generated. They depict the emotions and visual cues a responder may see on the scene, so you can practice spotting them and shaping your response. Everyone shown is fictional, and no real person is depicted.</p>
+        <h2>Your setup</h2>
+        <p>Choose your responder role, the language of the spoken lines (English or Taglish), training or field mode, and full or reduced motion. Training mode shows the distress and trust meters and lets you try another response; field mode hides the meters so you read the person instead.</p>
       </div>
       <div class="box">
         <h2>Your privacy</h2>
-        <p>Nothing you do here leaves your device. Your setup is saved only in this browser, and your debrief report is shared only if you copy it yourself. No names are asked for or stored, in line with the Data Privacy Act of 2012 (RA 10173).</p>
+        <p>Nothing you do here leaves your device. Your setup and lesson progress are saved only in this browser, and your debrief report is shared only if you copy it yourself. No names are asked for or stored, in line with the Data Privacy Act of 2012 (RA 10173).</p>
       </div>
       <div class="box">
         <h2>Coming next</h2>
         <p><b>User manual.</b> A detailed guide for facilitators and players. Placeholder.</p>
-        <p><b>Walkthrough.</b> A short guided tour of one full conversation. Placeholder.</p>
         <p><b>Voiceover.</b> English and Taglish voices for every character. Planned.</p>
       </div>
+      <div class="row"><button class="btn" data-go="start">Back to home</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-credits" hidden>
+    <div class="about">
+      <img class="lock" src="img/logo-lockup.webp" alt="SayKventures logo: a sheltering hand over a person held in another hand, inside a shield, with a rising sun">
+      <h1>Credits</h1>
+      <div class="box">
+        <h2>Development</h2>
+        <p>Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI).</p>
+        <p class="hint">SayKventures is a working name; a name check is still pending.</p>
+      </div>
+      <div class="box">
+        <h2>Sources</h2>
+        <p>Look, Listen, Link follows Psychological First Aid: Guide for Field Workers (World Health Organization, War Trauma Foundation and World Vision International, 2011).</p>
+        <p class="hint">The Learn PFA lessons come from the original SayKventures game.</p>
+      </div>
+      <div class="box">
+        <h2>Pictures and characters</h2>
+        <p>The scene and character pictures are AI-generated. They depict the emotions and visual cues a responder may see on the scene, so you can practice spotting them and shaping your response. Everyone shown is fictional, and no real person is depicted.</p>
+      </div>
+      <div class="box">
+        <h2>Typefaces</h2>
+        <p class="hint">Rubik and Atkinson Hyperlegible, from Google Fonts, under the SIL Open Font License.</p>
+      </div>
       <p class="fine">Version <span id="ver"></span> · Subject for code and content validation.</p>
-      <div class="row"><button class="btn" data-go="start">Back to start</button></div>
+      <div class="row"><button class="btn" data-go="start">Back to home</button></div>
     </div>
   </section>
 </main>

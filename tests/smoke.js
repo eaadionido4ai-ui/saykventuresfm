@@ -78,7 +78,10 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
 
   /* start */
   ok(vis('start'), 'start visible');
-  ok($('#b-begin').textContent === 'Begin briefing', 'begin label');
+  ok($('#b-begin b').textContent === 'Start training', 'start training label');
+  ok($$('#v-start .menu .mbtn').length === 5, 'home has five menu buttons');
+  ok(['Learn PFA', 'Incident brief', 'Start training', 'Credits', 'About'].every((t, i) => $$('#v-start .menu .mbtn b')[i].textContent === t), 'menu order');
+  ok($('#b-guide').hidden, 'pocket guide icon hidden on home');
   ok($$('#setsum span').length === 4, 'setup summary');
   dashFree('start');
   await click($('[data-open="setup"]'), 'open setup');
@@ -91,7 +94,7 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
 
   /* learn */
   const LS = w.SKV_LESSONS.lessons;
-  ok($('#b-learn').textContent === 'Learn PFA first (0 of 4)', 'learn button shows progress');
+  ok($('#b-learn span').textContent === 'Four short lessons', 'learn button before any lesson');
   await click($('#b-learn'), 'learn');
   ok(vis('learn') && $$('#v-learn .lcard').length === 4, 'four lessons listed');
   await click($('#v-learn [data-lesson="pfa_foundations"]'), 'lesson 1');
@@ -109,18 +112,19 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
     await click(d.querySelector('#v-lesson [data-q="' + LS[i].check.options.findIndex((o) => o.ok) + '"]'), 'solve ' + (i + 1));
   }
   dashFree('lessons');
-  await click($('#b-guide'), 'pocket guide');
+  await click($('#v-lesson [data-go="learn"]'), 'all lessons');
+  await click($('#b-guide2'), 'pocket guide');
   ok($$('#layer .tsteps li').length === 3 && /Trigger risks/.test($('#layer').textContent), 'pocket guide content');
   await click($('#layer .btn[data-close]'), 'close guide');
-  await click($('#v-lesson [data-go="learn"]'), 'all lessons');
   ok(/4 of 4 done/.test($('#v-learn').textContent) && $$('#v-learn .lcard.done').length === 4, 'all lessons done');
-  ok($('#b-learn').textContent === 'Learn PFA first (4 of 4)', 'start button shows 4 of 4');
-  await click($('#v-learn [data-act="practice"]'), 'practice');
-  ok(vis('brief'), 'practice opens the briefing');
+  ok(/4 of 4 done/.test($('#b-learn span').textContent), 'home learn button shows 4 of 4');
+  await click($('#v-learn [data-go="start"]'), 'home from lessons');
+  ok(vis('start'), 'home again');
+  await click($('#b-brief'), 'incident brief');
   /* brief */
-  ok(!!$('#v-start .ai'), 'AI label on start photo');
-  await click($('#b-begin'), 'begin');
+  ok(/AI-generated/.test($('#v-start .fine').textContent), 'AI note on home');
   ok(vis('brief'), 'briefing visible');
+  ok(!$('#v-brief .prog'), 'brief stands apart from the training steps');
   ok(/What happened/.test($('#v-brief').textContent) && $$('#v-brief .facts div').length === 5, 'briefing card 1');
   ok(!!$('#v-brief .ai'), 'AI label on briefing photo');
   ok($('#v-brief [data-bstep="-1"]').disabled, 'back disabled on first card');
@@ -176,8 +180,10 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   ok(d.querySelector('#court .pin[data-sel="ben"]').classList.contains('done'), 'ben pin done');
   await click($('#lpanel [data-act="brief"]'), 'read briefing again');
   ok(vis('brief') && /1 of 4/.test($('#v-brief .bhead').textContent), 'briefing reopens at card 1');
-  await click($('#v-brief .bhead [data-act="observe"]'), 'skip briefing');
-  ok(vis('look'), 'back to look after skip');
+  for (let i = 0; i < 3; i++) await click($('#v-brief [data-bstep="1"]'), 'brief next ' + i);
+  ok($('#v-brief .bnav [data-act="observe"]').textContent === 'Back to training', 'brief returns to training mid-game');
+  await click($('#v-brief .bnav [data-act="observe"]'), 'back to training');
+  ok(vis('look') && !$('#b-guide').hidden, 'back to look, guide icon shown');
 
   /* Mateo: tools, escalation, restart, good path */
   await triage('mateo', 'pfa');
@@ -311,11 +317,16 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   dashFree('late ben');
 
   /* about and back */
-  await click(d.querySelector('.top [data-go="about"]'), 'about');
-  ok(vis('about') && /Edward Andrew A. Dionido/.test($('#v-about').textContent), 'about credits');
+  await click(d.querySelector('.top .brand'), 'home');
+  ok($('#b-begin b').textContent === 'Continue training', 'continue label mid-game');
+  await click(d.querySelector('#v-start [data-go="about"]'), 'about');
+  ok(vis('about') && /Three parts/.test($('#v-about').textContent), 'about the game');
+  await click(d.querySelector('#v-about [data-go="start"]'), 'back home');
+  await click(d.querySelector('#v-start [data-go="credits"]'), 'credits');
+  ok(vis('credits') && /Edward Andrew A. Dionido/.test($('#v-credits').textContent), 'credits');
   ok($('#ver').textContent === S.version, 'version shown');
-  await click(d.querySelector('#v-about [data-go="start"]'), 'back to start');
-  ok($('#b-begin').textContent === 'Continue', 'continue label mid-game');
+  await click(d.querySelector('#v-credits [data-go="start"]'), 'back home from credits');
+  ok(/Read/.test($('#b-brief span').textContent), 'brief marked as read');
 
   /* reduced motion boot */
   const w2 = boot({ motion: false, lang: 'tl' });

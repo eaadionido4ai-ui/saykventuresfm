@@ -9,12 +9,15 @@ A full-motion prototype of one SayKventures psychological first aid (PFA) traini
 
 ## How it plays
 
-1. **Learn (optional).** Four short PFA lessons from the original SayKventures, each ending with a quick check, plus a pocket guide behind the book icon. The scenario debrief recommends lessons based on how you played.
-2. **Brief.** An incident briefing in four short cards: what happened, your responder role, the four people you have noticed, and your task and how you will be assessed.
-3. **Look.** Study the court photo, tap each person, read the cues, and make a triage call: urgent medical aid, PFA, or coping.
-4. **Listen.** Choose what to say (A, B or C) and use actions without words: water, a quieter spot, breathing together, grounding, or sitting quietly.
-5. **Link.** Connect the person to first aid, the info and headcount desk, the quiet corner, the guidance counselor, or no referral.
-6. **Debrief.** See what helped, what made it harder, and how distress and trust moved. A scenario debrief and a copyable report close the session.
+The home screen has five buttons, like the other CREDO games: **Learn PFA**, **Incident brief**, **Start training**, **Credits** and **About**. Each part stands on its own.
+
+1. **Learn PFA** (learning module). Four short lessons from the original SayKventures, each ending with a quick check. A pocket guide is also available during training, behind the book icon.
+2. **Incident brief** (walkthrough). Four short cards: what happened, your responder role, the four people you have noticed, and your task with how you will be assessed.
+3. **Start training** (training module). The scenario itself:
+   - **Look.** Study the court photo, tap each person, read the cues, and make a call: urgent medical aid, PFA, or coping.
+   - **Listen.** Choose what to say (A, B or C) and use actions without words: water, a quieter spot, breathing together, grounding, or sitting quietly.
+   - **Link.** Connect the person to first aid, the info and headcount desk, the quiet corner, the guidance counselor, or no referral.
+   - **Debrief.** See what helped, what made it harder, and how distress and trust moved. A scenario debrief recommends lessons and ends with a copyable report.
 
 Training mode shows the meters and allows another try after a poor response. Field mode hides the meters, so players read the person instead. Spoken lines come in English or Taglish.
 
@@ -22,9 +25,9 @@ Training mode shows the meters and allows another try after a poor response. Fie
 
 | File | What it holds | About how big |
 |---|---|---|
-| `index.html` | Page shell, start and About screens | 121 lines |
-| `style.css` | The whole look, including the motion | 246 lines |
-| `game.js` | The engine: Learn, Brief, Look, Listen, Link, Debrief | 699 lines |
+| `index.html` | Page shell, home menu, About and Credits | 138 lines |
+| `style.css` | The whole look, including the motion | 271 lines |
+| `game.js` | The engine: Learn, Brief, Look, Listen, Link, Debrief | 706 lines |
 | `story.js` | Every word: briefing, dialogue, cues, feedback, effects | 504 lines |
 | `lessons.js` | The four Learn PFA lessons and the pocket guide, in English and Taglish | 458 lines |
 | `img/` | 14 scene photos, 16 mood portraits, 4 briefing crops, logos (WebP) | 2 MB |
@@ -55,7 +58,7 @@ After editing, run `npm test` (needs `npm install` once), and `npm run voice` to
 
 1. `node --check` on `game.js` and `story.js`
 2. Em dash and en dash scan (none allowed)
-3. `node tests/smoke.js` (521 checks)
+3. `node tests/smoke.js` (534 checks)
 
 ## Credits and notes
 
