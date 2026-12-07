@@ -1,6 +1,6 @@
 # SayKventures FM
 
-A full-motion prototype of one SayKventures scenario, a **Training Practice for Mental Wellness-centric Campus Response**. The people on screen react as you talk with them: the camera leans in when they speak, the photo changes as their mood shifts, and the handheld sway settles as their distress drops.
+**Practice Mental Wellness-Centered Campus Response.** This is a full-motion prototype of one SayKventures scenario. The people on screen react as you talk with them: the camera leans in when they speak, the photo changes as their mood shifts, and the handheld sway settles as their distress drops.
 
 **Scenario:** After the Big Shake. A magnitude 6.2 earthquake, ten minutes later, at the Covered Court.
 **People you meet:** Kuya Ben (maintenance technician, injured), Mateo Cruz (student, acute panic), Prof. Clara (faculty, quiet shock), Aira Santos (student marshal, coping well).
