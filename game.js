@@ -56,7 +56,17 @@
   let T = null; // current conversation
   let sel = null; // person selected in Look
   let cur = 'start';
-  const newGame = () => { G = { min: 0, triage: {}, res: {}, started: [], trans: [] }; sel = null; };
+  const newGame = () => { G = { min: 0, triage: {}, res: {}, started: [], trans: [] }; T = null; sel = null; lastPlay = 'look'; save(); };
+  let lastPlay = 'look';
+  /* progress is saved in this browser so a player can continue after leaving */
+  function save() {
+    if (!G) return;
+    const t = T && !T.done ? { pid: T.p.id, node: T.node, d: T.d, t: T.t, d0: T.d0, t0: T.t0, loc: T.loc, used: T.used, path: T.path, tools: T.tools, hist: T.hist,
+      esc: T.esc, late: T.late, tries: T.tries, shot: T.shot, face: T.face, picked: T.picked ? T.picked.id : null, link: T.link, linkV: T.linkV || null } : null;
+    store.set('save', { v: 1, at: Date.now(), view: lastPlay, G, T: t });
+  }
+  let pending = null;
+  { const s = store.get('save', null); if (s && s.v === 1 && s.G && s.G.triage) { G = s.G; pending = s; } }
   const clockText = () => {
     const [h, m] = S.scenario.clock;
     const t = h * 60 + m + (G ? G.min : 0);
@@ -77,7 +87,9 @@
     $('#clock').hidden = !playing;
     if (G) $('#clock').textContent = clockText();
     $('#b-trans').hidden = !(G && G.trans.length && playing);
-    if (v !== 'talk') stopTyping();
+    if (v !== 'talk' && typing) typing.fin();
+    $('#b-home').hidden = v === 'start';
+    if (playing || v === 'summary') { lastPlay = v; save(); }
     if (v === 'start') renderSetSum();
     const el = $('#v-' + v); el.classList.remove('view'); void el.offsetWidth; el.classList.add('view');
     toTop();
@@ -88,11 +100,14 @@
     document.body.classList.toggle('nometer', !cfg.meters);
     renderSetSum();
   }
+  let restartArmed = false;
   function renderSetSum() {
     $('#setsum').innerHTML = [roleOf().label, cfg.lang === 'tl' ? 'Taglish' : 'English', cfg.meters ? 'Training mode' : 'Field mode', cfg.motion ? 'Full motion' : 'Reduced motion']
       .map((x) => '<span>' + esc(x) + '</span>').join('') + '<button class="lnk" data-open="setup">Change setup</button>';
     const inProgress = G && Object.keys(G.triage).length > 0;
     $('#b-begin b').textContent = inProgress ? 'Continue training' : 'Start training';
+    $('#b-begin span').textContent = inProgress ? 'Pick up where you left off' : 'Earthquake at the Covered Court';
+    $('#b-restart').hidden = !inProgress; $('#b-restart').textContent = 'Start the training over'; restartArmed = false;
     const done = LSN.lessons.filter((l) => lessonsDone.has(l.id)).length;
     $('#b-learn span').textContent = 'Four short lessons' + (done ? ' · ' + done + ' of ' + LSN.lessons.length + ' done' : '');
     $('#b-brief span').textContent = store.get('briefSeen', false) ? 'Read · open it again any time' : 'What happened, your role, who you noticed';
@@ -103,10 +118,10 @@
   const lcard = (l) => '<button class="lcard' + (lessonsDone.has(l.id) ? ' done' : '') + '" data-lesson="' + l.id + '"><span class="lnum">' + esc(l.number) + '</span><span><b>' + esc(L(l.title)) + '</b><em>' + esc(L(l.subtitle)) + '</em></span><span class="ltime">' + (lessonsDone.has(l.id) ? 'Done' : esc(l.duration)) + '</span></button>';
   function renderLearn() {
     const n = LSN.lessons.length, d = LSN.lessons.filter((l) => lessonsDone.has(l.id)).length;
-    $('#v-learn').innerHTML = '<div class="learn"><div class="row"><button class="lnk" data-go="start">Home</button></div><div class="lhead"><h1>Learning module</h1><p class="lead">Four short lessons for mental wellness-centered campus response, drawn from the principles of psychological first aid (PFA). Each one ends with a quick check.</p><p class="hint">These lessons introduce the basics. They are not formal PFA training or a certification.</p>' +
+    $('#v-learn').innerHTML = '<div class="learn"><div class="lhead"><h1>Learning module</h1><p class="lead">Four short lessons for mental wellness-centered campus response, drawn from the principles of psychological first aid (PFA). Each one ends with a quick check.</p><p class="hint">These lessons introduce the basics. They are not formal PFA training or a certification.</p>' +
       '<div class="meter-row"><span class="bar5" style="flex:1"><i style="width:' + (n ? d / n * 100 : 0) + '%"></i></span><b>' + d + ' of ' + n + ' done</b></div></div>' +
       '<div class="lessons">' + LSN.lessons.map(lcard).join('') + '</div>' +
-      '<div class="row"><button class="btn" data-act="tobrief">Next: incident brief</button><button class="btn sec" id="b-guide2">Pocket guide</button><button class="lnk" data-go="start">Home</button></div></div>';
+      '<div class="row"><button class="btn" data-act="tobrief">Next: incident brief</button><button class="btn sec" id="b-guide2">Pocket guide</button></div></div>';
   }
   function openLesson(id) { curLesson = id; qPick = null; renderLesson(); show('lesson'); }
   function renderLesson() {
@@ -170,7 +185,7 @@
     const last = bstep === BN - 1;
     if (last) store.set('briefSeen', true);
     const going = G && Object.keys(G.triage).length > 0;
-    $('#v-brief').innerHTML = '<div class="brief"><div class="bhead"><h1>Incident brief</h1><span class="lbl">' + (bstep + 1) + ' of ' + BN + '</span><button class="lnk" data-go="start">Home</button></div>' +
+    $('#v-brief').innerHTML = '<div class="brief"><div class="bhead"><h1>Incident brief</h1><span class="lbl">' + (bstep + 1) + ' of ' + BN + '</span></div>' +
       cards[bstep]() + '<div class="bnav"><button class="btn sec" data-bstep="-1"' + (bstep === 0 ? ' disabled' : '') + '>Back</button><span class="dots" aria-hidden="true">' +
       Array.from({ length: BN }, (_, i) => '<i class="' + (i === bstep ? 'on' : '') + '"></i>').join('') + '</span>' +
       (last ? '<button class="btn" data-act="observe">' + (going ? 'Back to training' : 'Start training') + '</button>' : '<button class="btn" data-bstep="1">Next</button>') + '</div></div>';
@@ -321,6 +336,10 @@
     T = { p, d: clamp(p.stats.d + (late ? p.late.addD * late : 0)), t: p.stats.t, loc: p.loc || null, used: [], path: [], tools: [], hist: [], esc: false, late, tries: 0, shot: null, face: null, order: null, picked: null, link: null };
     T.d0 = T.d; T.t0 = T.t; T.hist.push([T.d, T.t]);
     G.trans.push({ k: 'sep', text: p.name + ' · ' + clockText() });
+    setupTalk(p);
+    enterNode(late ? p.late.node : p.start, late ? p.late.note : '');
+  }
+  function setupTalk(p) {
     show('talk');
     $('#b-trans').hidden = false;
     $('#t-prog').innerHTML = prog(1);
@@ -329,9 +348,29 @@
     $('#t-cover').hidden = true;
     preload(p);
     setCam(50, 50, 1, true);
-    enterNode(late ? p.late.node : p.start, late ? p.late.note : '');
   }
-  function enterNode(id, extra) {
+  /* continue training: in the same visit, or after leaving and coming back */
+  function continueTraining() {
+    const s = pending; pending = null;
+    if (s) {
+      const st = s.T, p = st && P(st.pid);
+      if (st && p && p.nodes[st.node] && (s.view === 'talk' || s.view === 'link')) {
+        T = Object.assign({}, st, { p, cur: null, order: null, picked: null, snap: null, shot: null, face: null });
+        if (s.view === 'link') { T.shot = st.shot; if (T.link) finish(); else renderLink(); return; }
+        setupTalk(p); setShot(st.shot); setFace(st.face);
+        if (T.esc) { escalate(true); return; }
+        const ch = st.picked && (p.nodes[st.node].choices || []).find((c) => c.id === st.picked);
+        if (ch) { if (T.d >= 98) escalate(); else enterNode(ch.next); return; }
+        enterNode(st.node, '', true);
+        return;
+      }
+      sel = null; renderLook(); show('look'); return;
+    }
+    if (T && !T.done && (lastPlay === 'talk' || lastPlay === 'link')) { show(lastPlay); return; }
+    if (lastPlay === 'debrief' || lastPlay === 'summary') { show(lastPlay); return; }
+    sel = null; renderLook(); show('look');
+  }
+  function enterNode(id, extra, resume) {
     const p = T.p;
     let n = p.nodes[id];
     T.node = id; T.picked = null; T.order = null;
@@ -342,7 +381,8 @@
     setPlace(); updMeters(); note('');
     $('#t-acts').innerHTML = '';
     const line = L(n.say);
-    G.trans.push({ k: 'npc', who: p.short, text: line });
+    if (!resume) G.trans.push({ k: 'npc', who: p.short, text: line });
+    save();
     const sh = focus();
     setCam(sh.fx, sh.fy, zIn()); /* the camera leans in while they speak */
     $('#por').classList.add('talk');
@@ -393,6 +433,7 @@
       '<div class="fb ' + (c.good ? 'good' : 'bad') + '"><h3>' + esc(c.label) + '</h3><div class="deltas"><span>Distress ' + sign(c.d) + '</span><span>Trust ' + sign(c.t) + '</span></div><p>' + esc(c.fb) + '</p>' +
       '<div class="row"><button class="btn" data-act="next">Continue</button>' + (!c.good && cfg.meters ? '<button class="lnk" data-act="retry">Try another response</button>' : '') + '</div></div></div>';
     reveal($('#t-acts .fb'));
+    save();
   }
   function nextStep() {
     const c = T.picked; if (!c) return;
@@ -409,6 +450,7 @@
     setShot(s.shot); setFace(s.face); updMeters();
     setCam(focus().fx, focus().fy, zMid());
     renderActs();
+    save();
   }
   function useTool(id, btn) {
     if (!T || T.used.includes(id) || T.picked || typing) return;
@@ -432,6 +474,7 @@
     setCam(focus().fx, focus().fy, zIn());
     later(() => { if (T && !T.picked && !T.esc) setCam(focus().fx, focus().fy, zMid()); }, 1800);
     renderActs();
+    save();
   }
   function quiet(btn, done) {
     let n = TEST ? 0 : 4;
@@ -445,7 +488,7 @@
     };
     step();
   }
-  function escalate() {
+  function escalate(resume) {
     const p = T.p, e = p.esc;
     T.esc = true;
     setShot(typeof e.shot === 'object' ? e.shot[T.loc] : e.shot); setFace(e.face);
@@ -453,7 +496,8 @@
     $('#t-cover').innerHTML = '<h3>' + esc(e.title) + '</h3><p>' + esc(e.text) + '</p>';
     $('#t-cover').hidden = false;
     $('#t-line').textContent = ''; note('');
-    G.trans.push({ k: 'act', text: e.title + '. ' + e.text });
+    if (!resume) G.trans.push({ k: 'act', text: e.title + '. ' + e.text });
+    save();
     $('#t-acts').innerHTML = '<div class="box"><h2>' + esc(e.title) + '</h2><p>' + esc(e.text) + '</p><p class="hint">Distress rose past the point where ' + esc(p.short) + ' could keep talking with you. Check what pushed it up, then try a calmer approach.</p>' +
       '<div class="row"><button class="btn" data-act="restart">Try this conversation again</button><button class="lnk" data-act="finish">See debrief</button></div></div>';
   }
@@ -482,6 +526,7 @@
       '<div class="row"><button class="btn" data-act="finish">See debrief</button></div></div>';
     G.trans.push({ k: 'act', text: 'Linked to: ' + S.stations.find((s) => s.id === id).name });
     reveal($('#linkfb'));
+    save();
   }
 
   /* DEBRIEF */
@@ -494,6 +539,7 @@
   function finish() {
     const p = T.p;
     G.res[p.id] = { d0: T.d0, t0: T.t0, d: T.d, t: T.t, hist: T.hist.slice(), path: T.path.slice(), tools: T.tools.slice(), link: T.link, linkV: T.linkV || null, esc: T.esc, late: T.late, tries: T.tries, face: T.face };
+    T.done = true;
     renderDebrief(p.id);
   }
   function spark(hist) {
@@ -654,10 +700,11 @@
   /* events */
   document.addEventListener('click', (e) => {
     if (e.target.classList && e.target.classList.contains('scrim')) { closeLayer(); return; }
-    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],#b-begin,#b-brief,#b-trans,#b-guide,#b-guide2,#vn');
+    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],#b-begin,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#vn');
     if (!t) return;
     const d = t.dataset;
-    if (t.id === 'b-begin') { if (!G) newGame(); sel = null; renderLook(); show('look'); return; }
+    if (t.id === 'b-begin') { if (G && Object.keys(G.triage).length) { continueTraining(); return; } if (!G) newGame(); pending = null; sel = null; renderLook(); show('look'); return; }
+    if (t.id === 'b-restart') { if (!restartArmed) { restartArmed = true; t.textContent = 'Tap again to clear your training progress'; return; } newGame(); pending = null; renderSetSum(); return; }
     if (t.id === 'b-brief') { openBrief(0); return; }
     if (t.id === 'b-trans') { if (G) openTranscript(); return; }
     if (t.id === 'b-guide' || t.id === 'b-guide2') { openGuide(); return; }
@@ -670,7 +717,7 @@
     if (d.go) { closeLayer(); if (d.go === 'start' && cur === 'talk') stopTyping(); if (d.go === 'learn') renderLearn(); show(d.go); return; }
     if (d.open === 'setup') { openSetup(); return; }
     if (d.sel !== undefined) { selectPerson(d.sel); return; }
-    if (d.tri) { if (sel && !G.triage[sel]) { G.triage[sel] = d.tri; tick(1); $('#lclock').textContent = clockText(); updPins(); renderLookPanel(); } return; }
+    if (d.tri) { if (sel && !G.triage[sel]) { G.triage[sel] = d.tri; tick(1); $('#lclock').textContent = clockText(); updPins(); renderLookPanel(); save(); } return; }
     if (d.talk) { startTalk(d.talk); return; }
     if (d.deb) { renderDebrief(d.deb); return; }
     if (d.ch !== undefined) { pick(Number(d.ch)); return; }
@@ -683,12 +730,12 @@
       case 'finish': finish(); break;
       case 'restart': { const tr = T.tries + 1; startTalk(T.p.id); T.tries = tr; break; }
       case 'court': sel = null; renderLook(); show('look'); break;
-      case 'observe': if (!G) newGame(); sel = null; renderLook(); show('look'); break;
+      case 'observe': if (G && Object.keys(G.triage).length) { continueTraining(); break; } if (!G) newGame(); sel = null; renderLook(); show('look'); break;
       case 'tobrief': openBrief(0); break;
       case 'brief': openBrief(0); break;
       case 'summary': renderSummary(); break;
       case 'copy': copyReport(t); break;
-      case 'again': newGame(); renderLook(); show('look'); break;
+      case 'again': newGame(); pending = null; renderLook(); show('look'); break;
       default: break;
     }
   });

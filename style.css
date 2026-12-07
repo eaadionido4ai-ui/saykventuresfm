@@ -269,3 +269,8 @@ textarea.rep{width:100%;min-height:150px;font:14px/1.45 ui-monospace,Menlo,monos
 .home .setsum{justify-content:center;margin-top:6px}
 .home .fine{max-width:44ch}
 .about-em{width:72px;height:auto}
+
+/* header home button */
+.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:15px}
+.homebtn svg{width:20px;height:20px}
+#b-restart{justify-self:center;font-size:14px;color:var(--muted)}

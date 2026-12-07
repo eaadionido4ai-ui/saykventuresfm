@@ -2,7 +2,7 @@
   "name": "saykventuresfm",
   "version": "0.1.0",
   "private": true,
-  "description": "SayKventures FM: Practice Mental Wellness-Centered Campus Response. Full-motion scenario (no build step; open index.html).",
+  "description": "SayKventures FM: Learning and Practice for Mental Wellness-Centered Campus Response. Full-motion scenario (no build step; open index.html).",
   "scripts": {
     "test": "node --check game.js && node --check story.js && node tests/smoke.js",
     "voice": "node tools/voice-script.js"

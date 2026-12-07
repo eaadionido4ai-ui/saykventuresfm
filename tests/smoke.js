@@ -26,6 +26,16 @@ function boot(lsInit) {
   return w;
 }
 const flush = () => new Promise((r) => setTimeout(r, 5));
+function dump(w) { const o = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); o[k] = w.localStorage.getItem(k); } return o; }
+function bootRaw(raw) {
+  const vc = new VirtualConsole();
+  vc.on('jsdomError', (e) => { if (!/Not implemented: .*scrollTo/.test(String(e.message))) errors.push(String(e.message)); });
+  const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://example.test/', virtualConsole: vc, pretendToBeVisual: true });
+  const w = dom.window;
+  Object.entries(raw).forEach(([k, v]) => w.localStorage.setItem(k, v));
+  w.SKV_TEST = true; w.eval(storySrc); w.eval(lessonSrc); w.eval(gameSrc);
+  return w;
+}
 
 (async () => {
   const w = boot();
@@ -118,7 +128,9 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   await click($('#layer .btn[data-close]'), 'close guide');
   ok(/4 of 4 done/.test($('#v-learn').textContent) && $$('#v-learn .lcard.done').length === 4, 'all lessons done');
   ok(/4 of 4 done/.test($('#b-learn span').textContent), 'home learn button shows 4 of 4');
-  await click($('#v-learn [data-go="start"]'), 'home from lessons');
+  ok(!$('#b-home').hidden, 'home button shown in lessons');
+  await click($('#b-home'), 'home from lessons');
+  ok($('#b-home').hidden, 'home button hidden on home');
   ok(vis('start'), 'home again');
   await click($('#b-brief'), 'incident brief');
   /* brief */
@@ -149,6 +161,7 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   /* look */
   ok(vis('look'), 'look visible');
   ok(!!$('#court .ai'), 'AI label on court photo');
+  ok(!$('#b-home').hidden, 'home button shown in training');
   ok($$('#court .pin').length === 4, 'four pins');
   ok($$('#lpanel .pbtn').length === 4, 'people list');
   ok(!$('#clock').hidden, 'clock shown');
@@ -321,7 +334,7 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   ok($('#b-begin b').textContent === 'Continue training', 'continue label mid-game');
   await click(d.querySelector('#v-start [data-go="about"]'), 'about');
   ok(vis('about') && /Three parts/.test($('#v-about').textContent), 'about the game');
-  ok(/not a certification/.test($('#v-about').textContent) && /Practice Mental Wellness-Centered Campus Response/.test($('#v-start .home-sub').textContent), 'practice-tool framing');
+  ok(/not a certification/.test($('#v-about').textContent) && /Learning and Practice for Mental Wellness-Centered Campus Response/.test($('#v-start .home-sub').textContent), 'practice-tool framing');
   await click(d.querySelector('#v-about [data-go="start"]'), 'back home');
   await click(d.querySelector('#v-start [data-go="credits"]'), 'credits');
   ok(vis('credits') && /Edward Andrew A. Dionido/.test($('#v-credits').textContent), 'credits');
@@ -335,6 +348,46 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   ok(/Taglish/.test(w2.document.querySelector('#setsum').textContent), 'saved language restored');
   w2.document.querySelector('#b-learn').click(); await flush();
   ok(w2.document.querySelector('#v-learn .lcard b').textContent === w2.SKV_LESSONS.lessons[0].title.tl, 'lessons follow Taglish');
+
+  /* leave in the middle of a conversation, come back later */
+  {
+    const a = boot();
+    const q = (s) => a.document.querySelector(s);
+    const go2 = async (el) => { el.click(); await flush(); };
+    await go2(q('#b-begin'));
+    await go2(q('#court .pin[data-sel="mateo"]'));
+    await go2(q('#lpanel [data-tri="pfa"]'));
+    await go2(q('#lpanel [data-talk="mateo"]'));
+    await go2(q('#t-acts [data-tool="water"]'));
+    const dAfterTool = a.SKVFM.state.T.d;
+    const good = P('mateo').nodes.m1.choices.find((c) => c.id === 'm1_good');
+    const btn = Array.from(a.document.querySelectorAll('#t-acts .ch')).find((b) => b.textContent.includes(good.say.en.split('{ROLE_INTRO}')[1].trim().slice(0, 30)));
+    await go2(btn);
+    const dPicked = a.SKVFM.state.T.d;
+    const b = bootRaw(dump(a));
+    const bq = (s) => b.document.querySelector(s);
+    ok(bq('#b-begin b').textContent === 'Continue training' && /left off/.test(bq('#b-begin span').textContent), 'home offers to continue after reload');
+    ok(!bq('#b-restart').hidden, 'start over offered');
+    bq('#b-begin').click(); await flush();
+    ok(!bq('#v-talk').hidden, 'resumes in the conversation');
+    ok(bq('#t-line').textContent === P('mateo').nodes.m_mid.say.en, 'resumes at the next line after the saved choice');
+    ok(b.SKVFM.state.T.d === dPicked && dAfterTool !== dPicked, 'distress carried over: ' + b.SKVFM.state.T.d);
+    ok(b.SKVFM.state.T.used.includes('water'), 'tools used carried over');
+    ok(b.SKVFM.state.T.loc === 'chair', 'location carried over');
+    /* leave from the header mid-line and come back in the same visit */
+    bq('#b-home').click(); await flush();
+    ok(!bq('#v-start').hidden, 'home from the conversation');
+    bq('#b-begin').click(); await flush();
+    ok(!bq('#v-talk').hidden && bq('#t-acts .ch'), 'continue returns to the same conversation');
+    /* start over */
+    bq('#b-home').click(); await flush();
+    bq('#b-restart').click(); await flush();
+    ok(/Tap again/.test(bq('#b-restart').textContent), 'start over asks for a second tap');
+    bq('#b-restart').click(); await flush();
+    ok(bq('#b-begin b').textContent === 'Start training' && bq('#b-restart').hidden, 'progress cleared');
+    const c = bootRaw(dump(b));
+    ok(c.document.querySelector('#b-begin b').textContent === 'Start training', 'cleared progress stays cleared after reload');
+  }
 
   /* every image the story names exists */
   const imgs = new Set(['look-court', 'logo-emblem', 'logo-wordmark', 'logo-lockup']);

@@ -1,6 +1,6 @@
 # SayKventures FM
 
-**Practice Mental Wellness-Centered Campus Response.** This is a full-motion prototype of one SayKventures scenario. The people on screen react as you talk with them: the camera leans in when they speak, the photo changes as their mood shifts, and the handheld sway settles as their distress drops.
+**Learning and Practice for Mental Wellness-Centered Campus Response.** This is a full-motion prototype of one SayKventures scenario. The people on screen react as you talk with them: the camera leans in when they speak, the photo changes as their mood shifts, and the handheld sway settles as their distress drops.
 
 **Scenario:** After the Big Shake. A magnitude 6.2 earthquake, ten minutes later, at the Covered Court.
 **People you meet:** Kuya Ben (maintenance technician, injured), Mateo Cruz (student, acute panic), Prof. Clara (faculty, quiet shock), Aira Santos (student marshal, coping well).
@@ -18,6 +18,8 @@ The home screen has five buttons, like the other CREDO games: **Learning module*
    - **Listen.** Choose what to say (A, B or C) and use actions without words: water, a quieter spot, breathing together, grounding, or sitting quietly.
    - **Link.** Connect the person to first aid, the info and headcount desk, the quiet corner, the guidance counselor, or no referral.
    - **Debrief.** See what helped, what made it harder, and how distress and trust moved. A scenario debrief recommends lessons and ends with a copyable report.
+
+A **Home** button sits at the top of every screen. Training progress is saved in the browser as you play, so **Continue training** picks up where you left off, even mid-conversation, after the page is closed. **Start the training over** clears it.
 
 Training mode shows the meters and allows another try after a poor response. Field mode hides the meters, so players read the person instead. Spoken lines come in English or Taglish.
 
@@ -58,7 +60,7 @@ After editing, run `npm test` (needs `npm install` once), and `npm run voice` to
 
 1. `node --check` on `game.js` and `story.js`
 2. Em dash and en dash scan (none allowed)
-3. `node tests/smoke.js` (535 checks)
+3. `node tests/smoke.js` (550 checks)
 
 ## Credits and notes
 
