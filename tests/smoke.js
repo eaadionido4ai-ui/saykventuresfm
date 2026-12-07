@@ -321,7 +321,7 @@ const flush = () => new Promise((r) => setTimeout(r, 5));
   ok($('#b-begin b').textContent === 'Continue training', 'continue label mid-game');
   await click(d.querySelector('#v-start [data-go="about"]'), 'about');
   ok(vis('about') && /Three parts/.test($('#v-about').textContent), 'about the game');
-  ok(/not a certification/.test($('#v-about').textContent) && /Training Practice for Mental Wellness-centric Emergency Response/.test($('#v-start .home-sub').textContent), 'practice-tool framing');
+  ok(/not a certification/.test($('#v-about').textContent) && /Training Practice for Mental Wellness-centric Campus Response/.test($('#v-start .home-sub').textContent), 'practice-tool framing');
   await click(d.querySelector('#v-about [data-go="start"]'), 'back home');
   await click(d.querySelector('#v-start [data-go="credits"]'), 'credits');
   ok(vis('credits') && /Edward Andrew A. Dionido/.test($('#v-credits').textContent), 'credits');
