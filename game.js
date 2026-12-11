@@ -881,7 +881,7 @@
     const reached = S.people.filter((p) => G.res[p.id]).length;
     const settled = S.people.filter((p) => G.res[p.id] && outcome(G.res[p.id]).k === 'good').length;
     const ideal = S.people.filter((p) => G.res[p.id] && G.res[p.id].linkV === 'ideal').length;
-    const headline = settled >= 3 ? S.scenario.calm : settled >= 1 ? 'Some people are steadier.' : S.scenario.needs;
+    const headline = settled >= 3 ? S.scenario.calm : settled >= 1 ? (S.scenario.some || 'Some people are steadier.') : S.scenario.needs;
     const medals = [
       { name: 'Safety first', on: !!(first && urgent && first.id === urgent.id), icon: 'shield' },
       { name: 'Right calls', on: tri >= 3, icon: 'eye' },

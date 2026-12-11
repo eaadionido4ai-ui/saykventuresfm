@@ -6,9 +6,10 @@
    {ROLE_INTRO} is replaced by the player's role introduction.
    Effects: d = change in distress, t = change in trust (0 to 100 scale).
    Voiceover line IDs (for later): <person>.<node> for what the character says,
-   and <person>.<node>.<choice id> for what the player says. */
+   and <person>.<node>.<choice id> for what the player says.
+   title: the beat's name in the Word script (script/SayKventures-FM-Script-Earthquake.docx); the game does not show it. */
 window.SKV = {
-  version: "0.3.0",
+  version: "0.3.1",
   /* Every incident in the game. Only "ready" ones with story data can be briefed and played; the rest show as Coming soon.
      The incident picked in the brief or on the training page carries over to the other.
      note: a short line on the incident card, such as pictures still to come. */
@@ -24,7 +25,9 @@ window.SKV = {
     clock: [9, 42],
     /* the Look picture, where it is, and the words the game uses for it */
     look: "look-court", lookAlt: "The Covered Court ten minutes after the earthquake",
-    place: "Covered Court", spot: "court", calm: "The court is calmer.", needs: "The court still needs you.",
+    place: "Covered Court", spot: "court",
+    /* scene report headlines: 3 or 4 people settled, 1 or 2 settled, none settled */
+    calm: "The court is calmer.", some: "Some people are steadier.", needs: "The court still needs you.",
     pings: [[51.8, 49], [33.9, 52]], /* the two pulsing markers on the home photo, in percent */
     teaches: [
       "Safety and urgent medical needs come first. A wound that keeps bleeding cannot wait.",
@@ -147,6 +150,7 @@ window.SKV = {
         text: "His knees buckled against the gate. A first aider heard the commotion and took over his care." },
       nodes: {
         b1: {
+          title: "It's just a scratch",
           shot: "calm", face: "masking",
           note: "He stands by the gate, arms folded over a towel on his forearm. He smiles when he sees you.",
           say: { en: "Oh, I'm fine, really. Just a scratch from the broken window. Go check on the students first.",
@@ -168,6 +172,7 @@ window.SKV = {
           ]
         },
         b2: {
+          title: "Still bleeding",
           shot: "pain", face: "pain",
           note: "He lifts the towel a little. The cut is deep and still bleeding. He winces and leans on the gate.",
           say: { en: "Hmm... it's still bleeding. I'm a bit dizzy, actually. Maybe I just need to sit for a minute.",
@@ -189,6 +194,7 @@ window.SKV = {
           ]
         },
         b_worse: {
+          title: "Getting dizzy",
           shot: "worried", face: "worried",
           note: "Kuya Ben sways and grips the gate. The towel is soaked through, and his face has gone pale.",
           say: { en: "I'm... getting really dizzy now...",
@@ -206,6 +212,7 @@ window.SKV = {
           ]
         },
         b_end: {
+          title: "At the first aid table",
           end: true,
           variants: [
             { minT: 45, shot: "aid", face: "relieved",
@@ -254,6 +261,7 @@ window.SKV = {
         text: "He backed away from you and hurried toward the gate. A guidance counselor is now with him." },
       nodes: {
         m1: {
+          title: "I can't breathe",
           shot: { gate: "exit", chair: "anx" }, face: "panic",
           note: "Mateo stands near the side gate, hand pressed to his chest, breathing fast. He keeps glancing up at the roof.",
           say: { en: "I can't... my chest feels tight! What if another quake hits and this roof falls? I can't reach my sister in the Annex Building!",
@@ -275,6 +283,7 @@ window.SKV = {
           ]
         },
         m_esc: {
+          title: "Backing away",
           shot: { gate: "exit", chair: "anx" }, face: "anxious",
           note: "Mateo steps back from you. His breathing gets even faster.",
           say: { en: "You don't even know if she's okay! My hands are tingling... I can't think with all these whistles!",
@@ -292,6 +301,7 @@ window.SKV = {
           ]
         },
         m_mid: {
+          title: "Calmer, still worried",
           shot: { gate: "exit", chair: "calm" }, face: "calming",
           note: "Mateo sits on a plastic chair by the stage. His shoulders drop a little, but he keeps checking his phone.",
           say: { en: "Okay... okay. My hands aren't shaking as much now. Thanks for staying. There's still no signal. How can I check if my sister's section got out safely?",
@@ -309,6 +319,7 @@ window.SKV = {
           ]
         },
         m_end: {
+          title: "A next step",
           end: true,
           variants: [
             { maxD: 45, shot: "rel", face: "relieved",
@@ -356,6 +367,7 @@ window.SKV = {
         text: "She stopped answering and turned away. A guidance counselor is now sitting with her." },
       nodes: {
         c1: {
+          title: "Still in the lab",
           shot: "shock", face: "shock",
           note: "Prof. Clara sits very still at the edge of the bleachers, hands flat on her knees, staring at the floor.",
           say: { en: "...Oh. Is the bell still ringing? I thought I was still locking the third-floor laboratory...",
@@ -377,6 +389,7 @@ window.SKV = {
           ]
         },
         c_esc: {
+          title: "I'm sorry",
           shot: "wd", face: "withdrawn",
           note: "She flinches, folds her arms tight and turns her face away. Her eyes are wet.",
           say: { en: "I'm sorry... I'm supposed to be the teacher in charge, and I can't even keep my hands steady...",
@@ -394,6 +407,7 @@ window.SKV = {
           ]
         },
         c_mid: {
+          title: "Coming back",
           shot: "soft", face: "softening",
           note: "She blinks slowly and turns toward you. Her voice is steadier.",
           say: { en: "Thank you for not rushing me. My mind still feels foggy and heavy... I think I need a quiet place, and maybe someone trained to sit with me for a while.",
@@ -411,6 +425,7 @@ window.SKV = {
           ]
         },
         c_end: {
+          title: "To the counselor",
           end: true,
           variants: [
             { maxD: 45, shot: "grat", face: "grateful",
@@ -453,6 +468,7 @@ window.SKV = {
         text: "She thanked you politely and went back to her classmates." },
       nodes: {
         a1: {
+          title: "We're okay here",
           shot: "bench", face: "helping",
           note: "Aira, in a yellow marshal armband, bends over her classmate on the bench. She talks calmly and keeps an eye on her block.",
           say: { en: "We're okay here. Jen got scared, but she's calming down. Is there any news on when we get the all-clear?",
@@ -474,6 +490,7 @@ window.SKV = {
           ]
         },
         a_push: {
+          title: "I'm really okay",
           shot: "bench", face: "focused",
           note: "Aira looks unsure. She glances at Jen, then back at you.",
           say: { en: "Uh... I'm really okay, po. We were told to stay here until the buildings are checked. Jen is the one who got scared earlier.",
@@ -491,6 +508,7 @@ window.SKV = {
           ]
         },
         a2: {
+          title: "The list on her phone",
           shot: "bench", face: "steady",
           note: "Aira straightens up and shows you a short list of names on her phone.",
           say: { en: "We're fine for now. I've counted my block, and everyone's here except two who went to the Info Desk. If there's anything I can help with, just tell me.",
@@ -508,6 +526,7 @@ window.SKV = {
           ]
         },
         a_end: {
+          title: "Back to her block",
           end: true,
           variants: [
             { minT: 55, shot: "bench", face: "warm",

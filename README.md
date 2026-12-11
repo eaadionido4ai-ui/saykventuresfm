@@ -57,9 +57,21 @@ The typhoon and fire scenarios run with labelled placeholders: each one says *Pi
 | `IMAGES.md` | The typhoon and fire pictures still to make | |
 | `VOICEOVER.md` | Recording script and specs for all three scenarios, generated from the story files | |
 | `SHOTLIST.md` | Flow prompts for the earthquake's full-motion clips | |
-| `tests/smoke.js` | Plays every scenario in both languages, on desktop and phone widths | |
+| `script/` | The Word script and storyboard, their baselines, and lists of imported changes | |
+| `tools/` | Script export and import, storyboard, branch maps, voiceover script, Flow shot list | |
+| `tests/smoke.js` | Plays every scenario in both languages, on desktop and phone widths, and checks the script reads back cleanly | |
 
 Story edits touch only the story files. Look changes touch only `style.css`. This keeps each edit small.
+
+## Script and storyboard
+
+The `script/` folder holds the Word files for writing and planning, starting with the earthquake:
+
+- **`SayKventures-FM-Script-Earthquake.docx`**, the interactive script. It explains how a branching script works, then sets out every line of the scenario as beat cards: the brief, the roles, Look, each conversation with its branch map, the closing beats, walk-aways, links, actions, grounding and the scene endings. Edit the white boxes and send the file back; `npm run script:import -- <file>` applies only what was edited to `story.js`, in place, and writes a list of the changes to `script/changes/`. A Markdown copy (`pandoc -f docx -t gfm`) imports the same way.
+- **`SayKventures-FM-Storyboard-Earthquake.docx`**, the storyboard. One panel per beat: the picture framed where the camera leans in, the face beside the line, what we see and hear, the Flow clip from `SHOTLIST.md`, and the panel each reply leads to. The brief, Look, Link, debrief and scene report are captured from the game.
+- **`script/baseline/`** keeps the words as they were when each copy was made, so an import changes only what was edited even if the game moved on in between. Keep these files in git.
+
+After story changes, rebuild with `npm run script` and `npm run storyboard`. The tools need pandoc and Graphviz (`dot`); the storyboard also needs Chrome, `playwright` and `sharp`. Beat names (`title` in `story.js`) appear in the script and storyboard only.
 
 ## How the motion works
 
@@ -92,7 +104,7 @@ After editing, run `npm test` (needs `npm install` once), and `npm run voice` to
 
 1. `node --check` on `game.js` and the story files
 2. Em dash and en dash scan (none allowed)
-3. `node tests/smoke.js` (1,165 checks)
+3. `node tests/smoke.js` (1,554 checks)
 
 ## Credits and notes
 
@@ -103,6 +115,6 @@ Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Sci
 - Look, Listen, Link follows *Psychological First Aid: Guide for Field Workers* (World Health Organization, War Trauma Foundation and World Vision International, 2011).
 - The scene and character pictures are AI-generated to depict the emotions and visual cues a responder may see on the scene, so players can practice spotting them and shaping their response. Every character is fictional. A small "AI-generated" label sits on each scene photo, and the home screen, briefing and Credits page explain why.
 - Privacy: nothing leaves the player's device. Settings stay in the browser; the report is shared only if the player copies it. No names are collected (RA 10173).
-- Status: prototype, subject for code and content validation. Version 0.2.0 adopts the Aftershock to Sunrise design; 0.2.1 adds the incident list to the brief and carries the picked incident over to training; 0.3.0 makes the typhoon and fire scenarios playable, with picture placeholders.
+- Status: prototype, subject for code and content validation. Version 0.2.0 adopts the Aftershock to Sunrise design; 0.2.1 adds the incident list to the brief and carries the picked incident over to training; 0.3.0 makes the typhoon and fire scenarios playable, with picture placeholders; 0.3.1 adds the editable Word script and the storyboard for the earthquake.
 
 The original Gemini version of the game lives in [saykventures](https://github.com/eaadionido4ai-ui/saykventures).

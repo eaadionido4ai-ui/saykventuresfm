@@ -1,13 +1,18 @@
 {
   "name": "saykventuresfm",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "SayKventures FM: Learning and Practice for Mental Wellness-Centered Campus Response. Full-motion scenarios (no build step; open index.html).",
   "scripts": {
     "test": "node --check game.js && node --check story.js && node --check story-typhoon.js && node --check story-fire.js && node tests/smoke.js",
-    "voice": "node tools/voice-script.js"
+    "voice": "node tools/voice-script.js",
+    "script": "node tools/script-export.js quake",
+    "script:import": "node tools/script-import.js",
+    "storyboard": "node tools/storyboard.js quake"
   },
   "devDependencies": {
+    "acorn": "^8.15.0",
+    "docx": "^9.5.0",
     "jsdom": "^31.0.1"
   }
 }

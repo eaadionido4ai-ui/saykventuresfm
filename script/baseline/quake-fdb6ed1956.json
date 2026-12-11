@@ -1,0 +1,6129 @@
+{
+ "scenario": "quake",
+ "version": "0.3.1",
+ "fingerprint": "fdb6ed1956",
+ "made": "2026-12-11T04:21:18.854Z",
+ "file": "story.js",
+ "root": "window.SKV",
+ "entries": [
+  {
+   "card": "Brief quake",
+   "label": "Situation",
+   "type": "text",
+   "value": "At 9:32 AM, a magnitude 6.2 earthquake shook the campus for about 40 seconds. Classes were evacuated, and students and staff have gathered at the Covered Court, the designated evacuation area.",
+   "path": [
+    "scenario",
+    "briefing",
+    "situation"
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Fact 1",
+   "type": "pair",
+   "value": "Time now: 9:42 AM, ten minutes after the shaking",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    0
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Fact 2",
+   "type": "pair",
+   "value": "Where: Covered Court, the evacuation area",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    1
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Fact 3",
+   "type": "pair",
+   "value": "Hazard: Aftershocks are still possible",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    2
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Fact 4",
+   "type": "pair",
+   "value": "Buildings: Not yet inspected. No one goes back inside",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    3
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Fact 5",
+   "type": "pair",
+   "value": "Updates: Phone signal is down. News comes by radio",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    4
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Who you noticed",
+   "type": "text",
+   "value": "From where you stand, four people catch your eye. Some may be hurt, some deeply shaken, and some may be coping well.",
+   "path": [
+    "scenario",
+    "briefing",
+    "noticed"
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Check discreetly",
+   "type": "text",
+   "value": "Check on them discreetly. Watch from a short distance without staring or crowding them, and decide what each person needs before you approach.",
+   "path": [
+    "scenario",
+    "briefing",
+    "discreet"
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Step 1",
+   "type": "pair",
+   "value": "Look: Observe each person and make a call: urgent medical aid, psychological first aid (PFA), or coping and monitor only.",
+   "path": [
+    "scenario",
+    "briefing",
+    "steps",
+    0
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Step 2",
+   "type": "pair",
+   "value": "Listen: Approach calmly, introduce yourself and listen. Use your words and simple actions such as water, a quieter spot or breathing together.",
+   "path": [
+    "scenario",
+    "briefing",
+    "steps",
+    1
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Step 3",
+   "type": "pair",
+   "value": "Link: Connect each person to the help they need, or let them be if they are coping.",
+   "path": [
+    "scenario",
+    "briefing",
+    "steps",
+    2
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Assessed 1",
+   "type": "text",
+   "value": "Your call for each person: medical aid, PFA, or coping",
+   "path": [
+    "scenario",
+    "briefing",
+    "assessed",
+    0
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Assessed 2",
+   "type": "text",
+   "value": "Who you go to first",
+   "path": [
+    "scenario",
+    "briefing",
+    "assessed",
+    1
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Assessed 3",
+   "type": "text",
+   "value": "What you say and do, and how it changes their distress and trust",
+   "path": [
+    "scenario",
+    "briefing",
+    "assessed",
+    2
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Assessed 4",
+   "type": "text",
+   "value": "Where you link each person",
+   "path": [
+    "scenario",
+    "briefing",
+    "assessed",
+    3
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Look hint",
+   "type": "text",
+   "value": "Observe each person from where you are. Tap someone to look closer, then make your call before you approach.",
+   "path": [
+    "scenario",
+    "briefing",
+    "lookHint"
+   ]
+  },
+  {
+   "card": "Brief quake",
+   "label": "Picture note",
+   "type": "text",
+   "value": "These pictures are AI-generated to show the emotions and visual cues you may meet on the scene, so you can practice reading them. Everyone here is fictional.",
+   "path": [
+    "scenario",
+    "briefing",
+    "aiNote"
+   ]
+  },
+  {
+   "card": "Role guard",
+   "label": "Name",
+   "type": "text",
+   "value": "Security guard",
+   "path": [
+    "roles",
+    {
+     "id": "guard"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Role guard",
+   "label": "Who you are",
+   "type": "text",
+   "value": "You are a campus security guard on duty.",
+   "path": [
+    "roles",
+    {
+     "id": "guard"
+    },
+    "you"
+   ]
+  },
+  {
+   "card": "Role guard",
+   "label": "Your strength",
+   "type": "text",
+   "value": "Your uniform makes you a calm, visible safety figure. People look to you for direction.",
+   "path": [
+    "roles",
+    {
+     "id": "guard"
+    },
+    "strength"
+   ]
+  },
+  {
+   "card": "Role guard",
+   "label": "Where you were",
+   "type": "text",
+   "value": "You were posted at the main gate when the shaking stopped.",
+   "path": [
+    "roles",
+    {
+     "id": "guard"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Role guard",
+   "label": "Introduction (English)",
+   "type": "text",
+   "value": "I'm one of the campus security officers on duty.",
+   "path": [
+    "roles",
+    {
+     "id": "guard"
+    },
+    "intro",
+    "en"
+   ]
+  },
+  {
+   "card": "Role guard",
+   "label": "Introduction (Taglish)",
+   "type": "text",
+   "value": "Isa po ako sa mga campus security officer na naka-duty ngayon.",
+   "path": [
+    "roles",
+    {
+     "id": "guard"
+    },
+    "intro",
+    "tl"
+   ]
+  },
+  {
+   "card": "Role faculty",
+   "label": "Name",
+   "type": "text",
+   "value": "Faculty",
+   "path": [
+    "roles",
+    {
+     "id": "faculty"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Role faculty",
+   "label": "Who you are",
+   "type": "text",
+   "value": "You are a faculty member.",
+   "path": [
+    "roles",
+    {
+     "id": "faculty"
+    },
+    "you"
+   ]
+  },
+  {
+   "card": "Role faculty",
+   "label": "Your strength",
+   "type": "text",
+   "value": "Students and colleagues know you, and a familiar, steady face helps people settle.",
+   "path": [
+    "roles",
+    {
+     "id": "faculty"
+    },
+    "strength"
+   ]
+  },
+  {
+   "card": "Role faculty",
+   "label": "Where you were",
+   "type": "text",
+   "value": "You led your class out of the building and down to the court.",
+   "path": [
+    "roles",
+    {
+     "id": "faculty"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Role faculty",
+   "label": "Introduction (English)",
+   "type": "text",
+   "value": "I'm a faculty member here on campus.",
+   "path": [
+    "roles",
+    {
+     "id": "faculty"
+    },
+    "intro",
+    "en"
+   ]
+  },
+  {
+   "card": "Role faculty",
+   "label": "Introduction (Taglish)",
+   "type": "text",
+   "value": "Isa po akong guro dito sa campus.",
+   "path": [
+    "roles",
+    {
+     "id": "faculty"
+    },
+    "intro",
+    "tl"
+   ]
+  },
+  {
+   "card": "Role admin",
+   "label": "Name",
+   "type": "text",
+   "value": "Admin staff",
+   "path": [
+    "roles",
+    {
+     "id": "admin"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Role admin",
+   "label": "Who you are",
+   "type": "text",
+   "value": "You are part of the campus admin staff.",
+   "path": [
+    "roles",
+    {
+     "id": "admin"
+    },
+    "you"
+   ]
+  },
+  {
+   "card": "Role admin",
+   "label": "Your strength",
+   "type": "text",
+   "value": "You know where verified updates and headcounts come from, so you can link people to real information.",
+   "path": [
+    "roles",
+    {
+     "id": "admin"
+    },
+    "strength"
+   ]
+  },
+  {
+   "card": "Role admin",
+   "label": "Where you were",
+   "type": "text",
+   "value": "You keep the head count and the emergency contact list.",
+   "path": [
+    "roles",
+    {
+     "id": "admin"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Role admin",
+   "label": "Introduction (English)",
+   "type": "text",
+   "value": "I'm with the campus admin staff helping coordinate today.",
+   "path": [
+    "roles",
+    {
+     "id": "admin"
+    },
+    "intro",
+    "en"
+   ]
+  },
+  {
+   "card": "Role admin",
+   "label": "Introduction (Taglish)",
+   "type": "text",
+   "value": "Kasama po ako sa campus admin staff na tumutulong mag-coordinate ngayon.",
+   "path": [
+    "roles",
+    {
+     "id": "admin"
+    },
+    "intro",
+    "tl"
+   ]
+  },
+  {
+   "card": "Role facilities",
+   "label": "Name",
+   "type": "text",
+   "value": "Facilities staff",
+   "path": [
+    "roles",
+    {
+     "id": "facilities"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Role facilities",
+   "label": "Who you are",
+   "type": "text",
+   "value": "You are part of the campus facilities team.",
+   "path": [
+    "roles",
+    {
+     "id": "facilities"
+    },
+    "you"
+   ]
+  },
+  {
+   "card": "Role facilities",
+   "label": "Your strength",
+   "type": "text",
+   "value": "You can quickly find a quiet spot, water or a chair for someone who needs it.",
+   "path": [
+    "roles",
+    {
+     "id": "facilities"
+    },
+    "strength"
+   ]
+  },
+  {
+   "card": "Role facilities",
+   "label": "Where you were",
+   "type": "text",
+   "value": "You know every quiet corner, water station and exit on campus.",
+   "path": [
+    "roles",
+    {
+     "id": "facilities"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Role facilities",
+   "label": "Introduction (English)",
+   "type": "text",
+   "value": "I'm part of the campus facilities team, looking out for everyone.",
+   "path": [
+    "roles",
+    {
+     "id": "facilities"
+    },
+    "intro",
+    "en"
+   ]
+  },
+  {
+   "card": "Role facilities",
+   "label": "Introduction (Taglish)",
+   "type": "text",
+   "value": "Kasama po ako sa facilities team dito sa campus.",
+   "path": [
+    "roles",
+    {
+     "id": "facilities"
+    },
+    "intro",
+    "tl"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Name",
+   "type": "text",
+   "value": "Kuya Ben",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Short name",
+   "type": "text",
+   "value": "Kuya Ben",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "short"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Role",
+   "type": "text",
+   "value": "Maintenance technician",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "role"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Where (label on screen)",
+   "type": "text",
+   "value": "By the main gate",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "place"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Seen from afar",
+   "type": "text",
+   "value": "Man by the gate",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "tag"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "First look",
+   "type": "text",
+   "value": "Holding one arm close against his body",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "seen"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Cue 1",
+   "type": "text",
+   "value": "Keeps a folded towel pressed hard on his left forearm and won't lift it.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "cues",
+    0
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Cue 2",
+   "type": "text",
+   "value": "His face looks pale and sweaty. Now and then he leans on the gate.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "cues",
+    1
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Cue 3",
+   "type": "text",
+   "value": "Tells a passing student: 'Okay lang ako, gasgas lang 'to.'",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "cues",
+    2
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "If you call: Urgent medical aid first",
+   "type": "text",
+   "value": "Right call. A wound that is still bleeding, plus paleness and sweating, needs first aid before anything else. You can stay calm and kind while you get him that help.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "triageFb",
+    "medical"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "If you call: Needs psychological first aid",
+   "type": "text",
+   "value": "Look again. Kuya Ben may be bleeding under that towel, and he looks pale. In Look, Listen, Link, urgent medical needs come first. Support his feelings while first aid is on the way.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "triageFb",
+    "pfa"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "If you call: Coping, monitor only",
+   "type": "text",
+   "value": "Careful. He says he's fine, but the towel, the paleness and the sweating are red flags. People often play down their own injuries.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "triageFb",
+    "coping"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Starting distress",
+   "type": "int",
+   "value": "50",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "stats",
+    "d"
+   ]
+  },
+  {
+   "card": "Look ben",
+   "label": "Starting trust",
+   "type": "int",
+   "value": "45",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "stats",
+    "t"
+   ]
+  },
+  {
+   "card": "Beat b1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "It's just a scratch",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat b1",
+   "label": "What we see",
+   "type": "text",
+   "value": "He stands by the gate, arms folded over a towel on his forearm. He smiles when he sees you.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat b1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Oh, I'm fine, really. Just a scratch from the broken window. Go check on the students first.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat b1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Ay, okay lang po ako. Gasgas lang 'to sa nabasag na bintana. Unahin niyo na po 'yung mga estudyante.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice b1_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Kuya Ben, {ROLE_INTRO} Thank you for looking out for the students. May I take a look at your arm? Keep pressing on it.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice b1_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Kuya Ben, {ROLE_INTRO} Salamat po sa pag-aalala sa mga estudyante. Puwede ko po bang tingnan ang braso niyo? Diinan niyo lang po.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice b1_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Checked the injury first",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice b1_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "You thanked him and checked the injury without arguing. People often play down their own wounds, so gently looking is the right move.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice b1_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -6 · trust +18 · next b2",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice b1_accept",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Alright, if you say so. Just call me if you need anything.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_accept"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice b1_accept",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Sige po, kung sabi niyo. Tawagin niyo lang po ako kung may kailangan kayo.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_accept"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice b1_accept",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Took 'I'm fine' at face value",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_accept"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice b1_accept",
+   "label": "Coach note",
+   "type": "text",
+   "value": "'I'm fine' is common after a disaster, even from injured people. A towel held tight on an arm is a cue to check, not to walk away.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_accept"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice b1_accept",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +14 · trust -6 · next b_worse",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_accept"
+    }
+   ]
+  },
+  {
+   "card": "Choice b1_feel",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Before anything else, let's talk about how you're feeling after the quake.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_feel"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice b1_feel",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Bago po ang lahat, pag-usapan muna natin kung ano ang nararamdaman niyo pagkatapos ng lindol.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_feel"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice b1_feel",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Feelings before first aid",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_feel"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice b1_feel",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Talking about feelings can wait. Possible bleeding comes first in Look, Listen, Link.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_feel"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice b1_feel",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +12 · trust -10 · next b_worse",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b1",
+    "choices",
+    {
+     "id": "b1_feel"
+    }
+   ]
+  },
+  {
+   "card": "Beat b2",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Still bleeding",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat b2",
+   "label": "What we see",
+   "type": "text",
+   "value": "He lifts the towel a little. The cut is deep and still bleeding. He winces and leans on the gate.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat b2",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Hmm... it's still bleeding. I'm a bit dizzy, actually. Maybe I just need to sit for a minute.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat b2",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Hmm... dumudugo pa rin pala. Medyo nahihilo nga ako. Baka kailangan ko lang umupo sandali.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice b2_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Let's sit you down right here and keep pressure on it. I'm calling the first aid team now, and I'll stay with you.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice b2_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Umupo po muna kayo dito at diinan pa rin ang sugat. Tatawagin ko na po ang first aid team, at sasamahan ko kayo.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice b2_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Got first aid and stayed",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice b2_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "You kept pressure on the wound, called trained help and stayed with him. That is safety first and PFA at the same time.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice b2_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -14 · trust +18 · next b_end",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice b2_wait",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Sit here and rest first. I'll get you some water, and we'll see if it stops on its own.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_wait"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice b2_wait",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Pahinga muna po kayo dito. Kukuha ako ng tubig, tingnan natin kung titigil ang dugo.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_wait"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice b2_wait",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Delayed care",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_wait"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice b2_wait",
+   "label": "Coach note",
+   "type": "text",
+   "value": "A deep cut that keeps bleeding will not wait. Waiting to see can turn dizziness into fainting.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_wait"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice b2_wait",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +16 · trust -8 · next b_worse",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_wait"
+    }
+   ]
+  },
+  {
+   "card": "Choice b2_alone",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "You should walk to the clinic in the Admin Building when you can.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_alone"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice b2_alone",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Pumunta na lang po kayo sa clinic sa Admin Building pag kaya niyo na.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_alone"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice b2_alone",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Sent him off alone",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_alone"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice b2_alone",
+   "label": "Coach note",
+   "type": "text",
+   "value": "A dizzy person should not walk alone, and the buildings have not been cleared yet. Bring help to him instead.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_alone"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice b2_alone",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +18 · trust -12 · next b_worse",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b2",
+    "choices",
+    {
+     "id": "b2_alone"
+    }
+   ]
+  },
+  {
+   "card": "Beat b_worse",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Getting dizzy",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat b_worse",
+   "label": "What we see",
+   "type": "text",
+   "value": "Kuya Ben sways and grips the gate. The towel is soaked through, and his face has gone pale.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat b_worse",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "I'm... getting really dizzy now...",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat b_worse",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Medyo... nahihilo na talaga ako...",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice bw_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Kuya, sit down now and keep pressing. First aid! We need help over here!",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice bw_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Kuya, upo po muna kayo at diinan ang sugat. First aid! Pakitulungan po kami dito!",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice bw_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Called for help and stayed",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice bw_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Getting him seated and calling out for first aid was exactly right. You stayed with him until help came.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice bw_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -12 · trust +16 · next b_end",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice bw_min",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Hang in there. It's probably nothing serious.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_min"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice bw_min",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Kapit lang po. Baka hindi naman malala 'yan.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_min"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice bw_min",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Played down the danger",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_min"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice bw_min",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Fresh bleeding with dizziness is serious. Reassurance without action leaves him at risk.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_min"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice bw_min",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +22 · trust -12 · next b_worse",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_worse",
+    "choices",
+    {
+     "id": "bw_min"
+    }
+   ]
+  },
+  {
+   "card": "Ending b_end.1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "At the first aid table",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_end",
+    "title"
+   ]
+  },
+  {
+   "card": "Ending b_end.1",
+   "label": "What we see",
+   "type": "text",
+   "value": "At the first aid table, a responder has bandaged the cut and put his arm in a sling. He looks relieved.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_end",
+    "variants",
+    0,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending b_end.1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Thank you, ha. I thought I could handle it. I'll stay here until the nurse checks me.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_end",
+    "variants",
+    0,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending b_end.1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Salamat, ha. Akala ko kaya ko pa. Sige, dito muna ako hanggang matingnan ng nurse.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_end",
+    "variants",
+    0,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Ending b_end.2",
+   "label": "What we see",
+   "type": "text",
+   "value": "A responder has bandaged the cut and put his arm in a sling. He is quiet and does not look at you.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_end",
+    "variants",
+    1,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending b_end.2",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "I'm okay here now. Thanks.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_end",
+    "variants",
+    1,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending b_end.2",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Okay na ako dito. Salamat.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "nodes",
+    "b_end",
+    "variants",
+    1,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Walk-away ben",
+   "label": "Title",
+   "type": "text",
+   "value": "Kuya Ben nearly fainted",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "esc",
+    "title"
+   ]
+  },
+  {
+   "card": "Walk-away ben",
+   "label": "What happens",
+   "type": "text",
+   "value": "His knees buckled against the gate. A first aider heard the commotion and took over his care.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "esc",
+    "text"
+   ]
+  },
+  {
+   "card": "Late ben",
+   "label": "What we see",
+   "type": "text",
+   "value": "He has been bleeding for a while now.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "late",
+    "note"
+   ]
+  },
+  {
+   "card": "Late ben",
+   "label": "Debrief note",
+   "type": "text",
+   "value": "Bleeding and dizziness should come first.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "lateWhy"
+   ]
+  },
+  {
+   "card": "Link ben",
+   "label": "Why",
+   "type": "text",
+   "value": "Bleeding and dizziness need the first aid station. Staying with him and keeping calm is PFA too, but medical care comes first.",
+   "path": [
+    "people",
+    {
+     "id": "ben"
+    },
+    "link",
+    "why"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Name",
+   "type": "text",
+   "value": "Mateo Cruz",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Short name",
+   "type": "text",
+   "value": "Mateo",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "short"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Role",
+   "type": "text",
+   "value": "2nd-year student",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "role"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Where (label on screen)",
+   "type": "text",
+   "value": "Near the side gate",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "place"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Seen from afar",
+   "type": "text",
+   "value": "Student pacing",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "tag"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "First look",
+   "type": "text",
+   "value": "One hand pressed to his chest",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "seen"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Cue 1",
+   "type": "text",
+   "value": "Paces across the court with one hand pressed to his chest.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "cues",
+    0
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Cue 2",
+   "type": "text",
+   "value": "Breathing fast and shallow. Keeps looking up at the roof trusses.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "cues",
+    1
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Cue 3",
+   "type": "text",
+   "value": "Holds up his phone again and again: 'Walang signal... walang signal.'",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "cues",
+    2
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "If you call: Urgent medical aid first",
+   "type": "text",
+   "value": "He has no visible injury. Fast breathing and a tight chest here point to acute panic, which often eases with calm PFA. If the chest pain does not ease, bring in first aid.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "triageFb",
+    "medical"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "If you call: Needs psychological first aid",
+   "type": "text",
+   "value": "Right call. Mateo shows classic signs of acute panic. Approach calmly, lower the noise around him, and help him steady his breathing.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "triageFb",
+    "pfa"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "If you call: Coping, monitor only",
+   "type": "text",
+   "value": "Mateo is breathing fast and is overwhelmed by fear of aftershocks. He needs gentle PFA support right now.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "triageFb",
+    "coping"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Starting distress",
+   "type": "int",
+   "value": "80",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "stats",
+    "d"
+   ]
+  },
+  {
+   "card": "Look mateo",
+   "label": "Starting trust",
+   "type": "int",
+   "value": "25",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "stats",
+    "t"
+   ]
+  },
+  {
+   "card": "Beat m1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "I can't breathe",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat m1",
+   "label": "What we see",
+   "type": "text",
+   "value": "Mateo stands near the side gate, hand pressed to his chest, breathing fast. He keeps glancing up at the roof.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat m1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "I can't... my chest feels tight! What if another quake hits and this roof falls? I can't reach my sister in the Annex Building!",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat m1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Hindi ako makahinga... ang sikip ng dibdib ko! Paano kung lumindol ulit at bumagsak 'tong bubong? Hindi ko ma-contact ang kapatid ko sa Annex Building!",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice m1_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Hi Mateo, {ROLE_INTRO} You're out in the open now, away from the buildings. That shaking was really frightening. Would you like to sit with me somewhere quieter, a few steps from the crowd?",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice m1_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Hi Mateo, {ROLE_INTRO} Nasa open area ka na, malayo sa mga building. Nakakatakot talaga 'yung lindol. Gusto mo bang umupo muna tayo sa mas tahimik na puwesto?",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice m1_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Calm intro and a choice",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice m1_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Saying who you are, pointing out that he is safe now, and offering a choice gives back a sense of control.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice m1_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -18 · trust +22 · next m_mid",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice m1_calm",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Hey, calm down! You're overreacting. At least nobody died, right?",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_calm"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice m1_calm",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Uy, kumalma ka nga! Masyado kang OA. At least walang namatay, 'di ba?",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_calm"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice m1_calm",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Told him to calm down",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_calm"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice m1_calm",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Ordering someone to calm down, or saying 'at least you're alive', dismisses real fear and makes panic worse.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_calm"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice m1_calm",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +20 · trust -20 · next m_esc",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_calm"
+    }
+   ]
+  },
+  {
+   "card": "Choice m1_promise",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Stop shaking. I promise you, the Annex Building has zero damage and your sister is totally fine!",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_promise"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice m1_promise",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Tama na ang panginginig. Promise ko, walang sira ang Annex Building at ligtas na ligtas ang kapatid mo!",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_promise"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice m1_promise",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Unverified promise",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_promise"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice m1_promise",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Promising what you have not checked can break trust the moment real updates come in.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_promise"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice m1_promise",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +12 · trust -18 · next m_esc",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m1",
+    "choices",
+    {
+     "id": "m1_promise"
+    }
+   ]
+  },
+  {
+   "card": "Beat m_esc",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Backing away",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat m_esc",
+   "label": "What we see",
+   "type": "text",
+   "value": "Mateo steps back from you. His breathing gets even faster.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat m_esc",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "You don't even know if she's okay! My hands are tingling... I can't think with all these whistles!",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat m_esc",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Hindi mo naman alam kung okay siya eh! Namamanhid na kamay ko... ang ingay-ingay pa ng mga pito!",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice me_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "You're right. I shouldn't have rushed you or guessed. I'm staying right here with you. Let's move away from the whistles and take one slow breath together.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice me_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Tama ka. Pasensya na, nagmadali ako at nanghula. Nandito lang ako. Lumayo muna tayo sa ingay at sabay tayong huminga nang dahan-dahan.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice me_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Owned the misstep, slowed down",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice me_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Owning a misstep calmly and slowing the pace repairs trust quickly during acute stress.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice me_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -22 · trust +22 · next m_mid",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice me_retell",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Tell me step by step what happened in your classroom when the walls cracked, so you can get it out of your system.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_retell"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice me_retell",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Ikuwento mo nga step by step ang nangyari sa classroom n'yo nung yumanig, para mailabas mo.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_retell"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice me_retell",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Pushed for details",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_retell"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice me_retell",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Pushing someone in panic to replay what happened, right after it happened, can make the fear stronger.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_retell"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice me_retell",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +22 · trust -15 · next m_esc",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_esc",
+    "choices",
+    {
+     "id": "me_retell"
+    }
+   ]
+  },
+  {
+   "card": "Beat m_mid",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Calmer, still worried",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat m_mid",
+   "label": "What we see",
+   "type": "text",
+   "value": "Mateo sits on a plastic chair by the stage. His shoulders drop a little, but he keeps checking his phone.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat m_mid",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Okay... okay. My hands aren't shaking as much now. Thanks for staying. There's still no signal. How can I check if my sister's section got out safely?",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat m_mid",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Sige... medyo bumabagal na ang hinga ko. Salamat sa paghintay. Wala pa ring signal. Paano ko malalaman kung nakalabas nang maayos ang section ng kapatid ko?",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice mm_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "I don't have the Annex Building list with me, so I won't guess. The Info and Headcount Desk is logging every class by radio. When you're ready, we can walk over together.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice mm_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Wala sa akin ang listahan ng Annex Building, kaya hindi ako manghuhula. Pero naglilista ng headcount ang Info Desk gamit ang radio. Pag handa ka na, samahan kita doon.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice mm_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Honest info, next step together",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice mm_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Being honest about what you know, and offering a next step you take together, builds real safety.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice mm_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -18 · trust +20 · next m_end",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice mm_rescue",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Just wait here quietly. I'll run over, check everything, and handle it myself.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_rescue"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice mm_rescue",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Diyan ka lang. Ako na ang bahala, tatakbo ako at aayusin ko lahat.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_rescue"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice mm_rescue",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Took over and left him",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_rescue"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice mm_rescue",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Rushing off can leave a panicked student feeling abandoned. One small step you take together works better.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_rescue"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice mm_rescue",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +10 · trust -10 · next m_end",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_mid",
+    "choices",
+    {
+     "id": "mm_rescue"
+    }
+   ]
+  },
+  {
+   "card": "Ending m_end.1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "A next step",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_end",
+    "title"
+   ]
+  },
+  {
+   "card": "Ending m_end.1",
+   "label": "What we see",
+   "type": "text",
+   "value": "Mateo takes a steady breath and manages a small smile.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_end",
+    "variants",
+    0,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending m_end.1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "That helps a lot. Knowing there's a real list I can check makes me feel less helpless. I'm ready to walk over now.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_end",
+    "variants",
+    0,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending m_end.1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Malaking tulong po 'yon. Gumaan ang pakiramdam ko na may listahang puwedeng tingnan. Kaya ko nang maglakad.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_end",
+    "variants",
+    0,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Ending m_end.2",
+   "label": "What we see",
+   "type": "text",
+   "value": "Mateo nods, but he keeps staring at his phone.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_end",
+    "variants",
+    1,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending m_end.2",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Okay... I'll wait, I guess. I just want to know she's safe.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_end",
+    "variants",
+    1,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending m_end.2",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Sige... maghihintay na lang ako. Gusto ko lang malaman na ligtas siya.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "nodes",
+    "m_end",
+    "variants",
+    1,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Walk-away mateo",
+   "label": "Title",
+   "type": "text",
+   "value": "Mateo pulled away",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "esc",
+    "title"
+   ]
+  },
+  {
+   "card": "Walk-away mateo",
+   "label": "What happens",
+   "type": "text",
+   "value": "He backed away from you and hurried toward the gate. A guidance counselor is now with him.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "esc",
+    "text"
+   ]
+  },
+  {
+   "card": "Link mateo",
+   "label": "Why",
+   "type": "text",
+   "value": "His biggest worry is his sister. With the phone signal down, the Info and Headcount Desk can confirm her class headcount by radio. Walking there with him turns worry into a clear next step.",
+   "path": [
+    "people",
+    {
+     "id": "mateo"
+    },
+    "link",
+    "why"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Name",
+   "type": "text",
+   "value": "Prof. Clara",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Short name",
+   "type": "text",
+   "value": "Prof. Clara",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "short"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Role",
+   "type": "text",
+   "value": "Senior faculty member",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "role"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Where (label on screen)",
+   "type": "text",
+   "value": "Far end of the bleachers",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "place"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Seen from afar",
+   "type": "text",
+   "value": "Faculty on the bleachers",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "tag"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "First look",
+   "type": "text",
+   "value": "Sitting alone, very still",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "seen"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Cue 1",
+   "type": "text",
+   "value": "Sits alone at the far end of the bleachers, very still, hands flat on her knees.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "cues",
+    0
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Cue 2",
+   "type": "text",
+   "value": "Stares at the floor. Her eyes do not follow the people around her.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "cues",
+    1
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Cue 3",
+   "type": "text",
+   "value": "A student calls out, 'Ma'am, attendance po?' She does not respond.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "cues",
+    2
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "If you call: Urgent medical aid first",
+   "type": "text",
+   "value": "There is no sign of bleeding or injury. Her blank stare and stillness point to emotional shock, not a physical wound.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "triageFb",
+    "medical"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "If you call: Needs psychological first aid",
+   "type": "text",
+   "value": "Good catch. Quiet shutdown is easy to miss in a noisy evacuation. She needs gentle, unhurried PFA.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "triageFb",
+    "pfa"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "If you call: Coping, monitor only",
+   "type": "text",
+   "value": "Look closely. Not reacting to her name or her surroundings is a sign of shock, not calm coping.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "triageFb",
+    "coping"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Starting distress",
+   "type": "int",
+   "value": "68",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "stats",
+    "d"
+   ]
+  },
+  {
+   "card": "Look clara",
+   "label": "Starting trust",
+   "type": "int",
+   "value": "20",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "stats",
+    "t"
+   ]
+  },
+  {
+   "card": "Beat c1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Still in the lab",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat c1",
+   "label": "What we see",
+   "type": "text",
+   "value": "Prof. Clara sits very still at the edge of the bleachers, hands flat on her knees, staring at the floor.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat c1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "...Oh. Is the bell still ringing? I thought I was still locking the third-floor laboratory...",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat c1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "...Ay. Tumutunog pa ba ang bell? Akala ko nasa third-floor lab pa ako, nagla-lock ng pinto...",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice c1_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Hello, Prof. Clara. {ROLE_INTRO} You're outside at the Covered Court now, away from the buildings. There's no rush at all. May I sit quietly beside you for a minute?",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice c1_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Hello po, Prof. Clara. {ROLE_INTRO} Nasa Covered Court na po kayo, malayo sa mga building. Walang pagmamadali. Puwede po ba akong umupo sandali sa tabi niyo?",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice c1_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Gentle orientation, asked consent",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice c1_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Speaking softly, telling her where she is, and asking before you sit down all respect her dignity.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice c1_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -18 · trust +24 · next c_mid",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice c1_rush",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Ma'am! Snap out of it. The Dean needs your class headcount right now!",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_rush"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice c1_rush",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Ma'am! Gising po. Hinahanap na ng Dean ang attendance ng klase niyo ngayon din!",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_rush"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice c1_rush",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Rushed and pressured",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_rush"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice c1_rush",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Startling someone in shock, or piling urgent tasks on them, brings shame and deepens the overwhelm.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_rush"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice c1_rush",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +24 · trust -22 · next c_esc",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_rush"
+    }
+   ]
+  },
+  {
+   "card": "Choice c1_retell",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "What did you see when it happened? Tell me everything.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_retell"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice c1_retell",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Ano po ang nakita niyo nung lumindol? Ikuwento niyo po lahat.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_retell"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice c1_retell",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Pushed for details",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_retell"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice c1_retell",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Never push someone to describe what happened. Retelling too soon can make the fear stronger.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_retell"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice c1_retell",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +18 · trust -16 · next c_esc",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c1",
+    "choices",
+    {
+     "id": "c1_retell"
+    }
+   ]
+  },
+  {
+   "card": "Beat c_esc",
+   "label": "Beat name",
+   "type": "text",
+   "value": "I'm sorry",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat c_esc",
+   "label": "What we see",
+   "type": "text",
+   "value": "She flinches, folds her arms tight and turns her face away. Her eyes are wet.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat c_esc",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "I'm sorry... I'm supposed to be the teacher in charge, and I can't even keep my hands steady...",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat c_esc",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Pasensya na... guro ako, dapat ako ang matatag, pero hindi ko man lang mapigilan ang panginginig ng kamay ko...",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice ce_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Please don't apologize, Ma'am. Even experienced teachers feel shaken after a quake like that. A colleague can take the list for now. Let's just sit here for a moment.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice ce_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Huwag po kayong humingi ng pasensya, Ma'am. Kahit sanay na guro, nabibigla sa ganitong lindol. May kasamahan tayong hahawak muna ng listahan. Upo lang po muna tayo dito.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice ce_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Lifted the guilt",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice ce_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Normalizing her reaction and lifting her duties for now prevents caregiver shame.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice ce_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -22 · trust +24 · next c_mid",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice ce_stoic",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "You really have to stay strong so the students don't see you crying.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_stoic"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice ce_stoic",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Kailangan niyo pong magpakatatag para hindi kayo makitang umiiyak ng mga estudyante.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_stoic"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice ce_stoic",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Told her to hide her feelings",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_stoic"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice ce_stoic",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Telling a distressed colleague to hide her emotions deepens guilt and pushes her further into shutdown.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_stoic"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice ce_stoic",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +22 · trust -18 · next c_esc",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_esc",
+    "choices",
+    {
+     "id": "ce_stoic"
+    }
+   ]
+  },
+  {
+   "card": "Beat c_mid",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Coming back",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat c_mid",
+   "label": "What we see",
+   "type": "text",
+   "value": "She blinks slowly and turns toward you. Her voice is steadier.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat c_mid",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Thank you for not rushing me. My mind still feels foggy and heavy... I think I need a quiet place, and maybe someone trained to sit with me for a while.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat c_mid",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Salamat at hindi niyo ako minadali. Medyo lutang pa rin ako at mabigat ang pakiramdam... Siguro kailangan ko ng tahimik na lugar, at ng taong sanay na makakausap ko.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice cm_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "That's a wise call, Ma'am. I'll walk with you to the guidance counselor, so you can rest without worrying about the admin tasks.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice cm_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Tama po 'yan, Ma'am. Sasamahan ko po kayo sa guidance counselor para makapagpahinga kayo nang hindi iniisip ang mga trabaho.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice cm_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Warm referral",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice cm_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Seeing when someone needs a trained counselor, and walking them there yourself, is textbook PFA.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice cm_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -16 · trust +18 · next c_end",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice cm_scope",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "You don't need a counselor. I can do a quick therapy session with you right here.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_scope"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice cm_scope",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Hindi niyo na kailangan ng counselor. Puwede tayong mag-therapy session dito mismo.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_scope"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice cm_scope",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Stepped outside PFA",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_scope"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice cm_scope",
+   "label": "Coach note",
+   "type": "text",
+   "value": "PFA is not therapy. Staying within your role, and linking to trained help, protects her.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_scope"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice cm_scope",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +14 · trust -16 · next c_end",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_mid",
+    "choices",
+    {
+     "id": "cm_scope"
+    }
+   ]
+  },
+  {
+   "card": "Ending c_end.1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "To the counselor",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_end",
+    "title"
+   ]
+  },
+  {
+   "card": "Ending c_end.1",
+   "label": "What we see",
+   "type": "text",
+   "value": "Prof. Clara straightens up and gives you a small, tired smile.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_end",
+    "variants",
+    0,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending c_end.1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Thank you for walking with me. Having a steady voice beside me made the world stop spinning.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_end",
+    "variants",
+    0,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending c_end.1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Maraming salamat sa pagsama sa akin. Malaking ginhawa ang may kalmadong kasama.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_end",
+    "variants",
+    0,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Ending c_end.2",
+   "label": "What we see",
+   "type": "text",
+   "value": "Prof. Clara nods slowly. She still looks far away.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_end",
+    "variants",
+    1,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending c_end.2",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "I'd still like to see the counselor, if that's alright.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_end",
+    "variants",
+    1,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending c_end.2",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Gusto ko pa rin pong makausap ang counselor, kung okay lang.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "nodes",
+    "c_end",
+    "variants",
+    1,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Walk-away clara",
+   "label": "Title",
+   "type": "text",
+   "value": "Prof. Clara shut down",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "esc",
+    "title"
+   ]
+  },
+  {
+   "card": "Walk-away clara",
+   "label": "What happens",
+   "type": "text",
+   "value": "She stopped answering and turned away. A guidance counselor is now sitting with her.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "esc",
+    "text"
+   ]
+  },
+  {
+   "card": "Link clara",
+   "label": "Why",
+   "type": "text",
+   "value": "Shock that does not lift calls for a warm handoff to the guidance counselor, so she does not carry her duties alone.",
+   "path": [
+    "people",
+    {
+     "id": "clara"
+    },
+    "link",
+    "why"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Name",
+   "type": "text",
+   "value": "Aira Santos",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Short name",
+   "type": "text",
+   "value": "Aira",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "short"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Role",
+   "type": "text",
+   "value": "Student council officer",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "role"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Where (label on screen)",
+   "type": "text",
+   "value": "Wooden bench by the fence",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "place"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Seen from afar",
+   "type": "text",
+   "value": "Student marshal at the bench",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "tag"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "First look",
+   "type": "text",
+   "value": "Tending to a classmate",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "seen"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Cue 1",
+   "type": "text",
+   "value": "Wears a yellow marshal armband and is checking on a classmate at the bench.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "cues",
+    0
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Cue 2",
+   "type": "text",
+   "value": "Looks tired, but speaks clearly and calmly.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "cues",
+    1
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Cue 3",
+   "type": "text",
+   "value": "Tells her classmate, 'Nakakatakot 'yon, pero sabay-sabay lang tayo hanggang all-clear.'",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "cues",
+    2
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "If you call: Urgent medical aid first",
+   "type": "text",
+   "value": "Aira has no injury or urgent medical signs.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "triageFb",
+    "medical"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "If you call: Needs psychological first aid",
+   "type": "text",
+   "value": "Feeling tired or scared after a quake is normal. Aira is oriented, calm and helping others, so she does not need active PFA right now.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "triageFb",
+    "pfa"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "If you call: Coping, monitor only",
+   "type": "text",
+   "value": "Right call. Not everyone needs PFA. Respecting healthy coping frees you to focus on people in acute distress.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "triageFb",
+    "coping"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Starting distress",
+   "type": "int",
+   "value": "30",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "stats",
+    "d"
+   ]
+  },
+  {
+   "card": "Look aira",
+   "label": "Starting trust",
+   "type": "int",
+   "value": "50",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "stats",
+    "t"
+   ]
+  },
+  {
+   "card": "Beat a1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "We're okay here",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat a1",
+   "label": "What we see",
+   "type": "text",
+   "value": "Aira, in a yellow marshal armband, bends over her classmate on the bench. She talks calmly and keeps an eye on her block.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat a1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "We're okay here. Jen got scared, but she's calming down. Is there any news on when we get the all-clear?",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat a1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Okay lang po kami dito. Natakot si Jen, pero kumakalma na siya. May balita na po ba kung kailan ang all-clear?",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice a1_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Hi Aira. {ROLE_INTRO} You're doing a great job keeping your block together. There's no all-clear yet, and updates come from the Info Desk. Is there anything you or Jen need right now?",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice a1_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Hi Aira. {ROLE_INTRO} Ang galing mo sa pag-asikaso sa block mo. Wala pang all-clear, at sa Info Desk lumalabas ang updates. May kailangan ba kayo ni Jen ngayon?",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice a1_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Respected her coping",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice a1_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "A short, warm check-in respects how well she is coping. You answered honestly and asked what they need.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice a1_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -6 · trust +16 · next a2",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice a1_force",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "You must be in shock. Sit down and tell me everything you felt during the earthquake.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_force"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice a1_force",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Siguradong na-shock ka. Upo ka muna at ikuwento mo lahat ng naramdaman mo nung lumindol.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_force"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice a1_force",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Forced PFA on someone coping",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_force"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice a1_force",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Treating normal stress as shock, and pushing her to retell it, can make her feel worse. Not everyone needs PFA.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_force"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice a1_force",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +10 · trust -14 · next a_push",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_force"
+    }
+   ]
+  },
+  {
+   "card": "Choice a1_task",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Good, since you're fine, go back inside and check the classrooms for anyone left behind.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_task"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice a1_task",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Mabuti, okay ka naman. Bumalik ka sa loob at i-check mo ang mga classroom kung may naiwan.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_task"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice a1_task",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Gave an unsafe task",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_task"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice a1_task",
+   "label": "Coach note",
+   "type": "text",
+   "value": "No one should go back inside before the buildings are checked. Coping well does not make someone a search team.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_task"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice a1_task",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +14 · trust -16 · next a_push",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a1",
+    "choices",
+    {
+     "id": "a1_task"
+    }
+   ]
+  },
+  {
+   "card": "Beat a_push",
+   "label": "Beat name",
+   "type": "text",
+   "value": "I'm really okay",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat a_push",
+   "label": "What we see",
+   "type": "text",
+   "value": "Aira looks unsure. She glances at Jen, then back at you.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat a_push",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Uh... I'm really okay, po. We were told to stay here until the buildings are checked. Jen is the one who got scared earlier.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat a_push",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Ah... okay lang po talaga ako. Ang bilin po sa amin, dito lang hanggang ma-check ang mga building. Si Jen po ang natakot kanina.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice ap_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "You're right, and thank you for saying so. Please stay here with your block. Is there anything you or Jen need?",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice ap_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Tama ka, at salamat sa pagsabi. Dito lang kayo ng block mo. May kailangan ba kayo ni Jen?",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice ap_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Listened and corrected course",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice ap_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Listening to her and correcting course quickly rebuilds trust.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice ap_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -8 · trust +14 · next a2",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice ap_refer",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Okay, but you should still see a counselor right away.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_refer"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice ap_refer",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Sige, pero kailangan mo pa ring magpatingin sa counselor ngayon din.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_refer"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice ap_refer",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Referred without need",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_refer"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice ap_refer",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Referring someone who is coping well uses up help that others urgently need, and can make her doubt herself.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_refer"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice ap_refer",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +6 · trust -10 · next a2",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_push",
+    "choices",
+    {
+     "id": "ap_refer"
+    }
+   ]
+  },
+  {
+   "card": "Beat a2",
+   "label": "Beat name",
+   "type": "text",
+   "value": "The list on her phone",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat a2",
+   "label": "What we see",
+   "type": "text",
+   "value": "Aira straightens up and shows you a short list of names on her phone.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat a2",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "We're fine for now. I've counted my block, and everyone's here except two who went to the Info Desk. If there's anything I can help with, just tell me.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat a2",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Okay lang po kami for now. Nabilang ko na ang block namin, kumpleto maliban sa dalawang pumunta sa Info Desk. Kung may maitutulong po ako, sabihin niyo lang.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice a2_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "That's really helpful. Could you share that list with the Info Desk when you can? And take a break and drink some water too. You've been looking after everyone.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice a2_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Malaking tulong 'yan. Pakibigay mo ang listahan sa Info Desk pag may pagkakataon. At magpahinga ka rin at uminom ng tubig. Kanina mo pa inaasikaso ang lahat.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice a2_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Used her strengths, reminded her to rest",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice a2_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "You gave her a safe, useful task and reminded her that helpers need rest too.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice a2_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -8 · trust +14 · next a_end",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice a2_push",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Great. You're the strong one, so you don't need a break. Keep going.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_push"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice a2_push",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Ayos. Ikaw ang matatag dito, kaya hindi mo na kailangan ng pahinga. Tuloy lang.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_push"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice a2_push",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Ignored helper fatigue",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_push"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice a2_push",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Helpers get tired too. Praising her for never resting can set her up for burnout.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_push"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice a2_push",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +8 · trust -10 · next a_end",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a2",
+    "choices",
+    {
+     "id": "a2_push"
+    }
+   ]
+  },
+  {
+   "card": "Ending a_end.1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Back to her block",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_end",
+    "title"
+   ]
+  },
+  {
+   "card": "Ending a_end.1",
+   "label": "What we see",
+   "type": "text",
+   "value": "Aira smiles and turns back to her classmate.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_end",
+    "variants",
+    0,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending a_end.1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Thank you po. We'll stay right here together until the all-clear.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_end",
+    "variants",
+    0,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending a_end.1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Salamat po. Dito lang po kami, sabay-sabay hanggang all-clear.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_end",
+    "variants",
+    0,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Ending a_end.2",
+   "label": "What we see",
+   "type": "text",
+   "value": "Aira nods politely and turns back to her block.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_end",
+    "variants",
+    1,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending a_end.2",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Okay po. We'll stay here.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_end",
+    "variants",
+    1,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending a_end.2",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Sige po. Dito lang po kami.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "nodes",
+    "a_end",
+    "variants",
+    1,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Walk-away aira",
+   "label": "Title",
+   "type": "text",
+   "value": "Aira stepped away",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "esc",
+    "title"
+   ]
+  },
+  {
+   "card": "Walk-away aira",
+   "label": "What happens",
+   "type": "text",
+   "value": "She thanked you politely and went back to her classmates.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "esc",
+    "text"
+   ]
+  },
+  {
+   "card": "Link aira",
+   "label": "Why",
+   "type": "text",
+   "value": "Aira is coping well. Thank her, let her keep her block together, and check back later. Sending her headcount to the Info Desk helps everyone.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "link",
+    "why"
+   ]
+  },
+  {
+   "card": "Reaction aira.breathing",
+   "label": "What happens",
+   "type": "text",
+   "value": "Aira smiles politely. 'Okay lang po ako, salamat.' She doesn't need this right now.",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "toolFx",
+    "breathing",
+    "react"
+   ]
+  },
+  {
+   "card": "Reaction aira.breathing",
+   "label": "Score",
+   "type": "toolscore",
+   "value": "Not needed · distress 0 · trust -6",
+   "path": [
+    "people",
+    {
+     "id": "aira"
+    },
+    "toolFx",
+    "breathing"
+   ]
+  },
+  {
+   "card": "Action quiet_spot",
+   "label": "Button",
+   "type": "text",
+   "value": "Offer a quieter spot",
+   "path": [
+    "tools",
+    "quiet_spot",
+    "label"
+   ]
+  },
+  {
+   "card": "Action quiet_spot",
+   "label": "What happens",
+   "type": "text",
+   "value": "{Name} walks with you, away from the whistles and the crowd.",
+   "path": [
+    "tools",
+    "quiet_spot",
+    "react"
+   ]
+  },
+  {
+   "card": "Action quiet_spot",
+   "label": "Score",
+   "type": "toolscore",
+   "value": "distress -12 · trust +10",
+   "path": [
+    "tools",
+    "quiet_spot"
+   ]
+  },
+  {
+   "card": "Action water",
+   "label": "Button",
+   "type": "text",
+   "value": "Offer water",
+   "path": [
+    "tools",
+    "water",
+    "label"
+   ]
+  },
+  {
+   "card": "Action water",
+   "label": "What happens",
+   "type": "text",
+   "value": "{Name} takes the bottle with both hands and sips slowly.",
+   "path": [
+    "tools",
+    "water",
+    "react"
+   ]
+  },
+  {
+   "card": "Action water",
+   "label": "Score",
+   "type": "toolscore",
+   "value": "distress -8 · trust +10",
+   "path": [
+    "tools",
+    "water"
+   ]
+  },
+  {
+   "card": "Action breathing",
+   "label": "Button",
+   "type": "text",
+   "value": "Breathe together",
+   "path": [
+    "tools",
+    "breathing",
+    "label"
+   ]
+  },
+  {
+   "card": "Action breathing",
+   "label": "What happens",
+   "type": "text",
+   "value": "{Name} follows your pace. {His} breaths grow slower and longer.",
+   "path": [
+    "tools",
+    "breathing",
+    "react"
+   ]
+  },
+  {
+   "card": "Action breathing",
+   "label": "Score",
+   "type": "toolscore",
+   "value": "distress -16 · trust +12",
+   "path": [
+    "tools",
+    "breathing"
+   ]
+  },
+  {
+   "card": "Action grounding",
+   "label": "Button",
+   "type": "text",
+   "value": "Grounding, 5-4-3-2-1",
+   "path": [
+    "tools",
+    "grounding",
+    "label"
+   ]
+  },
+  {
+   "card": "Action grounding",
+   "label": "What happens",
+   "type": "text",
+   "value": "{Name} names a few things around {him}. {His} eyes start to focus.",
+   "path": [
+    "tools",
+    "grounding",
+    "react"
+   ]
+  },
+  {
+   "card": "Action grounding",
+   "label": "Score",
+   "type": "toolscore",
+   "value": "distress -15 · trust +14",
+   "path": [
+    "tools",
+    "grounding"
+   ]
+  },
+  {
+   "card": "Action silence",
+   "label": "Button",
+   "type": "text",
+   "value": "Sit quietly nearby",
+   "path": [
+    "tools",
+    "silence",
+    "label"
+   ]
+  },
+  {
+   "card": "Action silence",
+   "label": "What happens",
+   "type": "text",
+   "value": "You stay close without talking. After a while, {Name} glances at you.",
+   "path": [
+    "tools",
+    "silence",
+    "react"
+   ]
+  },
+  {
+   "card": "Action silence",
+   "label": "Score",
+   "type": "toolscore",
+   "value": "distress -12 · trust +14",
+   "path": [
+    "tools",
+    "silence"
+   ]
+  },
+  {
+   "card": "Grounding 1",
+   "label": "You ask (English)",
+   "type": "text",
+   "value": "Can you tell me five things you can see?",
+   "path": [
+    "grounding",
+    0,
+    "ask",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 1",
+   "label": "You ask (Taglish)",
+   "type": "text",
+   "value": "Puwede po ba kayong magsabi ng limang bagay na nakikita niyo?",
+   "path": [
+    "grounding",
+    0,
+    "ask",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 1",
+   "label": "They answer (English)",
+   "type": "text",
+   "value": "The court lines... the roof... the bleachers... the trees... the students.",
+   "path": [
+    "grounding",
+    0,
+    "reply",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 1",
+   "label": "They answer (Taglish)",
+   "type": "text",
+   "value": "Ang mga linya ng court... ang bubong... ang bleachers... ang mga puno... ang mga estudyante.",
+   "path": [
+    "grounding",
+    0,
+    "reply",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 2",
+   "label": "You ask (English)",
+   "type": "text",
+   "value": "Four things you can feel right now?",
+   "path": [
+    "grounding",
+    1,
+    "ask",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 2",
+   "label": "You ask (Taglish)",
+   "type": "text",
+   "value": "Apat na bagay na nararamdaman niyo ngayon?",
+   "path": [
+    "grounding",
+    1,
+    "ask",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 2",
+   "label": "They answer (English)",
+   "type": "text",
+   "value": "The cool concrete under me. My ID lace. My shoes. The breeze.",
+   "path": [
+    "grounding",
+    1,
+    "reply",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 2",
+   "label": "They answer (Taglish)",
+   "type": "text",
+   "value": "Ang malamig na semento. Ang ID lace ko. Ang sapatos ko. Ang hangin.",
+   "path": [
+    "grounding",
+    1,
+    "reply",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 3",
+   "label": "You ask (English)",
+   "type": "text",
+   "value": "Three things you can hear?",
+   "path": [
+    "grounding",
+    2,
+    "ask",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 3",
+   "label": "You ask (Taglish)",
+   "type": "text",
+   "value": "Tatlong bagay na naririnig niyo?",
+   "path": [
+    "grounding",
+    2,
+    "ask",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 3",
+   "label": "They answer (English)",
+   "type": "text",
+   "value": "The whistles. People talking. A radio somewhere.",
+   "path": [
+    "grounding",
+    2,
+    "reply",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 3",
+   "label": "They answer (Taglish)",
+   "type": "text",
+   "value": "Ang mga pito. Mga taong nag-uusap. May radyo sa malayo.",
+   "path": [
+    "grounding",
+    2,
+    "reply",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 4",
+   "label": "You ask (English)",
+   "type": "text",
+   "value": "Two things you can smell?",
+   "path": [
+    "grounding",
+    3,
+    "ask",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 4",
+   "label": "You ask (Taglish)",
+   "type": "text",
+   "value": "Dalawang bagay na naaamoy niyo?",
+   "path": [
+    "grounding",
+    3,
+    "ask",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 4",
+   "label": "They answer (English)",
+   "type": "text",
+   "value": "Dust... and rain on the pavement.",
+   "path": [
+    "grounding",
+    3,
+    "reply",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 4",
+   "label": "They answer (Taglish)",
+   "type": "text",
+   "value": "Alikabok... at ulan sa semento.",
+   "path": [
+    "grounding",
+    3,
+    "reply",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 5",
+   "label": "You ask (English)",
+   "type": "text",
+   "value": "And one slow breath with me.",
+   "path": [
+    "grounding",
+    4,
+    "ask",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 5",
+   "label": "You ask (Taglish)",
+   "type": "text",
+   "value": "At isang mahabang hinga, kasabay ko.",
+   "path": [
+    "grounding",
+    4,
+    "ask",
+    "tl"
+   ]
+  },
+  {
+   "card": "Grounding 5",
+   "label": "They answer (English)",
+   "type": "text",
+   "value": "(a long, slow breath)",
+   "path": [
+    "grounding",
+    4,
+    "reply",
+    "en"
+   ]
+  },
+  {
+   "card": "Grounding 5",
+   "label": "They answer (Taglish)",
+   "type": "text",
+   "value": "(isang mahaba at mabagal na hinga)",
+   "path": [
+    "grounding",
+    4,
+    "reply",
+    "tl"
+   ]
+  },
+  {
+   "card": "Station first_aid",
+   "label": "Name",
+   "type": "text",
+   "value": "First aid station",
+   "path": [
+    "stations",
+    {
+     "id": "first_aid"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Station first_aid",
+   "label": "What it offers",
+   "type": "text",
+   "value": "First aiders and the campus nurse treat cuts, dizziness and other injuries.",
+   "path": [
+    "stations",
+    {
+     "id": "first_aid"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Station info_desk",
+   "label": "Name",
+   "type": "text",
+   "value": "Info and headcount desk",
+   "path": [
+    "stations",
+    {
+     "id": "info_desk"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Station info_desk",
+   "label": "What it offers",
+   "type": "text",
+   "value": "Verified advisories, class and staff headcount by radio, and phone charging.",
+   "path": [
+    "stations",
+    {
+     "id": "info_desk"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Station quiet_corner",
+   "label": "Name",
+   "type": "text",
+   "value": "Quiet rest corner",
+   "path": [
+    "stations",
+    {
+     "id": "quiet_corner"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Station quiet_corner",
+   "label": "What it offers",
+   "type": "text",
+   "value": "A sheltered spot away from the crowd and whistles, with water and chairs.",
+   "path": [
+    "stations",
+    {
+     "id": "quiet_corner"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Station counselor",
+   "label": "Name",
+   "type": "text",
+   "value": "Guidance counselor",
+   "path": [
+    "stations",
+    {
+     "id": "counselor"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Station counselor",
+   "label": "What it offers",
+   "type": "text",
+   "value": "Licensed counselors for shock that does not lift, confusion, grief or crisis.",
+   "path": [
+    "stations",
+    {
+     "id": "counselor"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Station none",
+   "label": "Name",
+   "type": "text",
+   "value": "No referral needed",
+   "path": [
+    "stations",
+    {
+     "id": "none"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Station none",
+   "label": "What it offers",
+   "type": "text",
+   "value": "For people coping well: thank them, say where help is, and check back later.",
+   "path": [
+    "stations",
+    {
+     "id": "none"
+    },
+    "desc"
+   ]
+  },
+  {
+   "card": "Endings quake",
+   "label": "Headline, 3 or 4 settled",
+   "type": "text",
+   "value": "The court is calmer.",
+   "path": [
+    "scenario",
+    "calm"
+   ]
+  },
+  {
+   "card": "Endings quake",
+   "label": "Headline, 1 or 2 settled",
+   "type": "text",
+   "value": "Some people are steadier.",
+   "path": [
+    "scenario",
+    "some"
+   ]
+  },
+  {
+   "card": "Endings quake",
+   "label": "Headline, none settled",
+   "type": "text",
+   "value": "The court still needs you.",
+   "path": [
+    "scenario",
+    "needs"
+   ]
+  },
+  {
+   "card": "Lessons quake",
+   "label": "Lesson 1",
+   "type": "text",
+   "value": "Safety and urgent medical needs come first. A wound that keeps bleeding cannot wait.",
+   "path": [
+    "scenario",
+    "teaches",
+    0
+   ]
+  },
+  {
+   "card": "Lessons quake",
+   "label": "Lesson 2",
+   "type": "text",
+   "value": "Not everyone needs PFA. A short, respectful check-in is enough for people who are coping.",
+   "path": [
+    "scenario",
+    "teaches",
+    1
+   ]
+  },
+  {
+   "card": "Lessons quake",
+   "label": "Lesson 3",
+   "type": "text",
+   "value": "Calm, honest and unhurried works. No orders to calm down, no promises you cannot keep, no pushing for details.",
+   "path": [
+    "scenario",
+    "teaches",
+    2
+   ]
+  },
+  {
+   "card": "Lessons quake",
+   "label": "Lesson 4",
+   "type": "text",
+   "value": "Link, do not take over. Walk people to the help they need, and know the limits of your role.",
+   "path": [
+    "scenario",
+    "teaches",
+    3
+   ]
+  }
+ ]
+}
