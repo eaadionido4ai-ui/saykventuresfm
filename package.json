@@ -6,9 +6,9 @@
   "scripts": {
     "test": "node --check game.js && node --check story.js && node --check story-typhoon.js && node --check story-fire.js && node tests/smoke.js",
     "voice": "node tools/voice-script.js",
-    "script": "node tools/script-export.js quake",
+    "script": "node tools/script-export.js quake && node tools/script-export.js typhoon && node tools/script-export.js fire",
     "script:import": "node tools/script-import.js",
-    "storyboard": "node tools/storyboard.js quake"
+    "storyboard": "node tools/storyboard.js quake && node tools/storyboard.js typhoon && node tools/storyboard.js fire"
   },
   "devDependencies": {
     "acorn": "^8.15.0",

@@ -1,11 +1,13 @@
 /* SayKventures FM: builds the director's storyboard for one scenario as a landscape Word file,
    plus a frames pack (the scene pictures as JPG files to upload to Google Flow).
-   Run: node tools/storyboard.js [scenario]   (quake for now; needs tools/director-<scenario>.js)
+   Run: node tools/storyboard.js [scenario]   (quake, typhoon or fire; needs tools/director-<scenario>.js)
    Each scene of a conversation gets its own page: the picture, the line in English and Taglish with how to say it,
    the director's notes (setting, background, feelings, what we see, camera, light, sound, continuity),
    where each reply leads, and a Google Flow prompt ready to paste, with an optional speaking take.
    Screens (home, brief, Look closer, Link, debrief, scene report) are captured from the game and shown as small panels.
    The spoken lines come from the story file, so the storyboard always matches the game and the Word script.
+   Pictures not made yet (see IMAGES.md) show as labelled placeholders, and a "Pictures to make first" section lists them
+   with image prompts; the frames pack holds only the pictures that exist.
    Needs: playwright with Chrome (set CHROME to its path if it is not /usr/bin/google-chrome), sharp, docx, Graphviz, zip. */
 'use strict';
 const fs = require('fs');
@@ -31,6 +33,8 @@ const D = require(dirFile);
 const g = spec.build(root, scen);
 const S = g.S, sc = g.scenario;
 const cat = (S.catalog || []).find((c) => c.id === scen) || { no: '01' };
+const TALKERS = g.people.filter((pg) => pg.beats.length), ONLY_LOOK = g.people.filter((pg) => !pg.beats.length);
+const FIRST_TALK = (TALKERS[0] || g.people[0]).p;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skv-board-'));
 const AUTO = LineRuleType.AUTO;
 const FONT = 'Arial', MONO = 'Courier New';
@@ -47,6 +51,50 @@ const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1)) + ' s';
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const st = (id) => (S.stations.find((x) => x.id === id) || { name: id }).name;
 const TAKE_MAX = 7; /* lip sync holds for about 6 to 7 seconds of one speaker */
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const num = (n) => NUM[n] || String(n);
+
+/* ---------- pictures that are not made yet ---------- */
+const has = (img) => fs.existsSync(path.join(root, 'img', img + '.webp'));
+const DESC = {}; /* what IMAGES.md says each missing picture shows */
+try {
+  fs.readFileSync(path.join(root, 'IMAGES.md'), 'utf8').split('\n').forEach((l) => {
+    const m = l.match(/^\|\s*`img\/([\w-]+)\.webp`\s*\|\s*(.+?)\s*\|\s*$/);
+    if (m) DESC[m[1]] = m[2];
+  });
+} catch (e) { /* no list */ }
+const shows = (img) => String(DESC[img] || '').replace(/\s*(Scene photo|Portrait crop|Square)\b.*$/, '').replace(/\s*\d+ by \d+\.?$/, '').trim();
+const PAL = D.palette || { a: '#2B3A44', b: '#4A5C66', ink: '#F1F4F6' };
+const xml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const SANS = 'Arial, Liberation Sans, sans-serif';
+function wrapText(t, n) {
+  const out = []; let line = '';
+  String(t).split(/\s+/).filter(Boolean).forEach((w) => { if ((line + ' ' + w).trim().length > n && line) { out.push(line); line = w; } else line = (line ? line + ' ' : '') + w; });
+  if (line) out.push(line);
+  return out;
+}
+/* lower-case a role mid-sentence, keeping acronyms (PE) and grade levels (Grade 11) */
+const lc = (r) => (/^[A-Z]{2}|^[A-Z][a-z]+ \d/.test(r) ? r : r.charAt(0).toLowerCase() + r.slice(1));
+const initials = (p) => p.name.split(/[\s.-]+/).filter((x) => /^[A-Z]/.test(x)).map((x) => x[0]).slice(0, 2).join('');
+/* a labelled placeholder in the scenario's colors */
+function phSvg(w, h, name, desc) {
+  const lines = desc ? wrapText(desc, Math.round(w / 14)).slice(0, 4) : [];
+  const f1 = Math.round(h * 0.05), f2 = Math.round(h * 0.06), f3 = Math.round(h * 0.042);
+  let t = '<svg width="' + w + '" height="' + h + '" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + PAL.a + '"/><stop offset="1" stop-color="' + PAL.b + '"/></linearGradient></defs>' +
+    '<rect width="' + w + '" height="' + h + '" fill="url(#g)"/>' +
+    '<rect x="' + Math.round(w * 0.035) + '" y="' + Math.round(h * 0.06) + '" width="' + Math.round(w * 0.93) + '" height="' + Math.round(h * 0.88) + '" rx="12" fill="none" stroke="' + PAL.ink + '" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="14 10"/>' +
+    '<text x="' + w / 2 + '" y="' + Math.round(h * 0.28) + '" text-anchor="middle" font-family="' + SANS + '" font-size="' + f1 + '" font-weight="bold" letter-spacing="4" fill="' + PAL.ink + '" fill-opacity="0.75">PICTURE TO COME</text>' +
+    '<text x="' + w / 2 + '" y="' + Math.round(h * 0.39) + '" text-anchor="middle" font-family="Courier New, Liberation Mono, monospace" font-size="' + f2 + '" font-weight="bold" fill="' + PAL.ink + '">' + xml(name) + '</text>';
+  lines.forEach((l, i) => { t += '<text x="' + w / 2 + '" y="' + Math.round(h * 0.49 + i * f3 * 1.35) + '" text-anchor="middle" font-family="' + SANS + '" font-size="' + f3 + '" fill="' + PAL.ink + '" fill-opacity="0.85">' + xml(l) + '</text>'; });
+  return t + '</svg>';
+}
+/* a round face placeholder with the person's initials and mood */
+function faceSvg(d, p, mood) {
+  return '<svg width="' + d + '" height="' + d + '" xmlns="http://www.w3.org/2000/svg"><circle cx="' + d / 2 + '" cy="' + d / 2 + '" r="' + d / 2 + '" fill="' + PAL.b + '"/>' +
+    '<circle cx="' + d / 2 + '" cy="' + d / 2 + '" r="' + (d / 2 - 4) + '" fill="none" stroke="' + PAL.ink + '" stroke-opacity="0.4" stroke-width="3" stroke-dasharray="8 6"/>' +
+    '<text x="' + d / 2 + '" y="' + Math.round(d * 0.56) + '" text-anchor="middle" font-family="' + SANS + '" font-size="' + Math.round(d * 0.32) + '" font-weight="bold" fill="' + PAL.ink + '">' + xml(initials(p)) + '</text>' +
+    (mood ? '<text x="' + d / 2 + '" y="' + Math.round(d * 0.78) + '" text-anchor="middle" font-family="' + SANS + '" font-size="' + Math.round(d * 0.11) + '" fill="' + PAL.ink + '" fill-opacity="0.8">' + xml(mood) + '</text>' : '') + '</svg>';
+}
 
 /* {he}, {him}, {his}, {she}, {her}, {himself} and capitals, filled with the person's own pronouns */
 function fill(text, p) {
@@ -61,7 +109,8 @@ function fill(text, p) {
 
 /* ---------- the Flow prompt ---------- */
 const CAMERA = 'Static locked-off camera at eye level: no zoom, no pan, no cuts, no handheld shake.';
-const STYLE = 'Photorealistic, natural documentary look, soft even overcast daylight under the court roof, natural colors.';
+const STYLE = D.style || 'Photorealistic, natural documentary look, natural colors.';
+const BED = D.bed || 'a low murmur of voices';
 const KEEP = 'Keep every face, hairstyle and piece of clothing exactly as in the image.';
 const NOTEXT = 'No on-screen text, no captions, no subtitles.';
 function flowPrompt(x, p) {
@@ -71,7 +120,7 @@ function flowPrompt(x, p) {
     ? (p ? fill('Movements stay small and natural, and {he} ends in exactly the pose {he} started in, so the clip loops seamlessly.', p) : 'Everyone ends exactly where they started, so the clip loops seamlessly.')
     : 'The action is slow and natural and ends on a clear, held final pose.');
   parts.push(CAMERA, STYLE, KEEP);
-  parts.push('Sound: low crowd murmur and a distant whistle now and then' + (x.sfx ? ', ' + fill(x.sfx, p) : '') + '; no music.');
+  parts.push('Sound: ' + BED + (x.sfx ? ', ' + fill(x.sfx, p) : '') + '; no music.');
   parts.push(NOTEXT);
   parts.push(fill(x.mouth || '{He} does not speak and {his} lips stay closed.', p));
   return parts.filter(Boolean).join(' ');
@@ -89,23 +138,24 @@ function speakingTakes(x, p, line) {
 }
 
 /* ---------- pictures ---------- */
-async function beatFrame(file, img, fx, fy, face, badge, tag, zoom) {
+async function beatFrame(file, img, fx, fy, face, badge, tag, zoom, p) {
   const src = path.join(root, 'img', img + '.webp');
-  const m = await sharp(src).metadata();
-  const z = zoom || 1.3;
-  let cw = Math.round(m.width / z), ch = Math.round(cw * 9 / 16);
-  if (ch > m.height) { ch = m.height; cw = Math.round(ch * 16 / 9); }
-  const left = Math.max(0, Math.min(m.width - cw, Math.round(m.width * fx / 100 - cw / 2)));
-  const top = Math.max(0, Math.min(m.height - ch, Math.round(m.height * fy / 100 - ch / 2)));
-  const base = await sharp(src).extract({ left, top, width: cw, height: ch }).resize(960, 540).toBuffer();
+  let base;
+  if (has(img)) {
+    const m = await sharp(src).metadata();
+    const z = zoom || 1.3;
+    let cw = Math.round(m.width / z), ch = Math.round(cw * 9 / 16);
+    if (ch > m.height) { ch = m.height; cw = Math.round(ch * 16 / 9); }
+    const left = Math.max(0, Math.min(m.width - cw, Math.round(m.width * fx / 100 - cw / 2)));
+    const top = Math.max(0, Math.min(m.height - ch, Math.round(m.height * fy / 100 - ch / 2)));
+    base = await sharp(src).extract({ left, top, width: cw, height: ch }).resize(960, 540).toBuffer();
+  } else base = await sharp(Buffer.from(phSvg(960, 540, img + '.jpg', shows(img)))).png().toBuffer();
   const parts = [];
   if (face) {
     const fpath = path.join(root, 'img', face + '.webp');
-    if (fs.existsSync(fpath)) {
-      const mask = Buffer.from('<svg width="150" height="150"><circle cx="75" cy="75" r="75" fill="#fff"/></svg>');
-      const f = await sharp(fpath).resize(150, 150).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
-      parts.push({ input: f, left: 26, top: 364 });
-    }
+    const mask = Buffer.from('<svg width="150" height="150"><circle cx="75" cy="75" r="75" fill="#fff"/></svg>');
+    if (fs.existsSync(fpath)) parts.push({ input: await sharp(fpath).resize(150, 150).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer(), left: 26, top: 364 });
+    else if (p) parts.push({ input: await sharp(Buffer.from(faceSvg(150, p, ''))).png().toBuffer(), left: 26, top: 364 });
   }
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const svg = '<svg width="960" height="540" xmlns="http://www.w3.org/2000/svg">' +
@@ -129,17 +179,19 @@ async function faceStrip(file, p, moods) {
   let svg = '<svg width="' + (moods.length * (D0 + GAP) - GAP) + '" height="' + (D0 + LH) + '" xmlns="http://www.w3.org/2000/svg">';
   for (const [i, m] of moods.entries()) {
     const fpath = path.join(root, 'img', 'p-' + p.id + '-' + m + '.webp');
-    if (!fs.existsSync(fpath)) continue;
-    parts.push({ input: await sharp(fpath).resize(D0, D0).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer(), left: i * (D0 + GAP), top: 0 });
+    const buf = fs.existsSync(fpath) ? await sharp(fpath).resize(D0, D0).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer() : await sharp(Buffer.from(faceSvg(D0, p, ''))).png().toBuffer();
+    parts.push({ input: buf, left: i * (D0 + GAP), top: 0 });
     svg += '<text x="' + (i * (D0 + GAP) + D0 / 2) + '" y="' + (D0 + 26) + '" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="19" fill="#5F6B72">' + esc((i + 1) + '. ' + m) + '</text>';
   }
   svg += '</svg>';
   await sharp({ create: { width: moods.length * (D0 + GAP) - GAP, height: D0 + LH, channels: 3, background: '#FFFFFF' } })
     .composite(parts.concat([{ input: Buffer.from(svg), left: 0, top: 0 }])).png().toFile(file);
 }
-async function thumb(file, img, w, ratio) {
-  const src = path.join(root, 'img', img + '.webp');
-  await sharp(src).resize(w, Math.round(w * ratio), { fit: 'cover', position: 'centre' }).jpeg({ quality: 82 }).toFile(file);
+async function thumb(file, img, w, ratio, p) {
+  const src = path.join(root, 'img', img + '.webp'), h = Math.round(w * ratio);
+  if (has(img)) await sharp(src).resize(w, h, { fit: 'cover', position: 'centre' }).jpeg({ quality: 82 }).toFile(file);
+  else if (p && ratio === 1) await sharp({ create: { width: w, height: h, channels: 3, background: '#FFFFFF' } }).composite([{ input: Buffer.from(faceSvg(w, p, 'picture to come')), left: 0, top: 0 }]).jpeg({ quality: 82 }).toFile(file);
+  else await sharp(Buffer.from(phSvg(w, h, img + '.jpg', ''))).jpeg({ quality: 82 }).toFile(file);
 }
 
 /* ---------- screens from the game ---------- */
@@ -168,15 +220,16 @@ async function captureScreens() {
     await snap('look-' + pg.p.id);
     await click('#lpanel [data-sel=""]', 600);
   }
-  /* play every person on the helpful path, capturing the first one's Listen, Link and debrief */
-  const first = g.people[0].p;
+  /* play every person on the helpful path, capturing Listen, Link and the debrief for the first person who talks */
+  const first = FIRST_TALK;
   for (const pg of g.people) {
     const p = pg.p;
     await click('#court .pin[data-sel="' + p.id + '"]', 500);
     await click('#lpanel [data-tri="' + p.triage + '"]', 400);
-    await click('#lpanel [data-talk="' + p.id + '"]', 900);
+    if (!pg.beats.length) await click('#lpanel [data-linkonly="' + p.id + '"]', 900);
+    else await click('#lpanel [data-talk="' + p.id + '"]', 900);
     if (p.id === first.id) await snap('talk');
-    let k = p.start, guard = 0;
+    let k = pg.beats.length ? p.start : null, guard = 0;
     while (p.nodes[k] && !p.nodes[k].end && guard++ < 10) {
       const c = p.nodes[k].choices.find((x) => x.good);
       const key = c.say.en.includes('{ROLE_INTRO}') ? c.say.en.split('{ROLE_INTRO}')[1].trim().slice(0, 30) : c.say.en.slice(0, 40);
@@ -185,7 +238,7 @@ async function captureScreens() {
       await click('#t-acts [data-act="next"]', 700);
       k = c.next;
     }
-    await click('#t-acts [data-act="tolink"]', 600);
+    if (pg.beats.length) await click('#t-acts [data-act="tolink"]', 600);
     if (p.id === first.id) await snap('link');
     await click('#v-link [data-link="' + p.link.ideal + '"]', 400);
     await click('#linkfb [data-act="finish"]', 600);
@@ -293,15 +346,19 @@ async function main() {
   const add = (pn) => { pn.no = ++n; panels.push(pn); return pn; };
   const frameFile = (no) => path.join(tmp, 'panel-' + String(no).padStart(2, '0') + '.jpg');
   const scenes = []; /* every scene page, in order, for the shot list */
-  const used = new Set(); /* pictures for the frames pack */
-  const clipName = (key) => scen + '-' + (key === 'look' ? 'look-court' : key.replace(/\./g, '-'));
+  const used = new Set(); /* pictures used as first frames */
+  const firstUse = {}; /* the first scene that uses each picture still to come */
+  const clipName = (key) => (key === 'look' ? D.lookClip || scen + '-look' : scen + '-' + key.replace(/\./g, '-'));
 
   const sceneData = (key, p, title, sub, image, pic, opts) => {
     const x = D.scenes[key];
     if (!x) throw new Error('No director notes for scene ' + key);
     const at = D.places[x.at];
-    const first = key === 'look' ? 'look-court-16x9.jpg' : pic + '.jpg';
+    const first = pic === sc.look ? pic + '-16x9.jpg' : pic + '.jpg';
+    const missing = !has(pic);
     used.add(pic);
+    if (missing && !firstUse[pic]) firstUse[pic] = { p, x, no: opts.no, uses: [] };
+    if (missing) firstUse[pic].uses.push(opts.no);
     const notes = [
       ['Setting', x.setting],
       ['In the background', fill(x.bg, p)],
@@ -309,12 +366,12 @@ async function main() {
       ['What we see', fill(x.act, p)],
       ['Camera', x.camera],
       ['Light', x.light || at.light],
-      ['Sound', 'Low crowd murmur and a distant whistle' + (x.sfx ? ', with ' + fill(x.sfx, p) : '') + '. No music.'],
+      ['Sound', cap(BED) + (x.sfx ? ', with ' + fill(x.sfx, p) : '') + '. No music.'],
       ['Keep the same', x.keep]
     ];
     const pr = flowPrompt(x, p);
-    const settings = 'Frames to Video  ·  16:9  ·  ' + LEN + ' seconds  ·  ' + (x.mode === 'loop' ? 'Loop: ' + first + ' as the first and the last frame' : 'Plays once: ' + first + ' as the first frame, no last frame') + '  ·  Save as ' + clipName(key) + '.mp4';
-    const sd = { key, no: opts.no, title, sub, image, notes, replies: opts.replies, silent: opts.silent, person: p, mode: x.mode, first, clip: clipName(key) + '.mp4',
+    const settings = 'Frames to Video  ·  16:9  ·  ' + LEN + ' seconds  ·  ' + (x.mode === 'loop' ? 'Loop: ' + first + ' as the first and the last frame' : 'Plays once: ' + first + ' as the first frame, no last frame') + (missing ? ' (picture still to come)' : '') + '  ·  Save as ' + clipName(key) + '.mp4';
+    const sd = { key, no: opts.no, title, sub, image, notes, replies: opts.replies, silent: opts.silent, person: p, mode: x.mode, first, missing, clip: clipName(key) + '.mp4',
       flow: { settings, prompt: pr } };
     if (opts.say) {
       sd.lines = { en: '"' + opts.say.en + '"', tl: '"' + opts.say.tl + '"', voice: 'Voice line ' + opts.voiceId + ': about ' + fmt(secsEn(opts.say.en)) + ' in English, ' + fmt(secsTl(opts.say.tl)) + ' in Taglish' };
@@ -341,20 +398,20 @@ async function main() {
 
   /* sequence 1: opening and brief (screens) */
   const s1 = [];
-  await screenPanel(s1, 'home', 'Home', 'Screen: home', [['What happens', 'The player sees the selected scenario over the court photo and taps Start training, or reads the brief first.']]);
+  await screenPanel(s1, 'home', 'Home', 'Screen: home', [['What happens', 'The player sees the selected scenario over its photo and taps Start training, or reads the brief first.']]);
   await screenPanel(s1, 'brief1', 'What happened', 'Screen: incident brief, card 1 of 4', [['Words', sc.briefing.situation], ['What happens', 'The player reads the facts, then taps Next.']]);
   await screenPanel(s1, 'brief2', 'Your role', 'Screen: incident brief, card 2 of 4', [['What happens', 'Shows the role picked in Responder settings, where the player was, and how they will introduce themself.']]);
-  await screenPanel(s1, 'brief3', 'Who you noticed', 'Screen: incident brief, card 3 of 4', [['Words', sc.briefing.noticed], ['What happens', 'Four first-look pictures, names hidden until the player makes a call.']]);
+  await screenPanel(s1, 'brief3', 'Who you noticed', 'Screen: incident brief, card 3 of 4', [['Words', sc.briefing.noticed], ['What happens', cap(num(g.people.length)) + ' first-look pictures, names hidden until the player makes a call.']]);
   await screenPanel(s1, 'brief4', 'Your task', 'Screen: incident brief, card 4 of 4', [['What happens', 'Look, Listen, Link, and how the player will be assessed. Then the player goes to Look.']]);
   seq.push({ title: 'Sequence 1 · Opening and the incident brief', text: 'The player starts at home and reads the four-card brief. These are game screens, so they need no clip.', grid: s1 });
 
   /* sequence 2: Look, with the wide establishing clip */
   const lookPn = add({});
   lookPn.image = frameFile(lookPn.no);
-  await beatFrame(lookPn.image, 'look-court', 50, 50, null, lookPn.no, null, 1);
-  const lookScene = sceneData('look', null, 'Look: the court', 'Look screen  ·  the whole ' + sc.place + '  ·  optional clip behind the Look screen', lookPn.image, 'look-court',
-    { no: lookPn.no, silent: 'The player scans the court from the gate and taps a person to look closer.',
-      replies: whenRuns('As the Look screen opens, behind the four markers.', 'The player looks closer at each person (panels ' + (lookPn.no + 1) + ' to ' + (lookPn.no + g.people.length) + '), makes a call and walks over.') });
+  await beatFrame(lookPn.image, sc.look, 50, 50, null, lookPn.no, null, 1);
+  const lookScene = sceneData('look', null, 'Look: the ' + sc.spot, 'Look screen  ·  the whole ' + sc.place + '  ·  optional clip behind the Look screen', lookPn.image, sc.look,
+    { no: lookPn.no, silent: 'The player scans the ' + sc.spot + ' and taps a person to look closer.',
+      replies: whenRuns('As the Look screen opens, behind the ' + num(g.people.length) + ' markers.', 'The player looks closer at each person (panels ' + (lookPn.no + 1) + ' to ' + (lookPn.no + g.people.length) + '), makes a call and walks over.') });
   const s2 = [];
   for (const pg of g.people) {
     const p = pg.p;
@@ -370,14 +427,26 @@ async function main() {
   const shotOf = (p, key, loc) => { const k = typeof key === 'object' ? key[loc] || Object.values(key)[0] : key; return p.shots[k]; };
   for (const pg of g.people) {
     const p = pg.p;
-    if (!pg.beats.length) continue;
+    if (!pg.beats.length) {
+      /* look and link only: one scene, the moment the player reaches them */
+      const sh = p.shots.main || Object.values(p.shots)[0], face = p.faces[0];
+      const pn = add({});
+      pn.image = frameFile(pn.no);
+      await beatFrame(pn.image, sh.img, sh.fx, sh.fy, 'p-' + p.id + '-' + face, pn.no, face, 1, p);
+      const one = sceneData(p.id + '.approach', p, 'Up close: ' + p.name, p.name + '  ·  look and link, no conversation  ·  mood: ' + face + '  ·  ' + (sh.place || p.place), pn.image, sh.img,
+        { no: pn.no, silent: 'On screen, the game says: "' + p.approach + '"',
+          replies: whenRuns('After the player makes a call on ' + p.short + ' in Look and walks over.', (p.link.ideal === 'none' ? 'A short check-in' : 'Link (best: ' + st(p.link.ideal).toLowerCase() + ')') + ', then the debrief.') });
+      seq.push({ title: 'Sequence ' + (seq.length + 1) + ' · ' + p.name, person: pg, lookOnly: true, scenes: [one],
+        text: p.name + ', ' + lc(p.role) + '. Best call: ' + S.triage[p.triage].toLowerCase() + '. There is no conversation: the player looks, makes a call, reads what happens up close, then ' + (p.link.ideal === 'none' ? 'checks in and moves on.' : 'links ' + p.pr[1] + ' to help.') });
+      continue;
+    }
     const order = pg.beats.map((b) => b.beat.node);
     const endKey = Object.keys(p.nodes).find((k) => p.nodes[k].end);
     const loc = {}; order.forEach((k) => { loc[k] = p.loc; });
     order.forEach((k) => p.nodes[k].choices.forEach((c) => { if (c.good && c.setLoc) loc[c.next] = c.setLoc; }));
-    const num = {};
+    const panelOf = {};
     const beatPanels = [];
-    for (const k of order) { const pn = add({}); num[k] = pn.no; beatPanels.push([k, pn]); }
+    for (const k of order) { const pn = add({}); panelOf[k] = pn.no; beatPanels.push([k, pn]); }
     const endPanels = endKey ? p.nodes[endKey].variants.map((v, vi) => [vi, v, add({})]) : [];
     const walkOn = maps.walkFrom(p);
     const walkPanel = walkOn.length ? add({}) : null;
@@ -391,12 +460,12 @@ async function main() {
       const letters = {}; pg.beats.find((b) => b.beat.node === k).choices.forEach((c) => { letters[c.choice] = c.letter; });
       const items = nd.choices.map((c) => {
         const to = c.next;
-        const target = p.nodes[to].end ? endPanels.map(([, , ep]) => ep.no).join(' or ') : to === k ? 'this scene again' : String(num[to]);
+        const target = p.nodes[to].end ? endPanels.map(([, , ep]) => ep.no).join(' or ') : to === k ? 'this scene again' : String(panelOf[to]);
         return { tone: c.good ? 'good' : 'bad', tag: letters[c.id] + (c.good ? ' ✓' : ' ✗'), text: c.label + ': ' + target };
       });
       if (walkOn.includes(k) && walkPanel) items.push({ tone: 'bad', tag: '!', text: 'If distress hits the top: ' + walkPanel.no });
       pn.image = frameFile(pn.no);
-      await beatFrame(pn.image, sh.img, sh.fx, sh.fy, 'p-' + p.id + '-' + nd.face, pn.no, nd.face, 1);
+      await beatFrame(pn.image, sh.img, sh.fx, sh.fy, 'p-' + p.id + '-' + nd.face, pn.no, nd.face, 1, p);
       if (nd.choices.some((c) => c.good)) pathSecs += secsEn(nd.say.en);
       const where = sh.place || p.place;
       list.push(sceneData(p.id + '.' + k, p, nd.title || k,
@@ -407,53 +476,57 @@ async function main() {
       const sh = p.shots[v.shot];
       mood(v.face);
       pn.image = frameFile(pn.no);
-      await beatFrame(pn.image, sh.img, sh.fx, sh.fy, 'p-' + p.id + '-' + v.face, pn.no, v.face, 1);
+      await beatFrame(pn.image, sh.img, sh.fx, sh.fy, 'p-' + p.id + '-' + v.face, pn.no, v.face, 1, p);
       if (vi === 0) pathSecs += secsEn(v.say.en);
-      const when = v.maxD != null ? 'Distress is ' + v.maxD + ' or less at the end.' : v.minT != null ? 'Trust is ' + v.minT + ' or more at the end.' : 'The first version does not fit.';
-      list.push(sceneData(p.id + '.' + endKey + '.' + (vi + 1), p, (p.nodes[endKey].title || 'Closing') + ', version ' + (vi + 1),
-        p.name + '  ·  closing beat ' + endKey + ', version ' + (vi + 1) + '  ·  mood: ' + v.face + '  ·  ' + (sh.place || p.place),
+      const nv = endPanels.length, ver = nv > 1 ? ', version ' + (vi + 1) : '';
+      const when = nv === 1 ? 'Every time the talk reaches its close.' : v.maxD != null ? 'Distress is ' + v.maxD + ' or less at the end.' : v.minT != null ? 'Trust is ' + v.minT + ' or more at the end.' : 'The first version does not fit.';
+      list.push(sceneData(p.id + '.' + endKey + '.' + (vi + 1), p, (p.nodes[endKey].title || 'Closing') + ver,
+        p.name + '  ·  closing beat ' + endKey + ver + '  ·  mood: ' + v.face + '  ·  ' + (sh.place || p.place),
         pn.image, sh.img, { no: pn.no, say: v.say, voiceId: p.id + '.' + endKey + '.' + (vi + 1), replies: whenRuns(when, 'Link (best: ' + st(p.link.ideal).toLowerCase() + '), then the debrief.') }));
     }
     if (walkPanel) {
       const sh = shotOf(p, p.esc.shot, p.loc);
       walkPanel.image = frameFile(walkPanel.no);
-      await beatFrame(walkPanel.image, sh.img, sh.fx, sh.fy, 'p-' + p.id + '-' + p.esc.face, walkPanel.no, p.esc.face, 1);
+      await beatFrame(walkPanel.image, sh.img, sh.fx, sh.fy, 'p-' + p.id + '-' + p.esc.face, walkPanel.no, p.esc.face, 1, p);
       list.push(sceneData(p.id + '.walk', p, 'Walk-away: ' + p.esc.title, p.name + '  ·  ends the talk early  ·  mood: ' + p.esc.face + '  ·  ' + (sh.place || p.place),
         walkPanel.image, sh.img, { no: walkPanel.no, silent: 'On screen, the game says: "' + p.esc.text + '"',
-          replies: whenRuns('Distress reaches the top at scene ' + walkOn.map((k) => num[k]).join(' or ') + '.', 'No link. The player can try the conversation again.') }));
+          replies: whenRuns('Distress reaches the top at scene ' + walkOn.map((k) => panelOf[k]).join(' or ') + '.', 'No link. The player can try the conversation again.') }));
     }
     const mapFile = path.join(tmp, 'map-' + p.id + '.png');
     maps.render(maps.personDot(pg, S), mapFile, 150);
     const stripFile = path.join(tmp, 'moods-' + p.id + '.png');
     await faceStrip(stripFile, p, moods);
     seq.push({ title: 'Sequence ' + (seq.length + 1) + ' · ' + p.name, person: pg, map: mapFile, strip: stripFile, moodCount: moods.length, pathSecs, scenes: list,
-      text: p.name + ', ' + p.role.toLowerCase() + '. Best call: ' + S.triage[p.triage].toLowerCase() + '. Starts at distress ' + p.stats.d + ' and trust ' + p.stats.t + '. On the helpful path, ' + p.pr[2] + ' lines run about ' + Math.round(pathSecs) + ' seconds in English.' });
+      text: p.name + ', ' + lc(p.role) + '. Best call: ' + S.triage[p.triage].toLowerCase() + '. Starts at distress ' + p.stats.d + ' and trust ' + p.stats.t + '. On the helpful path, ' + p.pr[2] + ' lines run about ' + Math.round(pathSecs) + ' seconds in English.' });
   }
 
   /* closing sequence (screens) */
   const s7 = [];
-  const f0 = g.people[0].p;
+  const f0 = FIRST_TALK;
   await screenPanel(s7, 'link', 'Link', 'Screen: Link, ' + f0.short, [['What happens', 'After the closing beat, the player picks where to connect the person: first aid, the info desk, the quiet corner, the counselor, or no referral.']]);
   await screenPanel(s7, 'debrief', 'Debrief', 'Screen: debrief, ' + f0.short, [['What happens', 'What helped, what made it harder, how distress and trust moved, and whether the link fit.'], ['Then', 'Back to the court for the next person.']]);
-  await screenPanel(s7, 'report', 'Scene report', 'Screen: scene report, after all four people', [['Headline', '"' + sc.calm + '" when 3 or 4 people end settled and linked; "' + (sc.some || 'Some people are steadier.') + '" for 1 or 2; "' + sc.needs + '" for none.'], ['Also', 'Medals, what the scenario teaches, suggested lessons and a report to copy.']]);
-  seq.push({ title: 'Sequence ' + (seq.length + 1) + ' · Link, debrief and the scene report', text: 'Each conversation ends with Link and a debrief. After all four people, the scene report closes the scenario with one of three headlines. These are game screens, so they need no clip.', grid: s7 });
+  await screenPanel(s7, 'report', 'Scene report', 'Screen: scene report, after all ' + num(g.people.length) + ' people', [['Headline', '"' + sc.calm + '" when 3 or 4 people end settled and linked; "' + (sc.some || 'Some people are steadier.') + '" for 1 or 2; "' + sc.needs + '" for none.'], ['Also', 'Medals, what the scenario teaches, suggested lessons and a report to copy.']]);
+  seq.push({ title: 'Sequence ' + (seq.length + 1) + ' · Link, debrief and the scene report', text: 'Each conversation ends with Link and a debrief. After all ' + num(g.people.length) + ' people, the scene report closes the scenario with one of three headlines. These are game screens, so they need no clip.', grid: s7 });
 
   /* ---------- the frames pack ---------- */
   const packDir = path.join(tmp, 'frames');
   fs.mkdirSync(packDir);
-  for (const pic of used) {
+  const ready = [...used].filter(has);
+  for (const pic of ready) {
     const src = path.join(root, 'img', pic + '.webp');
-    if (pic === 'look-court') {
+    if (pic === sc.look) {
       const m = await sharp(src).metadata();
-      const h = Math.round(m.width * 9 / 16);
-      await sharp(src).extract({ left: 0, top: Math.round((m.height - h) / 2), width: m.width, height: h }).jpeg({ quality: 92 }).toFile(path.join(packDir, 'look-court-16x9.jpg'));
+      const h = Math.min(m.height, Math.round(m.width * 9 / 16));
+      await sharp(src).extract({ left: 0, top: Math.round((m.height - h) / 2), width: m.width, height: h }).jpeg({ quality: 92 }).toFile(path.join(packDir, pic + '-16x9.jpg'));
     } else await sharp(src).jpeg({ quality: 92 }).toFile(path.join(packDir, pic + '.jpg'));
   }
-  const packName = 'SayKventures-FM-Flow-Frames-' + (NAMES[scen] || scen) + '.zip';
-  const packPath = path.join(root, 'script', packName);
+  const packFile = 'SayKventures-FM-Flow-Frames-' + (NAMES[scen] || scen) + '.zip';
+  const packPath = path.join(root, 'script', packFile);
   fs.mkdirSync(path.join(root, 'script'), { recursive: true });
   if (fs.existsSync(packPath)) fs.rmSync(packPath);
-  execFileSync('zip', ['-jqX', packPath].concat(fs.readdirSync(packDir).sort().map((f) => path.join(packDir, f))));
+  const packName = ready.length ? packFile : null;
+  if (packName) execFileSync('zip', ['-jqX', packPath].concat(fs.readdirSync(packDir).sort().map((f) => path.join(packDir, f))));
+  const toMake = Object.keys(firstUse);
 
   /* ---------- the document ---------- */
   const kids = [];
@@ -461,36 +534,43 @@ async function main() {
   const sceneCount = scenes.length;
   kids.push(new Paragraph({ heading: HeadingLevel.TITLE, children: [run("SayKventures FM · Director's Storyboard")] }));
   kids.push(new Paragraph({ spacing: { after: 200 }, children: [run('Scenario ' + cat.no + ' · ' + sc.title, { size: 30, bold: true, color: CORAL })] }));
+  const multi = TALKERS.some((pg) => pg.endings.length > 1), hasWalk = scenes.some((x) => /\.walk$/.test(x.key));
+  const closing = multi ? 'closing version' : 'closing beat';
   [
-    'This is the shooting script for the earthquake scenario. Read it the way a director would: each scene page says where we are, what moves in the background, what the person feels and how it shows, how to frame and light it, and what we hear. Then it gives a prompt you can paste straight into Google Flow.',
+    'This is the shooting script for the ' + (NAMES[scen] || scen).toLowerCase() + ' scenario. Read it the way a director would: each scene page says where we are, what moves in the background, what the person feels and how it shows, how to frame and light it, and what we hear. Then it gives a prompt you can paste straight into Google Flow.',
     'Every spoken line appears in English and in Taglish, with notes on how to say each one. The words come from the game, the same ones in the Word script. To change a line, edit the script and send it back; this storyboard is rebuilt from it.',
-    sceneCount + ' scenes need a clip: the wide shot of the court, and every beat, closing version and walk-away of the four conversations. The game screens around them appear as small panels. Panel numbers run through the whole scenario.'
-  ].forEach((t) => kids.push(intro(t)));
+    sceneCount + ' scenes need a clip: the wide shot of the ' + sc.place + ', every beat' + (hasWalk ? ', ' + closing + ' and walk-away' : ' and ' + closing) + ' of the ' + num(TALKERS.length) + ' conversations' +
+      (ONLY_LOOK.length ? ', and the moment the player reaches each of the ' + num(ONLY_LOOK.length) + ' people who are only looked at and linked' : '') + '. The game screens around them appear as small panels. Panel numbers run through the whole scenario.'
+  ].concat(toMake.length ? ['The pictures for this scenario are not made yet, so labelled placeholders stand in for them. Pictures to make first lists each one with an image prompt, and every Flow prompt here is ready for when the pictures arrive.'] : [])
+    .forEach((t) => kids.push(intro(t)));
   kids.push(new Paragraph({ spacing: { before: 120, after: 80 }, children: [run('What each scene page shows', { bold: true, size: 21, color: DEEP })] }));
   [
-    ['The picture', 'the first frame of the clip, with the face and mood the game shows beside the line.'],
+    ['The picture', 'the first frame of the clip, with the face and mood the game shows beside the line' + (toMake.length ? ', or a labelled placeholder until the picture is made.' : '.')],
     ['The line', 'what the person says in English and in Taglish, its voice line ID, and how to say it.'],
     ["Director's notes", 'setting, what moves in the background, what the person feels, what we see, camera, light, sound, and what must stay the same.'],
-    ['Replies', 'where each reply leads: green for helpful, coral for unhelpful. For closing versions and walk-aways: when the scene plays and what comes next.'],
+    ['Replies', 'where each reply leads: green for helpful, coral for unhelpful. For closing beats, walk-aways and look-and-link moments: when the scene plays and what comes next.'],
     ['Google Flow', 'the settings, the file name to save as, the prompt to paste, and an optional speaking take.']
   ].forEach(([a, b]) => kids.push(bullet(a, b)));
   kids.push(new Paragraph({ spacing: { before: 160, after: 60 }, children: [run(sceneCount + ' scenes and ' + (panels.length - sceneCount) + ' screen panels in ' + seq.length + ' sequences. Pictures and lines from the game, version ' + g.version + ', made ' + date + '.', { size: 17, color: SOFT })] }));
-  kids.push(new Paragraph({ spacing: { after: 60 }, children: [run('Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI). Prototype, subject for code and content validation. SayKventures is a working name; a name check is still pending. The pictures are AI-generated and every character is fictional.', { size: 17, color: SOFT })] }));
+  kids.push(new Paragraph({ spacing: { after: 60 }, children: [run('Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI). Prototype, subject for code and content validation. SayKventures is a working name; a name check is still pending. ' + (toMake.length ? 'The pictures, once made, will be AI-generated, and every character is fictional.' : 'The pictures are AI-generated and every character is fictional.'), { size: 17, color: SOFT })] }));
 
   /* how to shoot */
   kids.push(heading('How to make the clips in Google Flow'));
-  kids.push(intro('Every scene page has its own prompt. One clip per scene gives each moment its own acting, so these prompts replace the shared clips in SHOTLIST.md. Start with two or three scenes to test the look, then do the rest.'));
+  kids.push(intro('Every scene page has its own prompt. One clip per scene gives each moment its own acting' + (scen === 'quake' ? ', so these prompts replace the shared clips in SHOTLIST.md' : '') + '. Start with two or three scenes to test the look, then do the rest.'));
+  const loopTail = ' For a Loop scene, add the same picture as the last frame too, so the clip can repeat while the player reads. For a Plays once scene, leave the last frame empty; the game holds the final frame.';
+  const step3 = !packName ? 'The pictures for this scenario are still to come, so each scene page shows a labelled placeholder. Make each picture first (Pictures to make first has an image prompt for each), save it under the file name shown, then upload it as the first frame.' + loopTail
+    : 'Upload the scene picture from the frames pack (' + packName + ') as the first frame' + (toMake.length ? '; make the pictures still to come first (see Pictures to make first)' : '') + '.' + loopTail;
   [
     'Open Google Flow in a browser on a computer. Frames to Video is not in the phone app.',
     'Choose Frames to Video, then set 16:9 and ' + LEN + ' seconds.',
-    'Upload the scene picture from the frames pack (' + packName + ') as the first frame. For a Loop scene, add the same picture as the last frame too, so the clip can repeat while the player reads. For a Plays once scene, leave the last frame empty; the game holds the final frame.',
+    step3,
     'Copy the prompt from the gray box. It is one paragraph, so it pastes cleanly. Generate two to four takes.',
     'Pick the take that best matches the notes on the page, using the checks below.',
     'Download it as MP4 and rename it to the file name on the scene page, for example ' + scenes[1].clip + '. Put the clips in one Google Drive folder and send me the link; I will connect each one to its scene in the game.'
   ].forEach((t, i) => kids.push(step(i + 1, t)));
   kids.push(new Paragraph({ spacing: { before: 140, after: 60 }, children: [run('Check each take', { bold: true, size: 21, color: DEEP })] }));
   [
-    'Same face, hair, clothes and props as the picture, on the same side (the towel and sling are on Kuya Ben\'s left arm).',
+    'Same face, hair, clothes and props as the picture, on the same side' + (D.check ? ' (' + D.check + ')' : '') + '.',
     'Hands look natural, and nothing in the background warps or melts.',
     'Background people move gently, as in the notes, and nobody runs.',
     'A loop ends where it started, with no jump when it repeats.',
@@ -537,6 +617,40 @@ async function main() {
   kids.push(new Paragraph({ spacing: { before: 140, after: 60 }, keepNext: true, children: [run('Props and set dressing', { bold: true, size: 20, color: DEEP })] }));
   kids.push(intro(D.props));
 
+  /* pictures to make first */
+  if (toMake.length) {
+    kids.push(heading('Pictures to make first'));
+    kids.push(intro('Flow starts each clip from a picture, and these ' + num(toMake.length) + ' are not made yet. Make each one with its image prompt, check it against the visual bible, and save it under the file name shown. Send them to me and I will add them to the game; the placeholders in this storyboard show where each one goes.'));
+    const moodOf = (pic) => { const m = String(DESC[pic] || '').match(/,\s*([a-z][a-z ]*)\.\s*Setting:/); return m ? m[1] : ''; };
+    const stillPrompt = (pic) => {
+      if (pic === sc.look) {
+        const L0 = D.scenes.look;
+        return L0.body + ' ' + L0.act + ' Everyone is small in the frame, at their own spot, and easy to find. ' + STYLE + ' Still photograph, 4:3, about 1200 by 896, camera at standing eye level. No text, no watermark.';
+      }
+      const u = firstUse[pic], p = u.p, c = D.people[p.id], mood = moodOf(pic);
+      return (c.prompt + ' ' + fill(D.places[u.x.at].prompt, p) + (mood ? ' ' + cap(p.pr[0]) + ' looks ' + mood + '.' : '') + ' In this moment: ' + fill(u.x.act, p) + ' ' + STYLE +
+        ' Still photograph, 16:9, camera at eye level, the person in the middle third of the frame. No text, no watermark.').replace(/the lens/g, 'the camera');
+    };
+    const ids = g.people.map((pg) => pg.p.id);
+    const faces = Object.keys(DESC).filter((k) => ids.some((id) => k.startsWith('p-' + id + '-')) && !has(k)).length;
+    const seen = Object.keys(DESC).filter((k) => ids.some((id) => k === 'seen-' + id) && !has(k)).length;
+    if (faces || seen) kids.push(new Paragraph({ spacing: { before: 0, after: 120, line: 252, lineRule: AUTO }, children: [run('The game also needs ' + (faces ? num(faces) + ' close-up faces' : '') + (faces && seen ? ' and ' : '') + (seen ? num(seen) + ' first-look pictures' : '') + ' for this scenario, which Flow does not use. IMAGES.md lists them; make them in the same session as the scene pictures so the faces match.', { size: 17, color: SOFT })] }));
+    const makeRows = [];
+    for (const pic of toMake.sort((a, b) => firstUse[a].no - firstUse[b].no)) {
+      const ratio = pic === sc.look ? 0.75 : 9 / 16;
+      const tf = path.join(tmp, 'make-' + pic + '.jpg');
+      await thumb(tf, pic, 480, ratio);
+      const uses = [...new Set(firstUse[pic].uses)];
+      makeRows.push(new TableRow({ cantSplit: true, children: [
+        cell([new Paragraph({ children: [imageRun(tf, 200, ratio)] })], 3300),
+        cell([P([run(pic + '.jpg', { bold: true, size: 19, color: DEEP, font: MONO }), run('    used in scene' + (uses.length > 1 ? 's ' : ' ') + uses.join(', '), { size: 15, color: SOFT })], { spacing: { after: 40 } }),
+          noteRow('What it shows', shows(pic) || '', 1500, 16),
+          P([run('IMAGE PROMPT', { bold: true, size: 14, color: SOFT, characterSpacing: 20 })], { spacing: { before: 40, after: 20 } }),
+          P([run(stillPrompt(pic), { font: MONO, size: 15 })], { spacing: { after: 0, line: 228, lineRule: AUTO } })], W - 3300)] }));
+    }
+    kids.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [3300, W - 3300], layout: TableLayoutType.FIXED, rows: makeRows }));
+  }
+
   /* the shot list */
   kids.push(heading('Shot list'));
   kids.push(intro('Every clip in the order of the story. Tick each one when its take is downloaded and renamed.'));
@@ -562,12 +676,15 @@ async function main() {
         new Paragraph({ spacing: { after: 60 }, children: [imageRun(s.strip, Math.min(430, s.moodCount * 105))] }),
         new Paragraph({ spacing: { before: 120, after: 50 }, children: [run('Scenes in this sequence', { bold: true, size: 18, color: DEEP })] })]
         .concat(s.scenes.map((x) => noteRow(String(x.no), x.title + '  ·  ' + (x.mode === 'loop' ? 'loop' : 'plays once') + '  ·  ' + x.clip, 600, 17)))
-        .concat([new Paragraph({ spacing: { before: 120, after: 0, line: 252, lineRule: AUTO }, children: [run('The map shows the same beats. Follow the arrows to see where each reply goes; the dashed line is the walk-away.', { size: 17, color: SOFT })] })]);
+        .concat([new Paragraph({ spacing: { before: 120, after: 0, line: 252, lineRule: AUTO }, children: [run('The map shows the same beats. Follow the arrows to see where each reply goes' + (s.scenes.some((x) => /\.walk$/.test(x.key)) ? '; the dashed line is the walk-away.' : '.'), { size: 17, color: SOFT })] })]);
       kids.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [7300, W - 7300], layout: TableLayoutType.FIXED, rows: [new TableRow({ cantSplit: true, children: [
         new TableCell({ width: { size: 7300, type: WidthType.DXA }, borders: noBorders, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [imageRun(s.map, mw)] })] }),
         new TableCell({ width: { size: W - 7300, type: WidthType.DXA }, borders: noBorders, margins: { left: 300 }, verticalAlign: VerticalAlign.TOP, children: rightKids })
       ] })] }));
-    } else kids.push(intro(s.text));
+    } else {
+      kids.push(intro(s.text));
+      if (s.lookOnly) { const c = D.people[s.person.p.id] || {}; kids.push(noteRow('Arc', c.arc || '', 1100, 18)); kids.push(noteRow('Feeling', c.feel || '', 1100, 18)); }
+    }
     /* a sequence without a map page starts its first scene on the same page */
     (s.scenes || []).forEach((x, i) => kids.push(...scenePage(x, !s.map && i === 0)));
     if (s.grid) {
@@ -596,6 +713,6 @@ async function main() {
   /* Word can refuse a file with folder entries when it is opened through cloud co-editing, so drop them */
   try { execFileSync('zip', ['-dq', path.join(root, 'script', name), '*/'], { stdio: 'ignore' }); } catch (e) { /* zip not installed, or nothing to drop */ }
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log('Wrote script/' + name + ' (' + sceneCount + ' scenes, ' + panels.length + ' panels, ' + seq.length + ' sequences) and script/' + packName + ' (' + used.size + ' pictures)');
+  console.log('Wrote script/' + name + ' (' + sceneCount + ' scenes, ' + panels.length + ' panels, ' + seq.length + ' sequences)' + (packName ? ' and script/' + packName + ' (' + ready.length + ' pictures)' : '') + (toMake.length ? '; ' + toMake.length + ' pictures still to come' : ''));
 }
 main().catch((e) => { console.error(e); process.exit(1); });

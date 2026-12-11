@@ -1,6 +1,6 @@
 # Pictures still needed
 
-The typhoon and fire scenarios run with labelled placeholders. Add each picture to `img/` as a `.webp` file with the name below and it replaces its placeholder on the next load, with no code change. Keep each person in the middle third of the frame, since phones crop the sides.
+The typhoon and fire scenarios run with labelled placeholders. Their director's storyboards (`script/SayKventures-FM-Storyboard-Typhoon.docx` and `-Fire.docx`) have an image prompt for each scene picture, under Pictures to make first. Add each picture to `img/` as a `.webp` file with the name below and it replaces its placeholder on the next load, with no code change. Keep each person in the middle third of the frame, since phones crop the sides.
 
 When a Look picture arrives, update each person's `pin` and `zoom` in `story-typhoon.js` or `story-fire.js` to where they stand in it (in percent of the picture), and the scenario's `pings`, the two pulsing markers on the home photo. Scene pictures use `fx` and `fy` for the point the camera leans in to, usually the person's face.
 

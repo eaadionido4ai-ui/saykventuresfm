@@ -10,6 +10,13 @@
    mode: "loop" starts and ends on the scene picture; "once" starts on it and ends on a new held pose. */
 'use strict';
 
+/* the prompt's style and sound bed, the continuity example in the checks, the Look clip's name, the placeholder colors */
+const style = 'Photorealistic, natural documentary look, soft even overcast daylight under the court roof, natural colors.';
+const bed = 'low crowd murmur and a distant whistle now and then';
+const check = "the towel and sling are on Kuya Ben's left arm";
+const lookClip = 'quake-look-court';
+const palette = { a: '#3B4A3F', b: '#5E6E5A', ink: '#F3F5EE' };
+
 const world = [
   ['The story', `Ten minutes after a magnitude 6.2 earthquake, students and staff wait at the Covered Court, the campus evacuation area. The player is a responder walking through the crowd. The camera is the responder's eyes: people look at the lens when they talk to the player, and the player is never seen.`],
   ['The look', `Photorealistic and grounded, like a documentary shot on a good camera on a tripod. Real faces, a real Philippine state university campus, nothing glossy or staged. No music, no slow motion, no dramatic camera moves. The drama lives in the faces.`],
@@ -127,7 +134,7 @@ const scenes = {
 
   /* Kuya Ben */
   'ben.b1': {
-    mode: 'loop', at: 'gate',
+    mode: 'loop', at: 'gate', paren: 'brushing it off',
     setting: `Kuya Ben stands just inside the tall steel-bar main gate, the court behind him. Through the bars on the left: wet lawn, trees and a long white classroom building. Behind him, circles of students sit on the court floor, and the cream stage closes the far end.`,
     bg: `Two students walk slowly behind {him} from left to right toward the stage. In the circles, students talk quietly and pass a water bottle. Leaves stir outside the gate.`,
     inner: `He is hurt and a little scared, but he is the one who fixes things for everyone else. Asking for help feels like being a burden, so he plays it down. The audience should like him at once, and worry about him a second later.`,
@@ -429,4 +436,4 @@ const scenes = {
   }
 };
 
-module.exports = { world, people, extras, places, props, scenes };
+module.exports = { style, bed, check, lookClip, palette, world, people, extras, places, props, scenes };

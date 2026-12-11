@@ -1,0 +1,2450 @@
+{
+ "scenario": "typhoon",
+ "version": "0.3.1",
+ "fingerprint": "7d52cd393b",
+ "made": "2026-12-11T18:07:04.776Z",
+ "file": "story-typhoon.js",
+ "root": "window.SKV.scenarios.typhoon",
+ "entries": [
+  {
+   "card": "Brief typhoon",
+   "label": "Situation",
+   "type": "text",
+   "value": "Heavy monsoon rains from a super typhoon have flooded the street outside the Main Gate. Students and staff are stranded inside the elevated campus gymnasium, the designated dry shelter.",
+   "path": [
+    "scenario",
+    "briefing",
+    "situation"
+   ]
+  },
+  {
+   "card": "Brief typhoon",
+   "label": "Fact 1",
+   "type": "pair",
+   "value": "Time now: 3:40 PM, during the heaviest rain",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    0
+   ]
+  },
+  {
+   "card": "Brief typhoon",
+   "label": "Fact 2",
+   "type": "pair",
+   "value": "Where: The Main Gate awning and the gym stairs",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    1
+   ]
+  },
+  {
+   "card": "Brief typhoon",
+   "label": "Fact 3",
+   "type": "pair",
+   "value": "Hazard: Knee-deep floodwater outside the gate",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    2
+   ]
+  },
+  {
+   "card": "Brief typhoon",
+   "label": "Fact 4",
+   "type": "pair",
+   "value": "Shelter: The elevated gym is dry and open",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    3
+   ]
+  },
+  {
+   "card": "Brief typhoon",
+   "label": "Fact 5",
+   "type": "pair",
+   "value": "Updates: Phones are dying. The emergency radio desk relays news",
+   "path": [
+    "scenario",
+    "briefing",
+    "facts",
+    4
+   ]
+  },
+  {
+   "card": "Brief typhoon",
+   "label": "Who you noticed",
+   "type": "text",
+   "value": "Near the gate awning and the gym stairs, four people catch your eye. Some may be hurt, some deeply shaken, and some may be coping well.",
+   "path": [
+    "scenario",
+    "briefing",
+    "noticed"
+   ]
+  },
+  {
+   "card": "Brief typhoon",
+   "label": "Picture note",
+   "type": "text",
+   "value": "Pictures for this scenario are still being made, so labelled placeholders stand in for now. When they arrive, they will be AI-generated to show the emotions and visual cues you may meet on the scene. Everyone here is fictional.",
+   "path": [
+    "scenario",
+    "briefing",
+    "aiNote"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Name",
+   "type": "text",
+   "value": "Toby Lim",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Short name",
+   "type": "text",
+   "value": "Toby",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "short"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Role",
+   "type": "text",
+   "value": "Grade 11 student",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "role"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Where (label on screen)",
+   "type": "text",
+   "value": "Gym doorway",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "place"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Seen from afar",
+   "type": "text",
+   "value": "Student by the gym doors",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "tag"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "First look",
+   "type": "text",
+   "value": "Soaked, shivering and wheezing",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "seen"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Cue 1",
+   "type": "text",
+   "value": "Soaked to the bone and shivering violently near the gym doorway.",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "cues",
+    0
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Cue 2",
+   "type": "text",
+   "value": "Audible wheezing on every exhale; lips look slightly bluish.",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "cues",
+    1
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Cue 3",
+   "type": "text",
+   "value": "Empty asthma inhaler lying on his lap; struggling to finish a two-word sentence.",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "cues",
+    2
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "If you call: Urgent medical aid first",
+   "type": "text",
+   "value": "Excellent triage! Audible wheezing, bluish lips, and an empty inhaler signal an acute asthma emergency plus cold shock, get him to the first aid station immediately!",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "triageFb",
+    "medical"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "If you call: Needs psychological first aid",
+   "type": "text",
+   "value": "Look closely at Toby's physical red flags: audible wheezing, bluish lips, and an empty inhaler require urgent medical treatment before PFA.",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "triageFb",
+    "pfa"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "If you call: Coping, monitor only",
+   "type": "text",
+   "value": "Urgent miss! Difficulty speaking with audible wheezing and bluish lips is a medical emergency requiring nurses immediately.",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "triageFb",
+    "coping"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Starting distress",
+   "type": "int",
+   "value": "70",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "stats",
+    "d"
+   ]
+  },
+  {
+   "card": "Look toby",
+   "label": "Starting trust",
+   "type": "int",
+   "value": "40",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "stats",
+    "t"
+   ]
+  },
+  {
+   "card": "Approach toby",
+   "label": "What you see",
+   "type": "text",
+   "value": "You crouch beside Toby and keep your voice low. He can only get out two words at a time between wheezes, and his inhaler is empty.",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "approach"
+   ]
+  },
+  {
+   "card": "Late toby",
+   "label": "Debrief note",
+   "type": "text",
+   "value": "Wheezing and bluish lips should come first.",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "lateWhy"
+   ]
+  },
+  {
+   "card": "Link toby",
+   "label": "Why",
+   "type": "text",
+   "value": "Wheezing, bluish lips and an empty inhaler, on top of cold shock, mean an asthma emergency. Walk him to the first aid station now and tell the medics about the inhaler.",
+   "path": [
+    "people",
+    {
+     "id": "toby"
+    },
+    "link",
+    "why"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Name",
+   "type": "text",
+   "value": "Mang Roberto",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Short name",
+   "type": "text",
+   "value": "Mang Roberto",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "short"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Role",
+   "type": "text",
+   "value": "Parent at the Main Gate",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "role"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Where (label on screen)",
+   "type": "text",
+   "value": "Main Gate awning",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "place"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Seen from afar",
+   "type": "text",
+   "value": "Man shouting at the gate",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "tag"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "First look",
+   "type": "text",
+   "value": "Soaked, pacing and shouting",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "seen"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Cue 1",
+   "type": "text",
+   "value": "Waded through knee-deep floodwater; pacing under the gate awning shouting at staff.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "cues",
+    0
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Cue 2",
+   "type": "text",
+   "value": "Jaw clenched, waving a broken umbrella while demanding to enter the wet courtyard.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "cues",
+    1
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Cue 3",
+   "type": "text",
+   "value": "Voice cracks with terror whenever he mentions his Grade 8 daughter, Rica.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "cues",
+    2
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "If you call: Urgent medical aid first",
+   "type": "text",
+   "value": "Mang Roberto is wet and exhausted, but shows no acute injury or medical emergency, his shouting is driven by intense parental fear.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "triageFb",
+    "medical"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "If you call: Needs psychological first aid",
+   "type": "text",
+   "value": "Right call! Fear often shows up as anger during disasters. Non-defensive PFA de-escalation keeps everyone safe and helps him reunite calmly.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "triageFb",
+    "pfa"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "If you call: Coping, monitor only",
+   "type": "text",
+   "value": "Mang Roberto is highly agitated and at risk of rushing into unsafe flooded corridors, he needs calm de-escalation now.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "triageFb",
+    "coping"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Starting distress",
+   "type": "int",
+   "value": "82",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "stats",
+    "d"
+   ]
+  },
+  {
+   "card": "Look roberto",
+   "label": "Starting trust",
+   "type": "int",
+   "value": "15",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "stats",
+    "t"
+   ]
+  },
+  {
+   "card": "Beat r_approach",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Why won't anyone let me in?",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat r_approach",
+   "label": "What we see",
+   "type": "text",
+   "value": "Rain lashes behind the gate. Mang Roberto raises his voice, gripping his umbrella.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat r_approach",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Why won't anyone let me inside?! My daughter Rica is in Grade 8 and nobody is answering the school phone! Are you just going to stand there?!",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat r_approach",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Bakit ayaw niyo akong papasukin?! Nasa Grade 8 ang anak kong si Rica at walang sumasagot sa telepono ng school! Tatayo lang ba kayo diyan?!",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice r1_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Sir, {ROLE_INTRO} I hear how worried you are about Rica after wading through this flood. Let's step out of the rain right under this dry porch so I can check her section log with you.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice r1_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Sir, {ROLE_INTRO} Ramdam ko po kung gaano kayo nag-aalala kay Rica lalo't lumusong pa kayo sa baha. Silong muna po tayo dito sa tuyo para ma-check natin nang sabay ang section niya.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice r1_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Non-defensive validation",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice r1_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Acknowledging the love and fear beneath his anger, without arguing back, instantly lowers defensive tension.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice r1_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -20 · trust +25 · next r_middle",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice r1_bad_power",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Lower your voice right now, Sir! If you keep shouting at staff, I won't help you look for your daughter!",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_bad_power"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice r1_bad_power",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Hinaan niyo boses niyo ngayon din, Sir! Kapag sumigaw pa kayo sa staff, hindi ko kayo tutulungan hanapin ang anak niyo!",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_bad_power"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice r1_bad_power",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Power struggle escalation",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_bad_power"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice r1_bad_power",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Matching anger with threats or authority battles triggers escalation and puts both responder and parent at risk.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_bad_power"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice r1_bad_power",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +20 · trust -25 · next r_escalated",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_approach",
+    "choices",
+    {
+     "id": "r1_bad_power"
+    }
+   ]
+  },
+  {
+   "card": "Beat r_escalated",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Don't lecture me",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat r_escalated",
+   "label": "What we see",
+   "type": "text",
+   "value": "Mang Roberto steps forward, flushed and breathing heavily.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat r_escalated",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Don't lecture me about my tone when my kid is stuck in a typhoon! Just tell me where Grade 8 is!",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat r_escalated",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Huwag niyo akong pangaralan habang stranded ang anak ko sa bagyo! Sabihin niyo na lang kung nasaan ang Grade 8!",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice r_esc_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "You're right, Sir, you're a father trying to make sure your child is safe, and I shouldn't have argued. I want to help you confirm Rica is okay right now. Come with me out of the rain.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice r_esc_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Tama po kayo, Sir, magulang kayong nag-aalala sa anak at hindi ako dapat nakipagtalo. Gusto ko pong makita niyo agad na ligtas si Rica. Halika po dito sa tuyo.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice r_esc_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "De-escalate and align goal",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice r_esc_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Dropping defensiveness and aligning around the shared goal (his child's safety) dissolves anger quickly.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice r_esc_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -24 · trust +26 · next r_middle",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice r_esc_bad",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Other parents are waiting patiently, why can't you follow simple rules like everyone else?",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_bad"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice r_esc_bad",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Yung ibang magulang marunong maghintay, bakit hindi kayo marunong sumunod sa patakaran?",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_bad"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice r_esc_bad",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Shaming comparison",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_bad"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice r_esc_bad",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Comparing a frightened parent unfavorably to others escalates hostility and destroys rapport.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_bad"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice r_esc_bad",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +20 · trust -20 · next r_escalated",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_escalated",
+    "choices",
+    {
+     "id": "r_esc_bad"
+    }
+   ]
+  },
+  {
+   "card": "Beat r_middle",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Sorry for yelling",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat r_middle",
+   "label": "What we see",
+   "type": "text",
+   "value": "Mang Roberto lowers his umbrella and lets out a long, exhausted breath.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat r_middle",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Sorry for yelling... the water rose so fast on our street and my phone died. I just need to know Rica's class is dry and accounted for.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat r_middle",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Pasensya na sa pagsigaw ko... ang bilis tumaas ng tubig sa amin tapos namatay pa ang phone ko. Gusto ko lang makita na tuyo at kumpleto ang klase ni Rica.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice r2_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "No need to apologize, Sir, anyone would be terrified. Let's walk to the Info and Headcount Desk inside the dry gym so you can verify Rica's room log and grab a dry towel.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "choices",
+    {
+     "id": "r2_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice r2_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Ayos lang po iyon, Sir, kahit sino kakabahan sa ganitong bagyo. Samahan ko po kayo sa Info and Headcount Desk sa loob ng gym para ma-verify ang kuwarto ni Rica at makakuha ng tuyong tuwalya.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "choices",
+    {
+     "id": "r2_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice r2_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Practical verified next step",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "choices",
+    {
+     "id": "r2_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice r2_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Pairing practical relief (dry shelter) with verified headcount information turns fear into calm cooperation.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "choices",
+    {
+     "id": "r2_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice r2_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -18 · trust +20 · next r_closing",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_middle",
+    "choices",
+    {
+     "id": "r2_good"
+    }
+   ]
+  },
+  {
+   "card": "Ending r_closing.1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Lead the way",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_closing",
+    "title"
+   ]
+  },
+  {
+   "card": "Ending r_closing.1",
+   "label": "What we see",
+   "type": "text",
+   "value": "Mang Roberto nods steadily, visibly relieved.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_closing",
+    "variants",
+    0,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending r_closing.1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Thank you for staying patient with me. Lead the way, I will follow you calmly.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_closing",
+    "variants",
+    0,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending r_closing.1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Salamat sa pasensya mo sa akin. Mauna ka na, susunod ako nang maayos.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "nodes",
+    "r_closing",
+    "variants",
+    0,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Walk-away roberto",
+   "label": "Title",
+   "type": "text",
+   "value": "Mang Roberto pushed past you",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "esc",
+    "title"
+   ]
+  },
+  {
+   "card": "Walk-away roberto",
+   "label": "What happens",
+   "type": "text",
+   "value": "He storms back toward the flooded gate, shouting into the rain. A marshal and a counselor are now with him.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "esc",
+    "text"
+   ]
+  },
+  {
+   "card": "Link roberto",
+   "label": "Why",
+   "type": "text",
+   "value": "Guiding Mang Roberto to the Info and Headcount Desk gives him verified confirmation of his daughter's dry room inside the gym while keeping gate safety intact.",
+   "path": [
+    "people",
+    {
+     "id": "roberto"
+    },
+    "link",
+    "why"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Name",
+   "type": "text",
+   "value": "Ate Liza",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Short name",
+   "type": "text",
+   "value": "Ate Liza",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "short"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Role",
+   "type": "text",
+   "value": "Janitorial staff",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "role"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Where (label on screen)",
+   "type": "text",
+   "value": "Back gym stairs",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "place"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Seen from afar",
+   "type": "text",
+   "value": "Staff member on the gym stairs",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "tag"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "First look",
+   "type": "text",
+   "value": "Crying quietly, holding a dead phone",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "seen"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Cue 1",
+   "type": "text",
+   "value": "Hunched on the back gym stairs wiping away tears while holding a dead phone.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "cues",
+    0
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Cue 2",
+   "type": "text",
+   "value": "Saw a neighbor's post that floodwater reached waist-level in her barangay.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "cues",
+    1
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Cue 3",
+   "type": "text",
+   "value": "Whispers that she feels guilty sitting down while floors still need mopping.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "cues",
+    2
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "If you call: Urgent medical aid first",
+   "type": "text",
+   "value": "Ate Liza is not physically injured, she is experiencing intense emotional overwhelm and caregiver guilt.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "triageFb",
+    "medical"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "If you call: Needs psychological first aid",
+   "type": "text",
+   "value": "Great awareness! Campus staff are disaster survivors too. Peer-to-peer PFA protects colleagues from silent burnout.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "triageFb",
+    "pfa"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "If you call: Coping, monitor only",
+   "type": "text",
+   "value": "Ate Liza is quietly crying and blaming herself while worrying about her family, she needs warm peer support.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "triageFb",
+    "coping"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Starting distress",
+   "type": "int",
+   "value": "72",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "stats",
+    "d"
+   ]
+  },
+  {
+   "card": "Look liza",
+   "label": "Starting trust",
+   "type": "int",
+   "value": "30",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "stats",
+    "t"
+   ]
+  },
+  {
+   "card": "Beat l_approach",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Just two seconds",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat l_approach",
+   "label": "What we see",
+   "type": "text",
+   "value": "Ate Liza quickly wipes her eyes when she notices you approaching on the steps.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat l_approach",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Oh, sorry, I'm just taking two seconds! Water reached waist-deep near my mother's house and my battery died... I should get back to mopping the entrance.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat l_approach",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Ay, pasensya na, saglit lang po ito! Hanggang baywang na raw ang baha sa bahay ng nanay ko tapos na-lowbat pa phone ko... balik na ako sa pag-mop sa entrance.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice l1_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Ate Liza, {ROLE_INTRO} Please don't rush back to work, the floors can wait. Hearing about flooding near your mom's house is terrifying. Can I sit here with you for a minute?",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice l1_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Ate Liza, {ROLE_INTRO} Huwag ka munang magmadali sa pag-mop, makakapaghintay ang sahig. Nakakatakot talaga yung balita sa bahay ng nanay mo. Puwede ba akong umupo saglit sa tabi mo?",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice l1_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Peer validation and relief",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice l1_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Reminding fellow personnel that their humanity comes before chores relieves deep duty guilt.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice l1_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -18 · trust +24 · next l_middle",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_good"
+    }
+   ]
+  },
+  {
+   "card": "Choice l1_bad_guilt",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Come on, we all have flooded houses right now, let's stay professional and finish our shift first.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_bad_guilt"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice l1_bad_guilt",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Naku, lahat naman tayo binabaha ngayon, maging professional muna tayo at tapusin ang trabaho.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_bad_guilt"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice l1_bad_guilt",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Minimizing peer distress",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_bad_guilt"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice l1_bad_guilt",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Dismissing a colleague's family fear with \"everyone has it tough\" deepens isolation and self-blame.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_bad_guilt"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice l1_bad_guilt",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Not helpful · distress +22 · trust -22 · next l_escalated",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_approach",
+    "choices",
+    {
+     "id": "l1_bad_guilt"
+    }
+   ]
+  },
+  {
+   "card": "Beat l_escalated",
+   "label": "Beat name",
+   "type": "text",
+   "value": "I left my mother alone",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat l_escalated",
+   "label": "What we see",
+   "type": "text",
+   "value": "Ate Liza hugs her knees tightly, her shoulders shaking with quiet sobs.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat l_escalated",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "I'm sorry... I shouldn't have come to work today, I left my mother alone...",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat l_escalated",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Pasensya na... hindi na dapat ako pumasok ngayon, naiwan kong mag-isa si Nanay...",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice l_esc_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "I'm so sorry I spoke harshly, Ate Liza. You didn't do anything wrong, none of us knew the flood would rise this fast. Let's pause here together and figure out a way to charge your phone.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "choices",
+    {
+     "id": "l_esc_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice l_esc_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Pasensya na kung naging mabigat ang nasabi ko, Ate Liza. Wala kang kasalanan, walang may alam na ganito kabilis tataas ang tubig. Pahinga muna tayo saglit at hanapan natin ng charger ang phone mo.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "choices",
+    {
+     "id": "l_esc_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice l_esc_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Empathetic repair",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "choices",
+    {
+     "id": "l_esc_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice l_esc_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Removing blame and shifting to practical care restores a colleague's sense of support.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "choices",
+    {
+     "id": "l_esc_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice l_esc_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -22 · trust +24 · next l_middle",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_escalated",
+    "choices",
+    {
+     "id": "l_esc_good"
+    }
+   ]
+  },
+  {
+   "card": "Beat l_middle",
+   "label": "Beat name",
+   "type": "text",
+   "value": "If I could just charge my phone",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "title"
+   ]
+  },
+  {
+   "card": "Beat l_middle",
+   "label": "What we see",
+   "type": "text",
+   "value": "Ate Liza wipes her cheeks and takes a steadier breath.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "note"
+   ]
+  },
+  {
+   "card": "Beat l_middle",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Thank you for understanding... I just wish I could charge my phone or send a message through the emergency radio so I know my mother moved to the second floor.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Beat l_middle",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Salamat sa pag-intindi... sana lang ma-charge ko itong phone o makapag-check sa emergency radio para malaman kong nakaakyat si Nanay sa second floor.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice l2_good",
+   "label": "You say (English)",
+   "type": "text",
+   "value": "Let's walk over to the Info, Radio and Charging Desk right now, we have backup power banks there, and I'll let our team know you're taking a short break.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "choices",
+    {
+     "id": "l2_good"
+    },
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Choice l2_good",
+   "label": "You say (Taglish)",
+   "type": "text",
+   "value": "Tara sa Info, Radio and Charging Desk ngayon din, may backup power bank doon, at ako na magsasabi sa team na magpapahinga ka muna saglit.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "choices",
+    {
+     "id": "l2_good"
+    },
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Choice l2_good",
+   "label": "Coach label",
+   "type": "text",
+   "value": "Practical peer link",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "choices",
+    {
+     "id": "l2_good"
+    },
+    "label"
+   ]
+  },
+  {
+   "card": "Choice l2_good",
+   "label": "Coach note",
+   "type": "text",
+   "value": "Handling shift cover while linking a colleague to communication tools is practical, compassionate PFA.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "choices",
+    {
+     "id": "l2_good"
+    },
+    "fb"
+   ]
+  },
+  {
+   "card": "Choice l2_good",
+   "label": "Score and next",
+   "type": "score",
+   "value": "Helpful · distress -18 · trust +20 · next l_closing",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_middle",
+    "choices",
+    {
+     "id": "l2_good"
+    }
+   ]
+  },
+  {
+   "card": "Ending l_closing.1",
+   "label": "Beat name",
+   "type": "text",
+   "value": "Easier to breathe",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_closing",
+    "title"
+   ]
+  },
+  {
+   "card": "Ending l_closing.1",
+   "label": "What we see",
+   "type": "text",
+   "value": "Ate Liza stands up with noticeably lighter shoulders.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_closing",
+    "variants",
+    0,
+    "note"
+   ]
+  },
+  {
+   "card": "Ending l_closing.1",
+   "label": "Says (English)",
+   "type": "text",
+   "value": "Thank you so much. Knowing I can reach my family makes it so much easier to breathe.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_closing",
+    "variants",
+    0,
+    "say",
+    "en"
+   ]
+  },
+  {
+   "card": "Ending l_closing.1",
+   "label": "Says (Taglish)",
+   "type": "text",
+   "value": "Maraming salamat talaga. Mas nakakahinga na ako ngayong alam kong makakatawag ako sa amin.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "nodes",
+    "l_closing",
+    "variants",
+    0,
+    "say",
+    "tl"
+   ]
+  },
+  {
+   "card": "Walk-away liza",
+   "label": "Title",
+   "type": "text",
+   "value": "Ate Liza shut down",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "esc",
+    "title"
+   ]
+  },
+  {
+   "card": "Walk-away liza",
+   "label": "What happens",
+   "type": "text",
+   "value": "She turns away and goes back to mopping, crying quietly. A supervisor is now with her.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "esc",
+    "text"
+   ]
+  },
+  {
+   "card": "Link liza",
+   "label": "Why",
+   "type": "text",
+   "value": "Connecting Ate Liza to the Info, Radio and Charging Station lets her charge her phone or relay a barangay check-in while taking a short break.",
+   "path": [
+    "people",
+    {
+     "id": "liza"
+    },
+    "link",
+    "why"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Name",
+   "type": "text",
+   "value": "Sir Dante",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "name"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Short name",
+   "type": "text",
+   "value": "Sir Dante",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "short"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Role",
+   "type": "text",
+   "value": "PE coach and admin marshal",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "role"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Where (label on screen)",
+   "type": "text",
+   "value": "Inside the gym",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "place"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Seen from afar",
+   "type": "text",
+   "value": "Coach laying out mats",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "tag"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "First look",
+   "type": "text",
+   "value": "Wet and tired, but steady",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "seen"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Cue 1",
+   "type": "text",
+   "value": "Looks wet and tired, yet calmly organizing dry mats inside the gym.",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "cues",
+    0
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Cue 2",
+   "type": "text",
+   "value": "Checking in on students with a steady, reassuring tone.",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "cues",
+    1
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Cue 3",
+   "type": "text",
+   "value": "Already drank warm water and says he'll rotate off-duty in 15 minutes.",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "cues",
+    2
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "If you call: Urgent medical aid first",
+   "type": "text",
+   "value": "Sir Dante shows no medical red flags.",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "triageFb",
+    "medical"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "If you call: Needs psychological first aid",
+   "type": "text",
+   "value": "Sir Dante is tired, which is normal, but clearly oriented, pacing himself, and coping effectively.",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "triageFb",
+    "pfa"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "If you call: Coping, monitor only",
+   "type": "text",
+   "value": "Accurate! Sir Dante is practicing healthy adaptive coping and pacing his shifts.",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "triageFb",
+    "coping"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Starting distress",
+   "type": "int",
+   "value": "25",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "stats",
+    "d"
+   ]
+  },
+  {
+   "card": "Look dante",
+   "label": "Starting trust",
+   "type": "int",
+   "value": "60",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "stats",
+    "t"
+   ]
+  },
+  {
+   "card": "Approach dante",
+   "label": "What you see",
+   "type": "text",
+   "value": "You thank Sir Dante for setting up the mats. He says he is tired but fine. He already had some warm water, and he will rotate off duty in fifteen minutes.",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "approach"
+   ]
+  },
+  {
+   "card": "Link dante",
+   "label": "Why",
+   "type": "text",
+   "value": "He is coping well and pacing his shift. Thank him, tell him where help is, and check back later.",
+   "path": [
+    "people",
+    {
+     "id": "dante"
+    },
+    "link",
+    "why"
+   ]
+  },
+  {
+   "card": "Endings typhoon",
+   "label": "Headline, 3 or 4 settled",
+   "type": "text",
+   "value": "The gym is calmer.",
+   "path": [
+    "scenario",
+    "calm"
+   ]
+  },
+  {
+   "card": "Endings typhoon",
+   "label": "Headline, none settled",
+   "type": "text",
+   "value": "The gym still needs you.",
+   "path": [
+    "scenario",
+    "needs"
+   ]
+  },
+  {
+   "card": "Lessons typhoon",
+   "label": "Lesson 1",
+   "type": "text",
+   "value": "Breathing problems come first. Wheezing, bluish lips and an empty inhaler mean the medics, now.",
+   "path": [
+    "scenario",
+    "teaches",
+    0
+   ]
+  },
+  {
+   "card": "Lessons typhoon",
+   "label": "Lesson 2",
+   "type": "text",
+   "value": "Anger often hides fear. Do not argue back. Connect around what the person wants most: knowing their child is safe.",
+   "path": [
+    "scenario",
+    "teaches",
+    1
+   ]
+  },
+  {
+   "card": "Lessons typhoon",
+   "label": "Lesson 3",
+   "type": "text",
+   "value": "Staff are survivors too. Give colleagues permission to pause, and help them reach their family.",
+   "path": [
+    "scenario",
+    "teaches",
+    2
+   ]
+  },
+  {
+   "card": "Lessons typhoon",
+   "label": "Lesson 4",
+   "type": "text",
+   "value": "Link to real information. A verified headcount, a radio or a charger calms worry faster than reassurance.",
+   "path": [
+    "scenario",
+    "teaches",
+    3
+   ]
+  }
+ ]
+}

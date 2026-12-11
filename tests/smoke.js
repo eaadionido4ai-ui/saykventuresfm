@@ -757,27 +757,52 @@ function bootRaw(raw) {
     (n.choices || []).forEach((c) => { ok(!!p.nodes[c.next], c.id + ' next exists'); ok(c.say.en && c.say.tl, c.id + ' has en and tl'); });
   }));
 
-  /* the Word script: every card points at real story text, and the saved copy reads back with no changes */
+  /* the Word scripts: every card points at real story text, and each saved copy reads back with no changes.
+     The director's notes cover every scene the storyboard makes. */
   {
     const spec = require(path.join(ROOT, 'tools', 'script-spec.js'));
-    const g = spec.build(ROOT, 'quake');
-    const get = (steps) => steps.reduce((o, st) => (o == null ? o : typeof st === 'object' ? o.find((x) => x && x.id === st.id) : o[st]), S);
-    ok(g.cards.length > 80 && new Set(g.cards.map((c) => c.id)).size === g.cards.length, 'script cards have unique IDs');
-    g.entries.forEach((e) => {
-      if (e.type === 'score') { const c = get(e.path); ok(!!c && c.d != null && c.t != null && !!c.next, 'script entry resolves: ' + e.card); return; }
-      if (e.type === 'toolscore') { const x = get(e.path); ok(!!x && x.d != null && x.t != null, 'script entry resolves: ' + e.card); return; }
-      if (e.type === 'pair') { const x = get(e.path); ok(Array.isArray(x) && x.length === 2, 'script entry resolves: ' + e.card + ', ' + e.label); return; }
-      const v = get(e.path);
-      ok(v !== undefined && String(v) === e.value, 'script entry resolves: ' + e.card + ', ' + e.label);
-    });
-    ok(!g.entries.some((e) => /[\u2013\u2014]/.test(e.value)), 'script text has no em or en dash');
-    const docx = path.join(ROOT, 'script', 'SayKventures-FM-Script-Earthquake.docx');
+    const maps = require(path.join(ROOT, 'tools', 'script-maps.js'));
+    const NAMES = { quake: 'Earthquake', typhoon: 'Typhoon', fire: 'Fire' };
     let pandoc = false;
     try { require('child_process').execFileSync('pandoc', ['--version']); pandoc = true; } catch (e) { /* pandoc not installed: skip the read-back */ }
-    if (pandoc && fs.existsSync(docx)) {
-      const out = require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'script-import.js'), docx, '--dry'], { env: process.env }).toString();
-      ok(/\*\*0 changes\*\*/.test(out) && !/Could not read|Not applied/.test(out), 'saved script reads back with no changes');
-    }
+    Object.keys(NAMES).forEach((scen) => {
+      const g = spec.build(ROOT, scen);
+      const base = scen === 'quake' ? S : S.scenarios[scen];
+      const get = (steps) => steps.reduce((o, st) => (o == null ? o : typeof st === 'object' ? o.find((x) => x && x.id === st.id) : o[st]), base);
+      ok(g.cards.length > 30 && new Set(g.cards.map((c) => c.id)).size === g.cards.length, scen + ' script cards have unique IDs');
+      g.entries.forEach((e) => {
+        if (e.type === 'score') { const c = get(e.path); ok(!!c && c.d != null && c.t != null && !!c.next, scen + ' script entry resolves: ' + e.card); return; }
+        if (e.type === 'toolscore') { const x = get(e.path); ok(!!x && x.d != null && x.t != null, scen + ' script entry resolves: ' + e.card); return; }
+        if (e.type === 'pair') { const x = get(e.path); ok(Array.isArray(x) && x.length === 2, scen + ' script entry resolves: ' + e.card + ', ' + e.label); return; }
+        const v = get(e.path);
+        ok(v !== undefined && String(v) === e.value, scen + ' script entry resolves: ' + e.card + ', ' + e.label);
+      });
+      ok(!g.entries.some((e) => /[\u2013\u2014]/.test(e.value)), scen + ' script text has no em or en dash');
+      const docx = path.join(ROOT, 'script', 'SayKventures-FM-Script-' + NAMES[scen] + '.docx');
+      if (pandoc && fs.existsSync(docx)) {
+        const out = require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'script-import.js'), docx, '--dry'], { env: process.env }).toString();
+        ok(/\*\*0 changes\*\*/.test(out) && !/Could not read|Not applied/.test(out), scen + ' saved script reads back with no changes');
+      }
+      const dirFile = path.join(ROOT, 'tools', 'director-' + scen + '.js');
+      if (!fs.existsSync(dirFile)) return;
+      const D = require(dirFile);
+      const keys = ['look'];
+      g.people.forEach((pg) => {
+        const p = pg.p;
+        ok(!!D.people[p.id], scen + ' director notes describe ' + p.id);
+        if (!pg.beats.length) { keys.push(p.id + '.approach'); return; }
+        pg.beats.forEach((b) => keys.push(p.id + '.' + b.beat.node));
+        const endKey = Object.keys(p.nodes).find((k) => p.nodes[k].end);
+        if (endKey) p.nodes[endKey].variants.forEach((v, i) => keys.push(p.id + '.' + endKey + '.' + (i + 1)));
+        if (maps.walkFrom(p).length) keys.push(p.id + '.walk');
+      });
+      keys.forEach((k) => {
+        const x = D.scenes[k];
+        ok(!!x && !!D.places[x.at] && /^(loop|once)$/.test(x.mode) && !!x.act && !!x.bg, scen + ' director scene ' + k);
+        if (x && !/^look$|\.walk$|\.approach$/.test(k)) ok(!!(x.tone && x.en && x.tl), scen + ' director scene ' + k + ' says how to deliver the line');
+      });
+      ok(!/[\u2013\u2014]/.test(fs.readFileSync(dirFile, 'utf8')), scen + ' director notes have no em or en dash');
+    });
   }
 
   ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));

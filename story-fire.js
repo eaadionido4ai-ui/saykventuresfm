@@ -3,7 +3,8 @@
    Dialogue, cues and triage feedback come from that game, with light edits for the FM style. People with
    talk: false have no conversation there, so in FM you look, make your call, then link them to help.
    Converted once from the Gemini version; edit the words here directly from now on.
-   Pictures: every img name below is a placeholder until a matching file is added to img/ (see IMAGES.md). */
+   Pictures: every img name below is a placeholder until a matching file is added to img/ (see IMAGES.md).
+   title: the beat's name in the Word script and the storyboard; the game does not show it. */
 window.SKV.scenarios = window.SKV.scenarios || {};
 window.SKV.scenarios.fire = {
   "scenario": {
@@ -278,6 +279,7 @@ window.SKV.scenarios.fire = {
       ],
       "nodes": {
         "j_approach": {
+          "title": "I ruined the whole wing",
           "face": "anxious",
           "shot": "anxious",
           "note": "Jomar stares down at his lab keys, trembling as fire trucks idle nearby.",
@@ -319,6 +321,7 @@ window.SKV.scenarios.fire = {
           ]
         },
         "j_escalated": {
+          "title": "Even you think it's my fault",
           "face": "overwhelmed",
           "shot": "overwhelmed",
           "note": "Jomar grips his knees tightly and pulls away, eyes reddening.",
@@ -348,6 +351,7 @@ window.SKV.scenarios.fire = {
           ]
         },
         "j_middle": {
+          "title": "Thanks for not grilling me",
           "face": "anxious",
           "shot": "anxious",
           "note": "Jomar loosens his grip on the keys and exhales heavily.",
@@ -376,6 +380,7 @@ window.SKV.scenarios.fire = {
           ]
         },
         "j_closing": {
+          "title": "Like a human being",
           "end": true,
           "variants": [
             {
@@ -479,6 +484,7 @@ window.SKV.scenarios.fire = {
       ],
       "nodes": {
         "b_approach": {
+          "title": "Make it stop",
           "face": "panicked",
           "shot": "panicked",
           "note": "Fire alarms echo across the field. Bea presses her palms hard against her ears.",
@@ -520,6 +526,7 @@ window.SKV.scenarios.fire = {
           ]
         },
         "b_escalated": {
+          "title": "Stop grabbing me",
           "face": "overwhelmed",
           "shot": "overwhelmed",
           "note": "Bea curls tighter and pulls back, crying through rapid breaths.",
@@ -549,6 +556,7 @@ window.SKV.scenarios.fire = {
           ]
         },
         "b_middle": {
+          "title": "Quieter over here",
           "face": "anxious",
           "shot": "anxious",
           "note": "Further from the alarms, Bea lowers her hands slowly from her ears.",
@@ -577,6 +585,7 @@ window.SKV.scenarios.fire = {
           ]
         },
         "b_closing": {
+          "title": "What I actually needed",
           "end": true,
           "variants": [
             {

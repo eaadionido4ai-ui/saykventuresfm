@@ -3,7 +3,8 @@
    Dialogue, cues and triage feedback come from that game, with light edits for the FM style. People with
    talk: false have no conversation there, so in FM you look, make your call, then link them to help.
    Converted once from the Gemini version; edit the words here directly from now on.
-   Pictures: every img name below is a placeholder until a matching file is added to img/ (see IMAGES.md). */
+   Pictures: every img name below is a placeholder until a matching file is added to img/ (see IMAGES.md).
+   title: the beat's name in the Word script and the storyboard; the game does not show it. */
 window.SKV.scenarios = window.SKV.scenarios || {};
 window.SKV.scenarios.typhoon = {
   "scenario": {
@@ -278,6 +279,7 @@ window.SKV.scenarios.typhoon = {
       ],
       "nodes": {
         "r_approach": {
+          "title": "Why won't anyone let me in?",
           "face": "angry",
           "shot": "angry",
           "note": "Rain lashes behind the gate. Mang Roberto raises his voice, gripping his umbrella.",
@@ -319,6 +321,7 @@ window.SKV.scenarios.typhoon = {
           ]
         },
         "r_escalated": {
+          "title": "Don't lecture me",
           "face": "angry",
           "shot": "angry",
           "note": "Mang Roberto steps forward, flushed and breathing heavily.",
@@ -360,6 +363,7 @@ window.SKV.scenarios.typhoon = {
           ]
         },
         "r_middle": {
+          "title": "Sorry for yelling",
           "face": "anxious",
           "shot": "anxious",
           "note": "Mang Roberto lowers his umbrella and lets out a long, exhausted breath.",
@@ -388,6 +392,7 @@ window.SKV.scenarios.typhoon = {
           ]
         },
         "r_closing": {
+          "title": "Lead the way",
           "end": true,
           "variants": [
             {
@@ -485,6 +490,7 @@ window.SKV.scenarios.typhoon = {
       ],
       "nodes": {
         "l_approach": {
+          "title": "Just two seconds",
           "face": "anxious",
           "shot": "anxious",
           "note": "Ate Liza quickly wipes her eyes when she notices you approaching on the steps.",
@@ -526,6 +532,7 @@ window.SKV.scenarios.typhoon = {
           ]
         },
         "l_escalated": {
+          "title": "I left my mother alone",
           "face": "overwhelmed",
           "shot": "overwhelmed",
           "note": "Ate Liza hugs her knees tightly, her shoulders shaking with quiet sobs.",
@@ -555,6 +562,7 @@ window.SKV.scenarios.typhoon = {
           ]
         },
         "l_middle": {
+          "title": "If I could just charge my phone",
           "face": "anxious",
           "shot": "anxious",
           "note": "Ate Liza wipes her cheeks and takes a steadier breath.",
@@ -582,6 +590,7 @@ window.SKV.scenarios.typhoon = {
           ]
         },
         "l_closing": {
+          "title": "Easier to breathe",
           "end": true,
           "variants": [
             {

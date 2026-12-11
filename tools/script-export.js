@@ -21,6 +21,14 @@ const g = spec.build(root, scen);
 const S = g.S, sc = g.scenario;
 const cat = (S.catalog || []).find((c) => c.id === scen) || { no: '01', title: sc.title };
 const today = new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+/* the director's notes, when they exist, give the screenplay sample its delivery note */
+const dirFile = path.join(__dirname, 'director-' + scen + '.js');
+const D = fs.existsSync(dirFile) ? require(dirFile) : null;
+const talkers = g.people.filter((pg) => pg.beats.length), onlyLook = g.people.filter((pg) => !pg.beats.length);
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const num = (n) => NUM[n] || String(n);
+const clockText = (c) => ((c[0] + 11) % 12 + 1) + ':' + String(c[1]).padStart(2, '0') + (c[0] >= 12 ? ' PM' : ' AM');
+const maxVersions = Math.max(0, ...talkers.map((pg) => pg.endings.length));
 
 /* ---------- look ---------- */
 const FONT = 'Arial';
@@ -96,14 +104,22 @@ function image(dot, name, maxW, maxH) {
 const st = (id) => (S.stations.find((x) => x.id === id) || { name: id }).name;
 const listWords = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const placeAt = (pl) => (/^(By|Near|At|On|In|Inside|Beside)\b/.test(pl) ? pl.charAt(0).toLowerCase() + pl.slice(1) : 'at the ' + pl.charAt(0).toLowerCase() + pl.slice(1));
-const role = (p) => 'a ' + p.role.charAt(0).toLowerCase() + p.role.slice(1);
+/* lower-case the role mid-sentence, but keep acronyms (PE) and grade levels (Grade 11) as they are */
+const lc = (r) => (/^[A-Z]{2}|^[A-Z][a-z]+ \d/.test(r) ? r : r.charAt(0).toLowerCase() + r.slice(1));
+const role = (p) => (/staff$/i.test(p.role) ? 'part of the ' : 'a ') + lc(p.role);
 
 function convoSummary(pg) {
   const p = pg.p, out = [];
+  if (!pg.beats.length) {
+    out.push(p.name + ' is ' + role(p) + '. You find ' + p.pr[1] + ' ' + placeAt(p.place) + '. Best call in Look: ' + S.triage[p.triage].toLowerCase() + '.');
+    out.push('There is no conversation in this scenario: after the call, the player reads what happens when they reach ' + p.pr[1] + ' (the card below), then ' + (p.link.ideal === 'none' ? 'checks in and moves on.' : 'links ' + p.pr[1] + ' to help.'));
+    out.push('Best link: ' + st(p.link.ideal).toLowerCase() + (p.link.ok.length ? '; also fine: ' + p.link.ok.map((x) => st(x).toLowerCase()).join(', ') : '') + '.');
+    return out.join(' ');
+  }
   const tools = [...new Set([].concat(...Object.values(p.nodes).map((n) => n.tools || [])))].map((id) => S.tools[id].label.toLowerCase());
   const walk = maps.walkFrom(p);
   out.push(p.name + ' is ' + role(p) + '. You find ' + p.pr[1] + ' ' + placeAt(p.place) + '. Best call in Look: ' + S.triage[p.triage].toLowerCase() + '.');
-  out.push(p.pr[0].charAt(0).toUpperCase() + p.pr[0].slice(1) + ' starts at distress ' + p.stats.d + ' and trust ' + p.stats.t + ', out of 100. The talk has ' + pg.beats.length + ' beats with replies and a closing beat in ' + pg.endings.length + ' versions' +
+  out.push(p.pr[0].charAt(0).toUpperCase() + p.pr[0].slice(1) + ' starts at distress ' + p.stats.d + ' and trust ' + p.stats.t + ', out of 100. The talk has ' + pg.beats.length + ' beats with replies and a closing beat' + (pg.endings.length > 1 ? ' in ' + pg.endings.length + ' versions' : '') +
     (walk.length ? ', and ' + p.pr[0] + ' may walk away if things keep getting worse.' : '. With these replies, ' + p.pr[2] + ' distress never gets high enough to walk away.'));
   if (tools.length) out.push('Actions without words that can help here: ' + listWords(tools) + '.');
   if (p.toolLoc && p.toolLoc.quiet_spot) out.push('If you offer a quieter spot, or ' + p.pr[0] + ' agrees to sit somewhere quieter, the scene moves to ' + (p.shots[Object.values(p.nodes)[0].shot[p.toolLoc.quiet_spot]] || {}).place.toLowerCase() + '.');
@@ -131,7 +147,7 @@ kids.push(gap(200));
 P('**What is inside**', { spacing: { after: 80 } });
 kids.push(bullet('Part 1. How to read an interactive script'));
 kids.push(bullet('Part 2. How to change this script and send it back'));
-kids.push(bullet('Part 3. ' + sc.title + ': the scene, your role, the scene at a glance, Look, the four conversations, help stations, actions without words, and how the scene ends'));
+kids.push(bullet('Part 3. ' + sc.title + ': the scene, your role, the scene at a glance, Look, the ' + num(talkers.length) + ' conversations' + (onlyLook.length ? ', the ' + num(onlyLook.length) + ' ' + (onlyLook.length === 1 ? 'person' : 'people') + ' you link without a talk' : '') + ', help stations, actions without words, and how the scene ends'));
 kids.push(gap(200));
 P('Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI).', { spacing: { after: 80 } });
 kids.push(para([run('Prototype script, subject for code and content validation. SayKventures is a working name; a name check is still pending. Every character is fictional.', { size: 19, color: SOFT })]));
@@ -141,9 +157,11 @@ kids.push(h1('Part 1. How to read an interactive script'));
 P('A film script runs one way, from the first scene to the last. An interactive script is cut into short moments called **beats**, and most beats end with a choice. Each choice says which beat comes next, so the story splits into **branches**, and the branches end in different ways. Writers call this a branching script.');
 P('SayKventures FM works this way. In each conversation the person speaks, you pick a reply, and the person reacts. A helpful reply usually moves the talk forward. An unhelpful one leads to a tenser beat where you get a chance to repair things. If things keep getting worse, the person walks away.');
 kids.push(h2('The same moment, written two ways'));
-P('Here is Kuya Ben\'s first beat the way a classic screenplay would set it down:');
-const ben = g.people.find((x) => x.p.id === 'ben') || g.people[0];
+const ben = talkers[0];
 const b1 = ben.p.nodes[ben.p.start];
+P('Here is ' + ben.p.name + '\'s first beat the way a classic screenplay would set it down:');
+const sample = D && D.scenes[ben.p.id + '.' + ben.p.start];
+const paren = (sample && (sample.paren || String(sample.tone || '').split(',')[0])) || b1.face;
 const guard = S.roles[0];
 /* the screenplay sample is typed in Courier New with spaces for the columns, so the shaded box stays even */
 const SPW = 64;
@@ -156,12 +174,12 @@ const spWrap = (text, indent, width, first) => {
 const SP = (text, bold) => kids.push(new Paragraph({ shading: { fill: 'F7F5F0', type: ShadingType.CLEAR, color: 'auto' }, spacing: { before: 0, after: 0, line: 240, lineRule: AUTO },
   children: [run(text || ' ', { font: 'Courier New', size: 19, bold: !!bold, color: INK })] }));
 SP('');
-SP('EXT. ' + sc.place.toUpperCase() + ', ' + ben.p.place.toUpperCase() + ' · ' + String(sc.clock[0]) + ':' + String(sc.clock[1]).padStart(2, '0') + ' AM', true);
+SP('EXT. ' + sc.place.toUpperCase() + ', ' + ben.p.place.toUpperCase() + ' · ' + clockText(sc.clock), true);
 SP('');
 spWrap(b1.note, 0, SPW).forEach((l) => SP(l));
 SP('');
 SP(' '.repeat(26) + ben.p.name.toUpperCase());
-SP(' '.repeat(21) + '(brushing it off)');
+SP(' '.repeat(Math.max(14, 26 - Math.floor(paren.length / 2))) + '(' + paren + ')');
 spWrap(b1.say.en, 14, 36).forEach((l) => SP(l));
 SP('');
 SP('YOUR CHOICE', true);
@@ -194,13 +212,13 @@ P('The game shows the replies in a different order each time, so the letters A, 
 
 kids.push(h2('How the branches end'));
 P('This scenario has endings at three levels.');
-kids.push(bullet([run('Each conversation: ', { bold: true }), run('the last beat has two versions. The game shows the first version when the person ended calm or trusting enough (its When row says how much), and the second version otherwise.')], 'ends'));
+kids.push(bullet([run('Each conversation: ', { bold: true }), run(maxVersions > 1 ? 'the last beat has two versions. The game shows the first version when the person ended calm or trusting enough (its When row says how much), and the second version otherwise.' : 'the last beat closes the talk. In this scenario each closing beat has one version, whatever the scores; the outcome in the debrief still depends on them.')], 'ends'));
 kids.push(bullet([run('Walking away: ', { bold: true }), run('a conversation can end early. If a person\'s distress reaches the top (98 out of 100), they walk away, and the Walk-away card says what happens. The player can then try the conversation again.')], 'ends'));
-kids.push(bullet([run('The whole scene: ', { bold: true }), run('after all four people, the scene report opens with one of three headlines, depending on how many people ended settled and linked to the right help.')], 'ends'));
+kids.push(bullet([run('The whole scene: ', { bold: true }), run('after all ' + num(g.people.length) + ' people, the scene report opens with one of three headlines, depending on how many people ended settled and linked to the right help.')], 'ends'));
 P('The debrief also gives each person an outcome: **Settled and linked** (distress 40 or less and the best link), **Partly settled** (distress 60 or less and a fitting link), **Still distressed**, or **Pulled away** (they walked away). These labels belong to the game, not to the script.', { spacing: { before: 80, after: 120 } });
 
 kids.push(h2('Reading a branch map'));
-P('Each conversation in Part 3 starts with a map of its beats. Boxes are beats, named as in the cards. Green arrows are helpful replies and red arrows are unhelpful ones, with the reply letters from the cards. A red arrow that loops back means the person stays in that tense beat. A dashed arrow means the person may walk away there if their distress keeps rising. Gold boxes are the two versions of the closing beat.');
+P('Each conversation in Part 3 starts with a map of its beats. Boxes are beats, named as in the cards. Green arrows are helpful replies and red arrows are unhelpful ones, with the reply letters from the cards. A red arrow that loops back means the person stays in that tense beat. A dashed arrow means the person may walk away there if their distress keeps rising. Gold boxes are ' + (maxVersions > 1 ? 'the two versions of the closing beat.' : 'the closing beat.') + '');
 kids.push(image(maps.legendDot(), 'Map legend', 600, 200));
 
 kids.push(h2('Words used in this script'));
@@ -222,7 +240,7 @@ kids.push(new Paragraph({ heading: HeadingLevel.HEADING_1, spacing: { before: 48
   'Change words only in the **white boxes**. The gray boxes hold the IDs and labels the game uses to find each line, so leave them as they are.',
   'Rewrite as much as you like: lines in English and Taglish, replies, coach notes, cues, feedback, the brief and the lessons.',
   'Keep **{ROLE_INTRO}** in a reply where the player introduces themself. Keep **{Name}**, **{He}**, **{him}** and **{His}** in the action cards.',
-  'In a **Score and next** row, keep the pattern: Helpful or Not helpful, then distress, trust and next, for example: Helpful · distress -6 · trust +18 · next b2. Next must be a beat ID from the same conversation. Change the numbers only if you want the scoring to change.',
+  'In a **Score and next** row, keep the pattern: Helpful or Not helpful, then distress, trust and next, for example: ' + spec.scoreText(b1.choices.find((c) => c.good) || b1.choices[0]) + '. Next must be a beat ID from the same conversation. Change the numbers only if you want the scoring to change.',
   'For a new beat, reply or ending, describe it in the **Notes** box at the end of that conversation. New branches need new pictures and code, so I build those myself.',
   'Turn on **Track Changes** in Word (Review, then Track Changes) if you want a record of your edits. I read the final text either way.',
   'Upload the edited file here. A Markdown copy (.md) works too. I apply every change to the game, run the checks, and send back a list of what changed with a fresh copy of this script.'
@@ -241,15 +259,16 @@ if (g.roles.length) {
   g.roles.forEach((c) => { kids.push(cardTable(c)); kids.push(gap()); });
 }
 kids.push(h2('The scene at a glance'));
-P('The player can help the four people in any order. Each person goes through Look, Listen and Link, then a debrief. After all four, the scene report shows one of three headlines.');
+P('The player can help the ' + num(g.people.length) + ' people in any order. Each person goes through Look, Listen and Link, then a debrief' + (onlyLook.length ? ' (people with no conversation skip Listen)' : '') + '. After all ' + num(g.people.length) + ', the scene report shows one of three headlines.');
 kids.push(image(maps.sceneDot(g), 'The scene at a glance', 624, 500));
-kids.push(h2('Look: the four people', true));
+kids.push(h2('Look: the ' + num(g.people.length) + ' people', true));
 P('From a distance, the player sees a label for each person (Seen from afar and First look). Up close, the player reads three cues and makes a call. Each call gets its own feedback.');
 g.people.forEach((pg) => { kids.push(cardTable(pg.look)); kids.push(gap()); });
 
-g.people.forEach((pg, i) => {
+let convoNo = 0;
+g.people.forEach((pg) => {
   const p = pg.p;
-  kids.push(h2('Conversation ' + (i + 1) + ': ' + p.name, true));
+  kids.push(h2(pg.beats.length ? 'Conversation ' + (++convoNo) + ': ' + p.name : 'Look and link: ' + p.name, true));
   P(convoSummary(pg));
   if (pg.approach) { kids.push(cardTable(pg.approach)); kids.push(gap()); }
   if (pg.beats.length) kids.push(image(maps.personDot(pg, S), 'Branch map: ' + p.name, 600, 640));
@@ -259,7 +278,7 @@ g.people.forEach((pg, i) => {
     kids.push(gap(80));
   });
   if (pg.endings.length) { kids.push(h3('Closing beat')); pg.endings.forEach((c) => { kids.push(cardTable(c)); kids.push(gap(100)); }); }
-  if (pg.walkaway || pg.late) kids.push(h3('Walk-away and late arrival'));
+  if (pg.walkaway || pg.late) kids.push(h3(pg.walkaway && pg.late ? 'Walk-away and late arrival' : pg.walkaway ? 'Walk-away' : 'Late arrival'));
   if (pg.walkaway) {
     if (!maps.walkFrom(p).length) pg.walkaway.rows[0].value = 'Distress reaches the top (98 or more). With these replies it cannot happen, so players will not see this.';
     kids.push(cardTable(pg.walkaway)); kids.push(gap(100));
@@ -285,7 +304,7 @@ if (g.tools.length) {
 }
 if (g.grounding.length) {
   kids.push(h3('Grounding, 5-4-3-2-1'));
-  P('The grounding action opens these five steps. The person\'s answers here are written for the Covered Court.');
+  P('The grounding action opens these five steps. The person\'s answers here are written for the ' + sc.place + '.');
   g.grounding.forEach((c) => { kids.push(cardTable(c)); kids.push(gap()); });
 }
 kids.push(h2('How the scene ends', true));
