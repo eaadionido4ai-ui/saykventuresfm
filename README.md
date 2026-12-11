@@ -56,9 +56,9 @@ The typhoon and fire scenarios run with labelled placeholders: each one says *Pi
 | `img/` | Earthquake: 14 scene photos, 16 mood portraits, 4 briefing crops, logos (WebP) | 2 MB |
 | `IMAGES.md` | The typhoon and fire pictures still to make | |
 | `VOICEOVER.md` | Recording script and specs for all three scenarios, generated from the story files | |
-| `SHOTLIST.md` | Flow prompts for the earthquake's full-motion clips | |
-| `script/` | The Word script and storyboard, their baselines, and lists of imported changes | |
-| `tools/` | Script export and import, storyboard, branch maps, voiceover script, Flow shot list | |
+| `SHOTLIST.md` | Earlier shared Flow clips for the earthquake; the director's storyboard now has a prompt for every scene | |
+| `script/` | The Word script, the director's storyboard, the Flow frames pack, the baselines, and lists of imported changes | |
+| `tools/` | Script export and import, storyboard and its director's notes, branch maps, voiceover script, Flow shot list | |
 | `tests/smoke.js` | Plays every scenario in both languages, on desktop and phone widths, and checks the script reads back cleanly | |
 
 Story edits touch only the story files. Look changes touch only `style.css`. This keeps each edit small.
@@ -68,7 +68,8 @@ Story edits touch only the story files. Look changes touch only `style.css`. Thi
 The `script/` folder holds the Word files for writing and planning, starting with the earthquake:
 
 - **`SayKventures-FM-Script-Earthquake.docx`**, the interactive script. It explains how a branching script works, then sets out every line of the scenario as beat cards: the brief, the roles, Look, each conversation with its branch map, the closing beats, walk-aways, links, actions, grounding and the scene endings. Edit the white boxes and send the file back; `npm run script:import -- <file>` applies only what was edited to `story.js`, in place, and writes a list of the changes to `script/changes/`. A Markdown copy (`pandoc -f docx -t gfm`) imports the same way.
-- **`SayKventures-FM-Storyboard-Earthquake.docx`**, the storyboard. One panel per beat: the picture framed where the camera leans in, the face beside the line, what we see and hear, the Flow clip from `SHOTLIST.md`, and the panel each reply leads to. The brief, Look, Link, debrief and scene report are captured from the game.
+- **`SayKventures-FM-Storyboard-Earthquake.docx`**, the director's storyboard. It opens with how to make the clips in Google Flow, a visual bible (the world, the people, the places, props) and a shot list. Then every scene that needs a clip gets its own page: the first frame, the line in English and Taglish with how to say each, the director's notes (setting, background movement, what the person feels, what we see, camera, light, sound, continuity), where each reply leads, and a Flow prompt ready to paste, with an optional Taglish speaking take. The brief, Look closer, Link, debrief and scene report are captured from the game as small panels. The notes live in `tools/director-quake.js`; the lines come from `story.js`.
+- **`SayKventures-FM-Flow-Frames-Earthquake.zip`**, the frames pack: each scene picture as a JPG to upload to Flow as the first (and, for loops, last) frame, plus a 16:9 copy of the Look picture.
 - **`script/baseline/`** keeps the words as they were when each copy was made, so an import changes only what was edited even if the game moved on in between. Keep these files in git.
 
 After story changes, rebuild with `npm run script` and `npm run storyboard`. The tools need pandoc and Graphviz (`dot`); the storyboard also needs Chrome, `playwright` and `sharp`. Beat names (`title` in `story.js`) appear in the script and storyboard only.
@@ -115,6 +116,6 @@ Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Sci
 - Look, Listen, Link follows *Psychological First Aid: Guide for Field Workers* (World Health Organization, War Trauma Foundation and World Vision International, 2011).
 - The scene and character pictures are AI-generated to depict the emotions and visual cues a responder may see on the scene, so players can practice spotting them and shaping their response. Every character is fictional. A small "AI-generated" label sits on each scene photo, and the home screen, briefing and Credits page explain why.
 - Privacy: nothing leaves the player's device. Settings stay in the browser; the report is shared only if the player copies it. No names are collected (RA 10173).
-- Status: prototype, subject for code and content validation. Version 0.2.0 adopts the Aftershock to Sunrise design; 0.2.1 adds the incident list to the brief and carries the picked incident over to training; 0.3.0 makes the typhoon and fire scenarios playable, with picture placeholders; 0.3.1 adds the editable Word script and the storyboard for the earthquake.
+- Status: prototype, subject for code and content validation. Version 0.2.0 adopts the Aftershock to Sunrise design; 0.2.1 adds the incident list to the brief and carries the picked incident over to training; 0.3.0 makes the typhoon and fire scenarios playable, with picture placeholders; 0.3.1 adds the editable Word script and the storyboard for the earthquake, and the storyboard is now a director's shooting script with a Flow prompt and Taglish line for every scene.
 
 The original Gemini version of the game lives in [saykventures](https://github.com/eaadionido4ai-ui/saykventures).

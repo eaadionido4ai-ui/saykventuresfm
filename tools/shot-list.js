@@ -151,6 +151,8 @@ const md = [
   '',
   'Generated from `tools/shot-list.js`. Ready-to-paste prompts for Google Flow, using the scene photos as frames. File names match the frames pack.',
   '',
+  '> **Newer:** the earthquake\'s director\'s storyboard (`script/SayKventures-FM-Storyboard-Earthquake.docx`) has its own Flow prompt for every scene, with direction notes and the Taglish lines. Use those first; this list keeps the earlier set of shared clips.',
+  '',
   '**' + out.filter((s) => !s.optional).length + ' clips** (' + out.filter((s) => s.kind === 'loop' && !s.optional).length + ' loops, ' + out.filter((s) => s.kind === 'react').length + ' reactions), plus ' + out.filter((s) => s.optional).length + ' optional.',
   '',
   '## How to make each clip',
