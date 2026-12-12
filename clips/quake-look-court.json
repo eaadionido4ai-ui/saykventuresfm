@@ -1,0 +1,11 @@
+{
+ "src": "clips/quake-look-court",
+ "mode": "loop",
+ "dur": 8.04,
+ "loop": true,
+ "vol": 0.6,
+ "band": [
+  12.33,
+  75.33
+ ]
+}

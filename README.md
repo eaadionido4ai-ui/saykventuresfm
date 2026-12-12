@@ -46,20 +46,22 @@ The typhoon and fire scenarios run with labelled placeholders: each one says *Pi
 
 | File | What it holds | About how big |
 |---|---|---|
-| `index.html` | Page shell, home, About and Credits | 172 lines |
-| `style.css` | The whole look, including the motion | 485 lines |
-| `game.js` | The engine: Learn, Brief, Look, Listen, Link, Debrief, saves per scenario, picture placeholders | 1,080 lines |
+| `index.html` | Page shell, home, About and Credits | 174 lines |
+| `style.css` | The whole look, including the motion | 500 lines |
+| `game.js` | The engine: Learn, Brief, Look, Listen, Link, Debrief, saves per scenario, picture placeholders, video clips | 1,260 lines |
 | `story.js` | The earthquake scenario, plus what all scenarios share: the incident list, roles, calls, help stations, actions, grounding | 525 lines |
 | `story-typhoon.js` | Super Typhoon & Flash Flood: briefing, people, dialogue, feedback | 660 lines |
 | `story-fire.js` | Science Wing Fire & Smoke Evacuation: briefing, people, dialogue, feedback | 655 lines |
 | `lessons.js` | The four lessons of the learning module and the pocket guide, in English and Taglish | 458 lines |
+| `clips.js` | The list of video clips the game plays, written by `tools/clip-prep.py` | |
+| `clips/` | Earthquake: the court loop and Kuya Ben's six clips (MP4, 1280x720) | 8 MB |
 | `img/` | Earthquake: 14 scene photos, 16 mood portraits, 4 briefing crops, logos (WebP) | 2 MB |
 | `IMAGES.md` | The typhoon and fire pictures still to make | |
 | `VOICEOVER.md` | Recording script and specs for all three scenarios, generated from the story files | |
 | `SHOTLIST.md` | Earlier shared Flow clips for the earthquake; the director's storyboard now has a prompt for every scene | |
 | `script/` | The Word script, the director's storyboard, the Flow frames pack, the baselines, and lists of imported changes | |
-| `tools/` | Script export and import, storyboard and its director's notes, branch maps, voiceover script, Flow shot list | |
-| `tests/smoke.js` | Plays every scenario in both languages, on desktop and phone widths, checks each Word script reads back cleanly, and checks the director's notes cover every scene | |
+| `tools/` | Script export and import, storyboard and its director's notes, branch maps, voiceover script, Flow shot list, clip preparation (`clip-prep.py`, `clips.json`) | |
+| `tests/smoke.js` | Plays every scenario in both languages, on desktop and phone widths, checks each Word script reads back cleanly, checks the director's notes cover every scene, and checks the clips match the storyboard and play where they belong | |
 
 Story edits touch only the story files. Look changes touch only `style.css`. This keeps each edit small.
 
@@ -76,7 +78,7 @@ After story changes, rebuild with `npm run script` and `npm run storyboard` (all
 
 ## How the motion works
 
-The photos are "living stills": no video is needed.
+The photos are "living stills": they move without video, and video clips play over them where a scene has one (see Video clips).
 
 - **Push-in.** While a person speaks, the camera zooms toward their face (`fx`, `fy` in the story files mark the face position in each photo), then eases back while you decide.
 - **Mood change.** Each line names a photo (`shot`) and a portrait (`face`). The engine crossfades between them.
@@ -85,7 +87,34 @@ The photos are "living stills": no video is needed.
 - **Colour temperature.** A cool storm tint while distress is high, warming toward sunrise as it falls. The ring around the portrait shows distress too.
 - **Typewriter text**, tap to skip. Reduced motion turns all of this off.
 
-**Ready for full-motion video.** Each moment of a conversation is one beat: a picture now, a short clip later. A progress line runs along the bottom of the picture as the line plays, and **Replay** plays the moment again. No text sits over faces, so clips can drop into the same slot without changing the screen. When making clips in Flow, keep the person in the middle third of the frame, because phones crop the sides.
+**Full-motion video.** Each moment of a conversation is one beat: a picture, or a short clip where one has been made. A progress line runs along the bottom of the picture as the line plays, and **Replay** plays the moment again. When making clips, keep the person in the middle third of the frame, because phones crop the sides.
+
+## Video clips
+
+The earthquake has its first clips: the Covered Court for Look, and Kuya Ben's six scenes (`ben.b1`, `ben.b2`, `ben.b_worse`, both closing versions and the walk-away). Every other moment keeps its living still until its clip is made.
+
+- **One clip per beat, named as in the storyboard.** `clips.js` maps each storyboard scene (`look`, `<person>.<beat>`, `<person>.<closing beat>.<version>`, `<person>.walk`) to its file in `clips/`.
+- **Seamless, not a collage.** Each new clip dissolves in over the last frame of the one before (0.6 s), and the picture under it changes with it, so moments flow into each other with no cut and nothing is stitched over a still. The slow push, sway and lean-in move picture and clip together. On a clip, the lean-in is gentler (1.2 instead of 1.42), because the clip already moves.
+- **The storyboard's Loop and Plays once.** A silent Loop scene (the court) repeats; the player hides the seam with a short dissolve, and the file itself is cut where its end matches its start. A speaking clip plays its line once, then holds its last frame under the living-still motion while the player reads and chooses, so nobody repeats a line. A Plays once scene (the cold closing, the walk-away) holds its final pose; the walk-away caption comes up when its clip ends.
+- **Words follow the voice.** The typed line keeps pace with the speech in the clip (`talk` in `clips.js` marks when the speech starts and ends), so the choices appear when the person finishes talking. Tap the conversation to show the full line at once. The clip speaks in the language it was made in; the text follows the language setting.
+- **Your turn.** When you pick a reply while someone is still talking, their voice fades out and the frame holds.
+- **Look.** With a Look clip, the stage takes the clip's 16:9 shape and the markers move into the band the clip shows (`band` in `clips.js`), so they stay on the people.
+- **Sound.** On by default, with a button on the stage and a setting in Responder settings. If a browser will not play sound before a tap, the clip plays muted and the sound button lights up: tap it to hear the voice.
+- **Reduced motion** keeps the stills and plays no clips. Clips rest when you leave their screen or the page.
+- **Fetched ahead.** While you read, the clips the conversation can reach next are fetched, so each is ready when it is needed.
+
+### Adding or replacing clips
+
+1. Name each file as the storyboard says (`quake-ben-b2.mp4` and so on); a prefix such as `Scene_13_` is fine.
+2. Add a line for it in `tools/clips.json` if it is new: its `key` (the storyboard scene), `mode` (`loop` or `once`), and for a clip voiced separately, `voice` with the reference clip.
+3. Run `python3 tools/clip-prep.py --src <folder with the clips>` (needs ffmpeg, numpy, scipy, opencv-python-headless, praat-parselmouth and soundfile). It squares each clip to 16:9 at 1280x720, evens out loudness, matches voices, builds seamless loops, writes `clips/` and rewrites `clips.js`. Use `--only <name>` to redo some clips.
+4. Run the tests, then commit `clips/`, `clips.js` and `tools/clips.json`.
+
+A clean clip that replaces one with a watermark only needs the same file name and a rerun of step 3.
+
+**Voice matching** brings a separately voiced clip closer to the character's reference clip (for Kuya Ben, `quake-ben-b1`, made in Flow): Praat moves the speaking pitch toward a target (`pitch` in `clips.json`, kept within about 4.5 semitones of the clip's own so it still sounds natural), narrows or widens the pitch range, shifts the voice's resonances (`formant`), then an equalizer moves the average tone toward the reference. Only the speaker's own voiced frames count, not quieter voices in the background. It is an approximation, not a voice clone: the clips should sound like one person, but a voice made in one take will always match best. For Kuya Ben the tone gap to the reference fell from 3.2 to 4.4 dB before matching to 0.8 to 1.7 dB after.
+
+**Encoding.** H.264 with one keyframe per clip (periodic keyframes make a still scene pulse once a second), CRF 24, AAC mono, loudness about -19 LUFS for speech; the court ambience is quieter. Each speaking clip is about 1 MB.
 
 ## Editing the story
 
@@ -105,7 +134,7 @@ After editing, run `npm test` (needs `npm install` once), and `npm run voice` to
 
 1. `node --check` on `game.js` and the story files
 2. Em dash and en dash scan (none allowed)
-3. `node tests/smoke.js` (1,969 checks)
+3. `node tests/smoke.js` (2,077 checks)
 
 ## Credits and notes
 
@@ -114,8 +143,8 @@ Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Sci
 - SayKventures: Sayantipikong Pagpapaunlad ng Kasanayan sa Sikolohiya ng Pakikitungo sa Panahon ng Sakuna. Working name; a name check is still pending.
 - A practice tool, not a certification: the game draws on psychological first aid (PFA) principles, but playing it does not make anyone a PFA provider, counselor or mental health professional.
 - Look, Listen, Link follows *Psychological First Aid: Guide for Field Workers* (World Health Organization, War Trauma Foundation and World Vision International, 2011).
-- The scene and character pictures are AI-generated to depict the emotions and visual cues a responder may see on the scene, so players can practice spotting them and shaping their response. Every character is fictional. A small "AI-generated" label sits on each scene photo, and the home screen, briefing and Credits page explain why.
+- The scene and character pictures are AI-generated to depict the emotions and visual cues a responder may see on the scene, so players can practice spotting them and shaping their response. Every character is fictional. A small "AI-generated" label sits on each scene photo, and the home screen, briefing and Credits page explain why. The video clips are AI-generated from the same pictures (Google Flow and Creatify), and the Credits page says so. Clips made on Creatify's free plan carry its watermark; a clean export, or the same scene made again in Flow, replaces them under the same file names.
 - Privacy: nothing leaves the player's device. Settings stay in the browser; the report is shared only if the player copies it. No names are collected (RA 10173).
-- Status: prototype, subject for code and content validation. Version 0.2.0 adopts the Aftershock to Sunrise design; 0.2.1 adds the incident list to the brief and carries the picked incident over to training; 0.3.0 makes the typhoon and fire scenarios playable, with picture placeholders; 0.3.1 adds the editable Word script and the storyboard for the earthquake, and the storyboard is now a director's shooting script with a Flow prompt and Taglish line for every scene; the typhoon and fire scenarios have their own scripts and storyboards, with picture placeholders.
+- Status: prototype, subject for code and content validation. Version 0.2.0 adopts the Aftershock to Sunrise design; 0.2.1 adds the incident list to the brief and carries the picked incident over to training; 0.3.0 makes the typhoon and fire scenarios playable, with picture placeholders; 0.3.1 adds the editable Word script and the storyboard for the earthquake, and the storyboard is now a director's shooting script with a Flow prompt and Taglish line for every scene; the typhoon and fire scenarios have their own scripts and storyboards, with picture placeholders; 0.4.0 plays the first video clips (the earthquake's Covered Court and Kuya Ben), with dissolves between moments, typing that follows the voice, a sound setting and voice matching.
 
 The original Gemini version of the game lives in [saykventures](https://github.com/eaadionido4ai-ui/saykventures).

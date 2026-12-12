@@ -1,0 +1,83 @@
+{
+  "about": "Full-motion clips for tools/clip-prep.py. name: the storyboard's clip name (the source file must end with it). key: the storyboard scene. mode: loop or once, as in the storyboard. voice: match the speaker to a reference clip (pitch: the speaking median to aim for in Hz, kept within about 4.5 semitones of the clip's own, formant ratio below 1 lowers the voice's resonances). lufs: loudness. vol: how loud the game plays it (0 to 1). loop: make a seamless loop (silent clips only). band: where a Look clip sits on the Look picture (top and height, percent). speech: false when nobody speaks.",
+  "scenarios": {
+    "quake": [
+      {
+        "name": "quake-look-court",
+        "key": "look",
+        "mode": "loop",
+        "speech": false,
+        "lufs": -30,
+        "vol": 0.6,
+        "loop": {
+          "fade": 0.75,
+          "search": [
+            7.0,
+            10.0
+          ]
+        },
+        "band": [
+          12.33,
+          75.33
+        ]
+      },
+      {
+        "name": "quake-ben-b1",
+        "key": "ben.b1",
+        "mode": "loop",
+        "lufs": -19
+      },
+      {
+        "name": "quake-ben-b2",
+        "key": "ben.b2",
+        "mode": "loop",
+        "lufs": -19.5,
+        "voice": {
+          "ref": "quake-ben-b1",
+          "pitch": 179,
+          "formant": 0.945
+        }
+      },
+      {
+        "name": "quake-ben-b_worse",
+        "key": "ben.b_worse",
+        "mode": "loop",
+        "lufs": -20.5,
+        "voice": {
+          "ref": "quake-ben-b1",
+          "pitch": 150,
+          "formant": 0.953
+        }
+      },
+      {
+        "name": "quake-ben-b_end-1",
+        "key": "ben.b_end.1",
+        "mode": "loop",
+        "lufs": -19,
+        "voice": {
+          "ref": "quake-ben-b1",
+          "pitch": 175,
+          "formant": 0.963
+        }
+      },
+      {
+        "name": "quake-ben-b_end-2",
+        "key": "ben.b_end.2",
+        "mode": "once",
+        "lufs": -19.5,
+        "voice": {
+          "ref": "quake-ben-b1",
+          "pitch": 168,
+          "formant": 0.938
+        }
+      },
+      {
+        "name": "quake-ben-walk",
+        "key": "ben.walk",
+        "mode": "once",
+        "speech": false,
+        "lufs": -21
+      }
+    ]
+  }
+}

@@ -68,7 +68,7 @@ ul.clean{margin:0;padding-left:20px;display:grid;gap:4px}
 .prog .on{background:var(--coral);border-color:var(--coral);color:var(--coral-i)}
 .prog .skip{background:transparent;border-style:dashed;color:var(--muted2);text-decoration:line-through;opacity:.8}
 
-/* stage: the living still, later a video slot */
+/* stage: the living still, with video clips over it where a scene has them */
 .stage{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#24323A;isolation:isolate;border:1px solid var(--line)}
 .stage.court{aspect-ratio:1200/896}
 @media(max-width:899px){#stage{aspect-ratio:4/3}}
@@ -78,6 +78,15 @@ ul.clean{margin:0;padding-left:20px;display:grid;gap:4px}
 .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fx,50%) var(--fy,50%);opacity:0;transition:opacity .9s ease,object-position 1.6s cubic-bezier(.45,.05,.2,1)}
 .shot.on{opacity:1;animation:kb 24s ease-in-out infinite alternate}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.05) translate(-.5%,-.4%)}}
+/* the slow push breathes on one layer for every picture and clip, so it never restarts when they change */
+.kbw{position:absolute;inset:0;animation:kb 24s ease-in-out infinite alternate}
+.kbw .shot.on{animation:none}
+/* clips: the new one dissolves in on top of the last, which rests once covered */
+.clip{z-index:1;transition:opacity .6s ease;background:transparent}
+.clip.top{z-index:2}
+.clip.cut{transition:none}
+.stage.court.vid{aspect-ratio:16/9}
+.stage.court.vid .shot{object-position:50% 50%}
 .tint{position:absolute;inset:0;pointer-events:none;background:var(--tint,transparent);transition:background 1.6s ease}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(8,14,18,var(--vo,.32)) 100%),linear-gradient(180deg,rgba(14,27,34,.55),rgba(14,27,34,0) 24%,rgba(14,27,34,0) 60%,rgba(14,27,34,.86));transition:background .8s}
 .nometer .tint{display:none}
@@ -87,6 +96,12 @@ ul.clean{margin:0;padding-left:20px;display:grid;gap:4px}
 .ai{position:absolute;right:10px;top:10px;z-index:3;font-size:10.5px;font-weight:700;line-height:1;color:var(--soft);background:rgba(14,27,34,.6);border-radius:999px;padding:5px 8px;pointer-events:none}
 .replay{position:absolute;right:10px;top:38px;z-index:3;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:rgba(14,27,34,.62);border:1px solid var(--line2);color:var(--ink);font-size:12px;font-weight:700}
 .replay svg{width:14px;height:14px}
+.sbtns{position:absolute;right:10px;top:38px;z-index:3;display:flex;gap:6px}
+.sbtns .replay{position:static}
+.replay.snd{width:34px;padding:0;justify-content:center}
+.replay.snd svg{width:16px;height:16px}
+.replay.snd[aria-pressed="false"]{color:var(--muted)}
+.replay.snd.ask{background:var(--gold);border-color:var(--gold);color:var(--gold-i);animation:glow 1.8s ease-in-out infinite}
 .cover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:18px;color:#fff;background:linear-gradient(rgba(14,27,34,0) 20%,rgba(14,27,34,.94));animation:fin .6s ease both}
 .cover h3{font-size:17px}
 
@@ -112,7 +127,7 @@ ul.clean{margin:0;padding-left:20px;display:grid;gap:4px}
 .nometer .meters,.nometer .deltas{display:none!important}
 .beat{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;background:rgba(255,246,233,.12)}
 .beat i{display:block;height:100%;width:0;background:var(--gold);transition:width .15s linear}
-@media(max-width:520px){.meters{width:96px}.name{font-size:13.5px}.ident{gap:9px;left:10px;right:10px;bottom:10px}.replay{top:36px}}
+@media(max-width:520px){.meters{width:96px}.name{font-size:13.5px}.ident{gap:9px;left:10px;right:10px;bottom:10px}.replay,.sbtns{top:36px}}
 
 /* look */
 .pin{position:absolute;left:var(--x);top:var(--y);z-index:2;width:44px;height:56px;margin:-28px 0 0 -22px;border:0;background:none;padding:0;color:rgba(255,246,233,.88);transform:scale(calc(1 / var(--z,1)));transition:transform 1.6s cubic-bezier(.45,.05,.2,1),color .3s}

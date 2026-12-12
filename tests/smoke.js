@@ -1,5 +1,6 @@
 /* jsdom smoke test for SayKventures FM: plays the earthquake's four conversations in both languages and modes,
-   then the typhoon and fire incidents, their separate saves and the picture stand-ins. */
+   then the typhoon and fire incidents, their separate saves and the picture stand-ins, then the video clips
+   (with stand-in media, since jsdom cannot play video). */
 const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
@@ -8,6 +9,7 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<sc
 const storySrc = fs.readFileSync(path.join(ROOT, 'story.js'), 'utf8');
 const gameSrc = fs.readFileSync(path.join(ROOT, 'game.js'), 'utf8');
 const lessonSrc = fs.readFileSync(path.join(ROOT, 'lessons.js'), 'utf8');
+const clipsSrc = fs.readFileSync(path.join(ROOT, 'clips.js'), 'utf8');
 /* every story file named in index.html, in page order */
 const storyFiles = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<script src="(story[^"]*\.js)"><\/script>/g) || []).map((t) => t.match(/src="([^"]+)"/)[1]);
 const storyAll = storyFiles.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
@@ -26,7 +28,25 @@ function boot(lsInit) {
   w.SKV_TEST = true;
   w.eval(storyAll);
   w.eval(lessonSrc);
+  w.eval(clipsSrc);
   w.eval(gameSrc);
+  return w;
+}
+/* jsdom has no video playback: these stand-ins let the game believe it can play clips, and record what it asks for */
+function bootMedia(lsInit) {
+  const vc = new VirtualConsole();
+  vc.on('jsdomError', (e) => { if (!/Not implemented: .*scrollTo/.test(String(e.message))) errors.push(String(e.message)); });
+  vc.on('error', (e) => errors.push(String(e)));
+  const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://example.test/', virtualConsole: vc, pretendToBeVisual: true });
+  const w = dom.window;
+  if (lsInit) Object.entries(lsInit).forEach(([k, v]) => w.localStorage.setItem('skvfm.' + k, JSON.stringify(v)));
+  const M = w.HTMLMediaElement.prototype;
+  M.canPlayType = () => 'maybe';
+  M.play = function () { this.dataset.plays = String(Number(this.dataset.plays || 0) + 1); return Promise.resolve(); };
+  M.pause = function () { this.dataset.paused = String(Number(this.dataset.paused || 0) + 1); };
+  M.load = function () {};
+  w.SKV_TEST = true;
+  w.eval(storyAll); w.eval(lessonSrc); w.eval(clipsSrc); w.eval(gameSrc);
   return w;
 }
 const flush = () => new Promise((r) => setTimeout(r, 5));
@@ -37,7 +57,7 @@ function bootRaw(raw) {
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://example.test/', virtualConsole: vc, pretendToBeVisual: true });
   const w = dom.window;
   Object.entries(raw).forEach(([k, v]) => w.localStorage.setItem(k, v));
-  w.SKV_TEST = true; w.eval(storyAll); w.eval(lessonSrc); w.eval(gameSrc);
+  w.SKV_TEST = true; w.eval(storyAll); w.eval(lessonSrc); w.eval(clipsSrc); w.eval(gameSrc);
   return w;
 }
 
@@ -122,7 +142,7 @@ function bootRaw(raw) {
   dashFree('start');
   await click($('[data-open="setup"]'), 'open setup');
   ok(!!$('#layer .sheet'), 'setup sheet open');
-  ok($$('#layer .opt').length === 10, 'setup options');
+  ok($$('#layer .opt').length === 12, 'setup options');
   await click(d.querySelector('#layer [data-cfg="role"][data-val=\'"faculty"\']'), 'role faculty');
   ok(w.SKVFM.state.cfg.role === 'faculty', 'role set');
   await click($('#layer .btn[data-close]'), 'close setup');
@@ -803,6 +823,115 @@ function bootRaw(raw) {
       });
       ok(!/[\u2013\u2014]/.test(fs.readFileSync(dirFile, 'utf8')), scen + ' director notes have no em or en dash');
     });
+  }
+
+  /* video clips: every clip in clips.js is a storyboard scene, plays the way the storyboard says, and its file exists */
+  {
+    ok(/<script src="clips\.js"><\/script>\s*<script src="game\.js"><\/script>/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), 'clips.js loads right before game.js');
+    const wc = new JSDOM('', { runScripts: 'outside-only' }).window;
+    wc.eval(clipsSrc);
+    const C = wc.SKV_CLIPS || {};
+    ok(Object.keys(C.quake || {}).length >= 7, 'earthquake clips listed');
+    Object.keys(C).forEach((scen) => {
+      const D = require(path.join(ROOT, 'tools', 'director-' + scen + '.js'));
+      Object.keys(C[scen]).forEach((k) => {
+        const c = C[scen][k], x = D.scenes[k];
+        ok(fs.existsSync(path.join(ROOT, c.src + '.mp4')) && fs.statSync(path.join(ROOT, c.src + '.mp4')).size > 100000, scen + ' clip file exists: ' + c.src);
+        ok(!!x, scen + ' clip ' + k + ' is a storyboard scene');
+        ok(!!x && x.mode === c.mode, scen + ' clip ' + k + ' plays as the storyboard says: ' + c.mode);
+        ok(!c.loop || (c.mode === 'loop' && !c.talk), scen + ' only silent loop scenes repeat: ' + k);
+        ok(!c.talk || (c.talk[0] >= 0 && c.talk[0] < c.talk[1] && c.talk[1] <= c.dur + 0.2), scen + ' speech timing sits inside the clip: ' + k);
+        ok(!c.band || (c.band.length === 2 && c.band[0] >= 0 && c.band[0] + c.band[1] <= 100.01), scen + ' look band fits the picture: ' + k);
+      });
+    });
+    ok(!/[\u2013\u2014]/.test(clipsSrc + fs.readFileSync(path.join(ROOT, 'tools', 'clip-prep.py'), 'utf8') + fs.readFileSync(path.join(ROOT, 'tools', 'clips.json'), 'utf8')), 'clip files have no em or en dash');
+  }
+  /* video clips in play: the Look loop, one clip per moment with the right version at the close, the walk-away,
+     sound and reduced motion */
+  {
+    const wm = bootMedia({ role: 'guard', lang: 'en' });
+    const dm = wm.document;
+    const q = (s) => dm.querySelector(s), qq = (s) => Array.from(dm.querySelectorAll(s));
+    const cl = async (el, msg) => { ok(!!el, 'element exists: ' + msg); if (el) { el.click(); await flush(); } };
+    const C = wm.SKV_CLIPS.quake;
+    const front = () => q('#stage video.clip.on.top');
+    const playing = (file) => { const v = front(); return !!v && /clips\/[\w-]+\.mp4$/.test(v.getAttribute('src') || '') && v.getAttribute('src').endsWith('clips/' + file + '.mp4'); };
+    await cl(q('#b-begin'), 'begin with clips');
+    ok(!q('#v-look').hidden, 'look with clips');
+    ok(q('#court').classList.contains('vid'), 'look stage takes the clip shape');
+    const lv = q('#court video.clip.on');
+    ok(!!lv && lv.getAttribute('src') === 'clips/quake-look-court.mp4' && Number(lv.dataset.plays) >= 1, 'look clip plays');
+    ok(qq('#court .kbw > video.clip').length === 2 && q('#court .kbw > video.clip').nextElementSibling.nextElementSibling.classList.contains('pin'), 'look clip sits under the markers');
+    const benPin = q('#court .pin[data-sel="ben"]');
+    const by = parseFloat(benPin.style.getPropertyValue('--y'));
+    ok(Math.abs(by - (wm.SKV.people[0].pin.y - C.look.band[0]) / C.look.band[1] * 100) < 0.11, 'markers move into the clip band: ' + by);
+    await cl(benPin, 'ben pin with clips');
+    ok(Math.abs(parseFloat(q('#lcam').style.getPropertyValue('--fy')) - (wm.SKV.people[0].zoom.y - C.look.band[0]) / C.look.band[1] * 100) < 0.11, 'look zoom follows the band');
+    await cl(q('#lpanel [data-tri="medical"]'), 'triage ben with clips');
+    await cl(q('#lpanel [data-talk="ben"]'), 'talk to ben with clips');
+    ok(Number(lv.dataset.paused) >= 1, 'look clip rests while you talk');
+    ok(playing('quake-ben-b1'), 'b1 clip plays');
+    ok(!q('#b-sound').hidden && q('#b-sound').getAttribute('aria-pressed') === 'true', 'sound button shown and on');
+    ok(!front().muted, 'clip plays with sound');
+    const choose = async (node, cid) => {
+      const c = wm.SKV.people[0].nodes[node].choices.find((x) => x.id === cid);
+      const r = wm.SKV.roles.find((x) => x.id === 'guard');
+      const txt = c.say.en.replace('{ROLE_INTRO}', r.intro.en);
+      await cl(qq('#t-acts .ch').find((b) => b.textContent.includes(txt)), 'choice ' + cid);
+      await cl(q('#t-acts [data-act="next"]'), 'continue after ' + cid);
+    };
+    await cl(q('#b-sound'), 'mute');
+    ok(wm.SKVFM.state.cfg.sound === false && front().muted && q('#b-sound').getAttribute('aria-pressed') === 'false', 'sound off mutes the clip');
+    await cl(q('#b-sound'), 'unmute');
+    ok(wm.SKVFM.state.cfg.sound === true && !front().muted, 'sound back on');
+    const b1v = front();
+    await cl(q('#b-replay'), 'replay with clips');
+    ok(playing('quake-ben-b1') && front() !== b1v, 'replay dissolves into a fresh pass of the clip');
+    await choose('b1', 'b1_good');
+    ok(playing('quake-ben-b2'), 'b2 clip plays');
+    ok(qq('#stage video.clip.top').length === 1, 'one clip on top at a time');
+    await choose('b2', 'b2_good');
+    ok(playing('quake-ben-b_end-1'), 'closing version 1 plays after the good path');
+    ok(q('#stage .shot.on[src*="ben-firstaid"]') !== null, 'the still under the clip follows the moment');
+    await cl(q('#t-acts [data-act="tolink"]'), 'to link with clips');
+    await cl(q('#v-link [data-link="first_aid"]'), 'first aid with clips');
+    await cl(q('#linkfb [data-act="finish"]'), 'debrief with clips');
+    await cl(q('#v-debrief [data-act="court"]'), 'back to court with clips');
+    ok(q('#court').classList.contains('vid') && !!q('#court video.clip.on'), 'look clip plays again');
+    /* talk again the hard way: he gets worse, then walks away */
+    await cl(q('#court .pin[data-sel="ben"]'), 'ben again');
+    await cl(q('#lpanel [data-talk="ben"]'), 'talk again');
+    ok(playing('quake-ben-b1'), 'b1 again');
+    await choose('b1', 'b1_accept');
+    ok(playing('quake-ben-b_worse'), 'b_worse clip plays');
+    await choose('b_worse', 'bw_min');
+    ok(playing('quake-ben-b_worse'), 'b_worse plays again when he repeats himself');
+    await choose('b_worse', 'bw_min');
+    ok(wm.SKVFM.state.T.esc, 'he walks away');
+    ok(playing('quake-ben-walk'), 'walk-away clip plays');
+    await flush();
+    ok(!q('#t-cover').hidden, 'caption comes up after the walk-away clip');
+    await cl(q('#t-acts [data-act="restart"]'), 'try again with clips');
+    ok(playing('quake-ben-b1') && q('#t-cover').hidden, 'a fresh try starts from the first clip');
+    await choose('b1', 'b1_good');
+    await choose('b2', 'b2_wait');
+    ok(playing('quake-ben-b_worse'), 'b_worse after waiting');
+    /* the close turns cold when trust is low: version 2 */
+    const T0 = wm.SKVFM.state.T; T0.t = 20;
+    await choose('b_worse', 'bw_good');
+    ok(playing('quake-ben-b_end-2'), 'closing version 2 plays when trust is low');
+    /* reduced motion: back to the still */
+    await cl(q('[data-open="setup"]') || q('#b-setup'), 'setup with clips');
+    if (q('#layer .sheet')) {
+      await cl(q('#layer [data-cfg="motion"][data-val="false"]'), 'reduced motion');
+      ok(!q('#stage video.clip.on') && q('#b-sound').hidden, 'reduced motion shows the still and hides the sound button');
+      await cl(q('#layer .btn[data-close]'), 'close setup');
+    }
+    ok(!/[\u2013\u2014]/.test(dm.body.textContent), 'no em or en dash with clips');
+    /* other incidents have no clips yet: the Look stage keeps the picture's shape */
+    const wt = bootMedia({ scen: 'typhoon' });
+    wt.document.querySelector('#b-begin').click(); await flush();
+    ok(!wt.document.querySelector('#court').classList.contains('vid') && !wt.document.querySelector('#court video.clip.on'), 'typhoon look keeps its picture');
   }
 
   ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));

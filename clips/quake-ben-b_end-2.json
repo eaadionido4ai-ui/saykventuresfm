@@ -1,0 +1,10 @@
+{
+ "src": "clips/quake-ben-b_end-2",
+ "mode": "once",
+ "dur": 8.0,
+ "talk": [
+  1.22,
+  3.62
+ ],
+ "voice": "matched to quake-ben-b1"
+}

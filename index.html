@@ -71,12 +71,12 @@
     <div class="grid2 talk">
       <div class="stcol">
         <div class="stage" id="stage">
-          <div class="cam" id="cam"><div class="sway" id="sway"><img class="shot" id="shA" alt=""><img class="shot" id="shB" alt=""></div></div>
+          <div class="cam" id="cam"><div class="sway" id="sway"><div class="kbw" id="kbw"><img class="shot" id="shA" alt=""><img class="shot" id="shB" alt=""></div></div></div>
           <div class="tint" id="tint"></div>
           <div class="vig" id="vig"></div>
           <div class="chip tl" id="t-place"></div>
           <span class="ai">AI-generated</span>
-          <button class="replay" id="b-replay" aria-label="Replay this moment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Replay</button>
+          <div class="sbtns"><button class="replay snd" id="b-sound" aria-pressed="true" hidden></button><button class="replay" id="b-replay" aria-label="Replay this moment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Replay</button></div>
           <div class="ident">
             <div class="por" id="por"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="rt" cx="32" cy="32" r="28"/><circle class="rv" id="t-ring" cx="32" cy="32" r="28"/></svg><img id="poA" alt=""><img id="poB" alt=""></div>
             <div class="who"><span class="name" id="t-name"></span><span class="role" id="t-role"></span></div>
@@ -151,6 +151,7 @@
       <div class="box">
         <h2>Pictures and characters</h2>
         <p>The scene and character pictures are AI-generated. They depict the emotions and visual cues a responder may see on the scene, so you can practice spotting them and shaping your response. Everyone shown is fictional, and no real person is depicted.</p>
+        <p>Some scenes also play AI-generated video clips made from these pictures with Google Flow and Creatify. Where a clip was voiced separately, its pitch and tone were adjusted to sound closer to the same character's first clip.</p>
       </div>
       <div class="box">
         <h2>Typefaces</h2>
@@ -167,6 +168,7 @@
 <script src="story-typhoon.js"></script>
 <script src="story-fire.js"></script>
 <script src="lessons.js"></script>
+<script src="clips.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

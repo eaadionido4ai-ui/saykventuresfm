@@ -1,5 +1,6 @@
-/* SayKventures FM engine: Look, Listen, Link, Debrief with living-still motion.
-   Reads window.SKV from story.js. Vanilla JS, no build step, no network calls. */
+/* SayKventures FM engine: Look, Listen, Link, Debrief with living-still motion and, where they exist, video clips.
+   Reads window.SKV from story.js and window.SKV_CLIPS from clips.js. Vanilla JS, no build step, no network calls
+   beyond the game's own files. */
 {
   'use strict';
   /* story data: the earthquake in story.js, other incidents in story-<id>.js; S is the incident being played */
@@ -36,7 +37,9 @@
     wrench: sv('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
     link: sv('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
     sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
-    lock: sv('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')
+    lock: sv('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+    sndOn: sv('<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
+    sndOff: sv('<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>')
   };
   const ART = {
     typhoon: '<svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="#1C3A5E"/><g fill="#2F5A8A"><circle cx="34" cy="30" r="14"/><circle cx="52" cy="26" r="16"/><circle cx="68" cy="32" r="12"/><rect x="22" y="30" width="56" height="14" rx="7"/></g><path d="M30 52l-6 12M44 52l-6 12M58 52l-6 12M72 52l-6 12" stroke="#9CC3F0" stroke-width="3" stroke-linecap="round"/><path d="M8 80c8-6 16-6 24 0s16 6 24 0 16-6 24 0" fill="none" stroke="#CFE3FF" stroke-width="3" stroke-linecap="round"/></svg>',
@@ -52,7 +55,7 @@
     set(k, v) { try { localStorage.setItem('skvfm.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
   const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const cfg = { role: store.get('role', 'guard'), lang: store.get('lang', 'en'), meters: store.get('meters', true), motion: store.get('motion', !reduced) };
+  const cfg = { role: store.get('role', 'guard'), lang: store.get('lang', 'en'), meters: store.get('meters', true), motion: store.get('motion', !reduced), sound: store.get('sound', true) };
   const roleOf = () => {
     const r = S.roles.find((x) => x.id === cfg.role) || S.roles[0];
     const d = S.roleDesc && S.roleDesc[r.id];
@@ -202,6 +205,8 @@
     if (G) $('#clock').textContent = clockText();
     $('#b-trans').hidden = !(G && G.trans.length && playing);
     if (v !== 'talk' && typing) typing.fin();
+    if (v !== 'talk') talkReel.pause();
+    if (lookReel) { if (v === 'look') lookReel.resume(); else lookReel.pause(); }
     $('#b-home').hidden = v === 'start';
     if (playing || v === 'summary') { lastPlay = v; save(); }
     if (v === 'start') renderSetSum();
@@ -367,14 +372,149 @@
   }
   function openBrief(step) { bstep = step == null ? -1 : step; renderBrief(); show('brief'); }
 
-  /* LOOK */
+  /* FULL MOTION: video clips made from the storyboard (clips.js, prepared by tools/clip-prep.py) play over the stills.
+     A speaking clip says its line once, then holds its last frame under the living-still motion, so nobody repeats
+     a line while you choose. A silent loop (the Look scene) repeats, with a short dissolve at the seam. Each new clip
+     dissolves in over the one before it, so the beats flow into each other with no cut. With no clip for a moment,
+     or with reduced motion, the living still plays on its own. */
+  const CLIPS = window.SKV_CLIPS || {};
+  const canVideo = (() => { try { return !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"'); } catch (e) { return false; } })();
+  const clipOf = (key) => (canVideo && cfg.motion && key && (CLIPS[cfg.scen] || {})[key]) || null;
+  const clipsOf = (pid) => Object.keys(CLIPS[cfg.scen] || {}).filter((k) => k.indexOf(pid + '.') === 0);
+  const FADE = 600;
+  const halt = (v) => { if (v.getAttribute('src')) { try { v.pause(); } catch (e) { /* not loaded */ } } };
+  function reel(box, before) {
+    const V = [0, 1].map(() => {
+      const v = document.createElement('video');
+      v.className = 'shot clip'; v.muted = true; v.preload = 'auto'; v.playsInline = true;
+      v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', ''); v.setAttribute('aria-hidden', 'true');
+      box.insertBefore(v, before || null);
+      return v;
+    });
+    const R = { key: null, clip: null, v: null, sound: true, blocked: false, onChange: null };
+    let gen = 0, seam = null, rest = null, ramp = null, next = null;
+    const file = (c) => c.src + '.mp4';
+    const load = (v, c) => { if (v.getAttribute('src') !== file(c)) v.setAttribute('src', file(c)); };
+    const other = (v) => (v === V[0] ? V[1] : V[0]);
+    const stop = () => { clearInterval(seam); seam = null; clearInterval(ramp); ramp = null; next = null; };
+    const told = () => { if (R.onChange) R.onChange(); };
+    /* the new layer dissolves in on top; the old one rests underneath once it is covered */
+    function lift(v, g) {
+      if (g !== gen) return;
+      const old = R.v && R.v !== v ? R.v : null;
+      V.forEach((x) => x.classList.toggle('top', x === v));
+      v.classList.add('on');
+      R.v = v; next = null;
+      if (old) { clearTimeout(rest); rest = later(() => { if (R.v === old) return; old.classList.remove('on'); halt(old); }, FADE + 80); }
+    }
+    function start(v, c, g) {
+      load(v, c);
+      try { v.currentTime = 0; } catch (e) { /* not loaded yet */ }
+      v.volume = c.vol == null ? 1 : c.vol;
+      v.muted = !R.sound;
+      v.onplaying = () => { v.onplaying = null; lift(v, g); };
+      const p = v.play();
+      if (p && p.then) p.then(() => { if (g === gen && !v.muted && R.blocked) { R.blocked = false; told(); } }, (e) => {
+        if (g !== gen || !e || e.name !== 'NotAllowedError' || v.muted) return;
+        /* the browser wants a tap before it plays sound: carry on muted and offer the tap */
+        R.blocked = true; v.muted = true;
+        const q = v.play(); if (q && q.catch) q.catch(() => {});
+        told();
+      });
+      if (TEST) lift(v, g);
+    }
+    function loopIt(c, g) {
+      let warm = false;
+      seam = setInterval(() => {
+        const v = R.v;
+        if (g !== gen || next || !v || v.paused) return;
+        const d = v.duration || c.dur;
+        if (!warm && v.currentTime > 2 && !other(v).classList.contains('on')) { load(other(v), c); warm = true; }
+        if (d && v.currentTime >= d - 0.75) { next = other(v); start(next, c, g); warm = false; }
+      }, 100);
+    }
+    R.play = (key, c, o) => {
+      o = o || {};
+      stop();
+      const g = ++gen;
+      if (R.v) R.v.muted = true;
+      const v = R.v ? other(R.v) : V[0];
+      R.key = key; R.clip = c; R.sound = !!o.sound;
+      v.onended = () => { if (g === gen && R.v === v && o.onEnd) o.onEnd(); };
+      v.onerror = () => { if (g === gen) { R.clear(); if (o.onEnd) o.onEnd(); } };
+      start(v, c, g);
+      if (c.loop) loopIt(c, g);
+      return v;
+    };
+    /* fade the voice out and hold the frame where it is */
+    R.hush = (ms) => {
+      const v = R.v; if (!v || v.paused || v.ended) return;
+      clearInterval(ramp);
+      if (v.muted || TEST || !ms) { halt(v); return; }
+      const v0 = v.volume; let i = 0;
+      ramp = setInterval(() => {
+        i += 1;
+        try { v.volume = Math.max(0, v0 * (1 - i / 8)); } catch (e) { /* the volume is fixed on some phones */ }
+        if (i >= 8) { clearInterval(ramp); ramp = null; halt(v); v.volume = v0; }
+      }, ms / 8);
+    };
+    /* back to the living still */
+    R.clear = (instant) => {
+      stop(); clearTimeout(rest); gen += 1;
+      R.key = null; R.clip = null; R.v = null;
+      V.forEach((v) => { v.muted = true; v.classList.remove('top'); if (instant) v.classList.add('cut'); v.classList.remove('on'); });
+      if (instant) { void box.offsetWidth; V.forEach((v) => { v.classList.remove('cut'); halt(v); }); return; }
+      const g = gen;
+      later(() => { if (g === gen) V.forEach(halt); }, FADE + 80);
+    };
+    R.pause = () => { stop(); V.forEach(halt); };
+    R.resume = () => { if (!R.clip || !R.clip.loop || !R.v) return; const p = R.v.play(); if (p && p.catch) p.catch(() => {}); loopIt(R.clip, gen); };
+    R.setSound = (on) => { R.sound = on; if (R.v) R.v.muted = !on; if (on && R.blocked) { R.blocked = false; told(); } };
+    R.destroy = () => { R.clear(true); V.forEach((v) => { if (v.getAttribute('src')) { v.removeAttribute('src'); try { v.load(); } catch (e) { /* gone */ } } v.remove(); }); };
+    return R;
+  }
+  const talkReel = reel($('#kbw'));
+  let lookReel = null;
+  /* the next clips are fetched while the player reads, so each one is ready when it is needed */
+  const warmed = new Map();
+  function warm(keys) {
+    keys.forEach((k) => {
+      const c = clipOf(k); if (!c || warmed.has(c.src)) return;
+      const v = document.createElement('video');
+      v.muted = true; v.preload = 'auto'; v.setAttribute('src', c.src + '.mp4');
+      warmed.set(c.src, v);
+    });
+    while (warmed.size > 6) { const k = warmed.keys().next().value; warmed.get(k).removeAttribute('src'); warmed.delete(k); }
+  }
+  /* clip names follow the storyboard: <person>.<beat>, <person>.<closing beat>.<version>, <person>.walk */
+  const keysAt = (p, id) => { const n = p.nodes[id]; if (!n) return []; return n.end ? n.variants.map((x, i) => p.id + '.' + id + '.' + (i + 1)) : [p.id + '.' + id]; };
+  const nextKeys = (p, id) => { const n = p.nodes[id] || {}; return n.choices ? [].concat(...n.choices.map((c) => keysAt(p, c.next)), [p.id + '.walk']) : []; };
+  function updSound() {
+    const b = $('#b-sound');
+    b.hidden = !(canVideo && cfg.motion && T && T.p && clipsOf(T.p.id).length);
+    const ask = talkReel.blocked && cfg.sound;
+    b.classList.toggle('ask', ask);
+    b.setAttribute('aria-pressed', String(cfg.sound && !ask));
+    b.setAttribute('aria-label', ask ? 'Tap to hear the voices' : cfg.sound ? 'Sound on. Tap to mute' : 'Sound off. Tap to turn on');
+    b.title = b.getAttribute('aria-label');
+    b.innerHTML = cfg.sound && !ask ? ICON.sndOn : ICON.sndOff;
+  }
+  talkReel.onChange = updSound;
+
+  /* LOOK: with a clip, the stage takes the clip's 16:9 band of the picture and the markers move into it */
+  let band = null;
+  const yb = (y) => (band ? (y - band[0]) / band[1] * 100 : y);
   function renderLook() {
+    if (lookReel) { lookReel.destroy(); lookReel = null; }
+    const lc = clipOf('look');
+    band = lc && lc.band ? lc.band : null;
     const v = $('#v-look');
-    v.innerHTML = '<div class="prog">' + prog(0) + '</div><div class="grid2"><div class="stcol"><div class="stage court" id="court">' +
-      '<div class="cam" id="lcam"><div class="sway" style="--sd:12s;--sa:.22%"><img class="shot on" src="' + IMG(S.scenario.look) + '" alt="' + esc(S.scenario.lookAlt || S.scenario.place) + '">' +
-      S.people.map((p, i) => '<button class="pin' + (p.pin.x > 70 ? ' r' : p.pin.x < 20 ? ' l' : '') + '" style="--x:' + p.pin.x + '%;--y:' + p.pin.y + '%" data-sel="' + p.id + '"><i class="rt" aria-hidden="true"></i><b>' + (i + 1) + '</b><span></span></button>').join('') +
-      '</div></div><div class="vig"></div><i class="scanline" aria-hidden="true"></i>' + AI + '<div class="chip tl"><span><small id="lclock">' + clockText() + '</small>' + esc(S.scenario.place) + '</span></div></div></div>' +
+    v.innerHTML = '<div class="prog">' + prog(0) + '</div><div class="grid2"><div class="stcol"><div class="stage court' + (lc ? ' vid' : '') + '" id="court">' +
+      '<div class="cam" id="lcam"><div class="sway" style="--sd:12s;--sa:.22%"><div class="kbw"><img class="shot on" src="' + IMG(S.scenario.look) + '" alt="' + esc(S.scenario.lookAlt || S.scenario.place) + '">' +
+      S.people.map((p, i) => '<button class="pin' + (p.pin.x > 70 ? ' r' : p.pin.x < 20 ? ' l' : '') + '" style="--x:' + p.pin.x + '%;--y:' + +yb(p.pin.y).toFixed(1) + '%" data-sel="' + p.id + '"><i class="rt" aria-hidden="true"></i><b>' + (i + 1) + '</b><span></span></button>').join('') +
+      '</div></div></div><div class="vig"></div><i class="scanline" aria-hidden="true"></i>' + AI + '<div class="chip tl"><span><small id="lclock">' + clockText() + '</small>' + esc(S.scenario.place) + '</span></div></div></div>' +
       '<div class="panel" id="lpanel"></div></div>';
+    if (lc) { lookReel = reel($('#court .kbw'), $('#court .pin')); lookReel.play('look', lc, { sound: cfg.sound }); }
     updPins(); renderLookPanel(); applyLookCam();
   }
   function updPins() {
@@ -389,7 +529,7 @@
   function applyLookCam() {
     const c = $('#lcam'); if (!c) return;
     const p = sel && P(sel);
-    if (p) { c.style.setProperty('--fx', p.zoom.x + '%'); c.style.setProperty('--fy', p.zoom.y + '%'); c.style.setProperty('--z', narrow() ? 2.2 : 2); }
+    if (p) { c.style.setProperty('--fx', p.zoom.x + '%'); c.style.setProperty('--fy', +yb(p.zoom.y).toFixed(1) + '%'); c.style.setProperty('--z', narrow() ? 2.2 : 2); }
     else c.style.setProperty('--z', 1);
     $('#court').classList.toggle('zoomed', !!p);
   }
@@ -429,6 +569,7 @@
   }
   function selectPerson(id) {
     sel = id || null; updPins(); renderLookPanel(); applyLookCam();
+    if (sel && P(sel).talk !== false) warm(keysAt(P(sel), P(sel).start));
     if (sel && narrow()) toTop();
   }
 
@@ -440,15 +581,27 @@
     v.scrollTop = v.scrollHeight;
     if (window.requestAnimationFrame) requestAnimationFrame(() => { v.scrollTop = v.scrollHeight; });
   };
-  function typeLine(text, done) {
+  /* with a speaking clip (sync: the video and when the speech starts and ends), the words keep pace with the voice;
+     if the clip stalls or cannot play, the typing carries on by itself */
+  function typeLine(text, done, sync) {
     stopTyping();
     const el = $('#t-line'), bar = $('#t-beat');
     $('#t-live').textContent = text;
     if (!cfg.motion || TEST) { el.textContent = text; bar.style.width = '100%'; scrollThread(); done(); return; }
-    let i = 0, finished = false;
+    let i = 0, finished = false, own = !sync;
+    const t0 = Date.now(), N = text.length;
     const fin = () => { if (finished) return; finished = true; stopTyping(); el.textContent = text; bar.style.width = '100%'; scrollThread(); done(); };
     el.textContent = ''; bar.style.width = '0%';
-    typing = { fin, timer: setInterval(() => { i += 2; if (i >= text.length) { fin(); return; } el.innerHTML = esc(text.slice(0, i)) + '<span class="caret"></span>'; bar.style.width = (i / text.length * 100).toFixed(1) + '%'; }, 32) };
+    typing = { fin, timer: setInterval(() => {
+      if (!own) {
+        const v = sync.v, ct = v.currentTime || 0, wait = Date.now() - t0;
+        if (v.error || v.ended || (v.paused && wait > 600) || (ct === 0 && wait > 2500)) own = true;
+        else i = Math.max(i, Math.floor(N * Math.min(1, Math.max(0, (ct - sync.a) / Math.max(0.5, sync.b - sync.a)))));
+      }
+      if (own) i += 2;
+      if (i >= N) { fin(); return; }
+      el.innerHTML = esc(text.slice(0, i)) + '<span class="caret"></span>'; bar.style.width = (i / N * 100).toFixed(1) + '%';
+    }, 32) };
   }
   function addEl(cls, html, turn) {
     const el = document.createElement('div');
@@ -494,8 +647,9 @@
     c.style.setProperty('--fx', fx + '%'); c.style.setProperty('--fy', fy + '%'); c.style.setProperty('--z', z);
     if (instant) { void c.offsetWidth; c.style.transition = ''; }
   }
-  const zIn = () => (cfg.motion ? 1.42 : 1.15);
-  const zMid = () => (cfg.motion ? 1.14 : 1.1);
+  /* the camera leans in less on a clip, which already moves */
+  const zIn = () => (cfg.motion ? (talkReel.clip ? 1.2 : 1.42) : 1.15);
+  const zMid = () => (cfg.motion ? (talkReel.clip ? 1.06 : 1.14) : 1.1);
   const shotKey = (n) => (n.shot && typeof n.shot === 'object' ? n.shot[T.loc] : n.shot);
   const focus = () => T.p.shots[T.shot];
   function setShot(k) {
@@ -583,6 +737,7 @@
     $('#t-beat').style.width = '0%';
     rebuildThread(skipLastNpc);
     preload(p);
+    talkReel.clear(true); updSound();
     setCam(50, 50, 1, true);
   }
   /* continue training: in the same visit, or after leaving and coming back */
@@ -610,8 +765,14 @@
     const p = T.p;
     let n = p.nodes[id];
     T.node = id; T.picked = null; T.order = null;
-    if (n.end) n = Object.assign({ end: true }, n.variants.find((v) => (v.maxD == null || T.d <= v.maxD) && (v.minT == null || T.t >= v.minT)) || n.variants[n.variants.length - 1]);
+    if (n.end) {
+      const vs = n.variants;
+      let vi = vs.findIndex((v) => (v.maxD == null || T.d <= v.maxD) && (v.minT == null || T.t >= v.minT));
+      if (vi < 0) vi = vs.length - 1;
+      n = Object.assign({ end: true, vi }, vs[vi]);
+    }
     T.cur = n;
+    T.ckey = p.id + '.' + id + (n.end ? '.' + (n.vi + 1) : '');
     setShot(shotKey(n) || T.shot);
     setFace(n.face);
     setPlace(); updMeters();
@@ -619,6 +780,8 @@
     const line = L(n.say);
     if (!resume) G.trans.push({ k: 'npc', who: p.short, text: line });
     save();
+    const sync = playBeat();
+    warm(nextKeys(p, id));
     const sh = focus();
     setCam(sh.fx, sh.fy, zIn()); /* the camera leans in while they speak */
     $('#por').classList.add('talk');
@@ -628,11 +791,20 @@
       note(extra ? n.note + ' ' + extra : n.note);
       later(() => { if (T && T.cur === n && !T.picked && !T.esc) setCam(focus().fx, focus().fy, zMid()); }, 900);
       renderActs();
-    });
+    }, sync);
   }
-  /* replay the moment: the line plays again, the camera leans in again; a video clip will replay here later */
+  /* the moment's clip, when there is one: it dissolves in over the last moment and says the line */
+  function playBeat() {
+    const c = clipOf(T.ckey);
+    updSound();
+    if (!c) { talkReel.clear(); return null; }
+    const v = talkReel.play(T.ckey, c, { sound: cfg.sound });
+    return c.talk ? { v, a: c.talk[0], b: c.talk[1] } : null;
+  }
+  /* replay the moment: the clip plays again with the line, the camera leans in again */
   function replayBeat() {
     if (!T || !T.cur || typing || T.esc || cur !== 'talk' || !$('#t-line')) return;
+    const sync = playBeat();
     const sh = focus();
     setCam(sh.fx, sh.fy, zIn());
     $('#por').classList.add('talk');
@@ -640,7 +812,7 @@
     typeLine(L(T.cur.say), () => {
       $('#por').classList.remove('talk'); if (b) b.classList.remove('speaking');
       later(() => { if (T && !T.esc) setCam(focus().fx, focus().fy, T.picked ? 1 : zMid()); }, 900);
-    });
+    }, sync);
   }
   function renderActs() {
     const p = T.p, n = T.cur, A = $('#t-acts');
@@ -672,6 +844,7 @@
   function pick(ci) {
     if (!T || T.picked || typing) return;
     const c = T.cur.choices[ci]; if (!c) return;
+    talkReel.hush(400); /* if they are still talking, their voice fades as you speak */
     T.snap = { d: T.d, t: T.t, loc: T.loc, hist: T.hist.length, trans: G.trans.length, shot: T.shot, face: T.face };
     T.picked = c;
     T.d = clamp(T.d + c.d); T.t = clamp(T.t + c.t);
@@ -755,8 +928,12 @@
     T.esc = true;
     setShot(typeof e.shot === 'object' ? e.shot[T.loc] : e.shot); setFace(e.face);
     setCam(focus().fx, focus().fy, 1.08);
-    $('#t-cover').innerHTML = '<h3>' + esc(e.title) + '</h3><p>' + esc(e.text) + '</p>';
-    $('#t-cover').hidden = false;
+    const t0 = T;
+    const cover = () => { if (T !== t0 || !T.esc) return; $('#t-cover').innerHTML = '<h3>' + esc(e.title) + '</h3><p>' + esc(e.text) + '</p>'; $('#t-cover').hidden = false; };
+    /* the walk-away clip plays once and holds its last frame; the caption comes up when it ends */
+    const wk = p.id + '.walk', wc = resume ? null : clipOf(wk);
+    if (wc) { talkReel.play(wk, wc, { sound: cfg.sound, onEnd: cover }); later(cover, Math.round((wc.dur || 8) * 1000) + 500); }
+    else { talkReel.clear(); cover(); }
     if (!resume) { G.trans.push({ k: 'act', text: e.title + '. ' + e.text }); addNarr(e.title + '. ' + e.text); }
     save();
     $('#t-acts').innerHTML = '<div class="esc"><h2>' + esc(e.title) + '</h2><p>' + esc(e.text) + '</p><p class="hint">Distress rose past the point where ' + esc(p.short) + ' could keep talking with you. Check what pushed it up, then try a calmer approach.</p>' +
@@ -931,6 +1108,8 @@
       '<div class="segrow"><span id="l-met">Mode</span><div class="seg" role="radiogroup" aria-labelledby="l-met">' + opt('meters', true, 'Training') + opt('meters', false, 'Field') + '</div></div>' +
       '<p class="hint" id="modehelp">' + esc(modeHelp()) + '</p>' +
       '<div class="segrow"><span id="l-mo">Motion</span><div class="seg" role="radiogroup" aria-labelledby="l-mo">' + opt('motion', true, 'Full') + opt('motion', false, 'Reduced') + '</div></div>' +
+      '<div class="segrow"><span id="l-snd">Sound</span><div class="seg" role="radiogroup" aria-labelledby="l-snd">' + opt('sound', true, 'On') + opt('sound', false, 'Off') + '</div></div>' +
+      '<p class="hint">Full motion plays the video clips where a scene has them; Reduced keeps still pictures. Sound covers the voices and the scene.</p>' +
       '<p class="fine lockn">' + ICON.lock + 'Saved only in this browser. No names are asked for or stored.</p>' +
       '<button class="btn" data-close>Done</button></section></div>');
   }
@@ -942,7 +1121,11 @@
     const mh = $('#modehelp'); if (mh) mh.textContent = modeHelp();
     if (cur === 'brief') renderBrief();
     if (cur === 'talk' && T && !T.picked && !T.esc && !typing) renderActs();
-    if (cur === 'look' && G) renderLookPanel();
+    if (k === 'sound') { talkReel.setSound(v); if (lookReel) lookReel.setSound(v); }
+    if (k === 'motion' && !v) talkReel.clear(true);
+    if (k === 'motion' || k === 'sound') updSound();
+    if (cur === 'look' && G && k === 'motion') renderLook();
+    else if (cur === 'look' && G) renderLookPanel();
     if (cur === 'learn') renderLearn();
     if (cur === 'lesson') renderLesson();
   }
@@ -998,7 +1181,7 @@
   function begin() { if (G && Object.keys(G.triage).length) { continueTraining(); return; } if (!G) newGame(); pending = null; sel = null; renderLook(); show('look'); }
   document.addEventListener('click', (e) => {
     if (e.target.classList && e.target.classList.contains('scrim')) { closeLayer(); return; }
-    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-say],[data-why],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],[data-scen],[data-linkonly],#b-begin,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#b-replay,#vn');
+    const t = e.target.closest('[data-go],[data-open],[data-sel],[data-tri],[data-talk],[data-deb],[data-act],[data-tool],[data-ch],[data-say],[data-why],[data-link],[data-cfg],[data-close],[data-bstep],[data-lesson],[data-q],[data-scen],[data-linkonly],#b-begin,#b-brief,#b-restart,#b-trans,#b-guide,#b-guide2,#b-replay,#b-sound,#vn');
     if (!t) return;
     const d = t.dataset;
     if (t.id === 'b-begin') { begin(); return; }
@@ -1008,6 +1191,7 @@
     if (t.id === 'b-trans') { if (G) openTranscript(); return; }
     if (t.id === 'b-guide' || t.id === 'b-guide2') { openGuide(); return; }
     if (t.id === 'b-replay') { replayBeat(); return; }
+    if (t.id === 'b-sound') { if (talkReel.blocked && cfg.sound) talkReel.setSound(true); else setCfg('sound', !cfg.sound); updSound(); return; }
     if (d.lesson) { openLesson(d.lesson); return; }
     if (d.q !== undefined) { answer(Number(d.q)); return; }
     if (d.why !== undefined) { const c = t.closest('.coach'); const o = c.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); t.textContent = o ? 'Hide' : 'Why?'; return; }
@@ -1070,5 +1254,8 @@
   applyCfg();
   document.body.classList.toggle('home-on', cur === 'start');
   window.addEventListener('resize', () => { if (cur === 'talk') scrollThread(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { talkReel.pause(); if (lookReel) lookReel.pause(); } else if (cur === 'look' && lookReel) lookReel.resume();
+  });
   window.SKVFM = { get state() { return { G, T, cfg, cur }; } }; /* read-only hook for tests */
 }

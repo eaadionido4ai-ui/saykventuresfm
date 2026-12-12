@@ -9,7 +9,7 @@
    and <person>.<node>.<choice id> for what the player says.
    title: the beat's name in the Word script (script/SayKventures-FM-Script-Earthquake.docx); the game does not show it. */
 window.SKV = {
-  version: "0.3.1",
+  version: "0.4.0",
   /* Every incident in the game. Only "ready" ones with story data can be briefed and played; the rest show as Coming soon.
      The incident picked in the brief or on the training page carries over to the other.
      note: a short line on the incident card, such as pictures still to come. */
