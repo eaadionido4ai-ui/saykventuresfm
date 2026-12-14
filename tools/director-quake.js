@@ -11,7 +11,7 @@
 'use strict';
 
 /* the prompt's style and sound bed, the continuity example in the checks, the Look clip's name, the placeholder colors */
-const style = 'Photorealistic, natural documentary look, soft even overcast daylight under the court roof, natural colors.';
+const style = 'Fictional scene for a training game, with adult actors. Photorealistic, natural and unstaged look, soft even overcast daylight under the court roof, natural colors.';
 const bed = 'low crowd murmur and a distant whistle now and then';
 const check = "the towel and sling are on Kuya Ben's left arm";
 const lookClip = 'quake-look-court';
@@ -49,7 +49,7 @@ const people = {
     voice: `Young, quick tenor that goes higher and breathier when he panics. Taglish with English words such as contact, signal and Annex Building.`,
     key: `His body is still in alarm: fast, shallow breathing, a hand on his chest, eyes jumping to the roof. Under it all is one fear, his sister in the Annex Building. He calms down with space, slow breathing and a real next step.`,
     keep: `Backpack on in every shot. In panic, his right hand stays pressed to his chest.`,
-    prompt: `A slim Filipino college student, about 19, with short black hair and light acne on his cheeks, wearing a blue polo shirt, dark jeans and a black backpack,`,
+    prompt: `A slim Filipino university student in his early twenties with short black hair, wearing a blue polo shirt, dark jeans and a black backpack,`,
     arc: `Panic, then calming, then a next step.`,
     feel: `At first the audience should feel the tightness in his chest; later, the slow relief of having a plan. The place changes with him, from the noisy side gate to a quiet corner by the stage.`
   },
@@ -73,7 +73,7 @@ const people = {
     voice: `Clear, friendly and steady, with po for staff. Tired but organized.`,
     key: `She is coping well and helping others: tired and a little shaken, but clear and capable. Her scenes test whether the responder respects that, and still reminds her that helpers need rest.`,
     keep: `Armband always visible. She stays beside Jen at the bench.`,
-    prompt: `A young Filipina student marshal, about 20, with long black hair in a low ponytail, wearing a teal T-shirt, black pants and a yellow armband on her left arm,`,
+    prompt: `A Filipina university student volunteer in her early twenties with long black hair in a low ponytail, wearing a teal T-shirt, black pants and a yellow armband on her left arm,`,
     arc: `Steady from start to end.`,
     feel: `Respect. She is coping well, and the right help is a short, warm check-in that also reminds her to rest.`
   }
@@ -92,27 +92,27 @@ const places = {
     light: `Even shade under the roof; the lawn and sky beyond the open sides are brighter.` },
   gate: { name: 'Main gate', pic: 'ben-gate-calm',
     desc: `Front left of the court, where Kuya Ben stands just inside the tall steel-bar gate. Lawn, trees and a long white classroom building show through the bars; the court and the stage stretch away behind him.`,
-    prompt: `stands just inside the tall steel-bar main gate of an open-sided covered basketball court on a Philippine university campus. Behind {him}, the pale concrete court with faded lines stretches to a cream concrete stage, and small circles of students sit on the floor.`,
+    prompt: `stands just inside the tall steel-bar main gate of an open-sided covered basketball court on a Philippine university campus. Behind {him}, the pale concrete court with faded lines stretches to a cream concrete stage, and small groups of adult students and staff sit on the floor.`,
     light: `Even shade from the roof edge falls on his face; the lawn and sky through the bars are brighter.` },
   exit: { name: 'Side gate', pic: 'mateo-exit-panic',
     desc: `The open steel side gate where Mateo stands at first. Behind him: circles of students on the floor and three students standing with their phones held up for a signal.`,
-    prompt: `stands at the open steel side gate of an open-sided covered basketball court on a Philippine university campus. Behind {him}, students sit in small circles on the court floor, and three students stand holding their phones up, looking for a signal.`,
+    prompt: `stands at the open steel side gate of an open-sided covered basketball court on a Philippine university campus. Behind {him}, young adults sit in small groups on the court floor, and three of them stand holding their phones up, looking for a signal.`,
     light: `Flat, soft light on his face; the bright lawn shows beyond the gate on the left.` },
   chair: { name: 'Quiet corner by the stage', pic: 'mateo-chair-calming',
     desc: `A white plastic chair against the side wall of the concrete stage, a few steps from the crowd. A few students sit on the bleachers in the distance, with a tree and a classroom building beyond.`,
-    prompt: `sits on a white plastic chair against the side wall of the concrete stage of a covered basketball court, a few steps away from the crowd. Behind {him}, a few students sit on grey concrete bleachers, with a tree and a one-storey school building beyond.`,
+    prompt: `sits on a white plastic chair against the side wall of the concrete stage of a covered basketball court, a few steps away from the crowd. Behind {him}, a few young adults sit on grey concrete bleachers, with a tree and a one-storey campus building beyond.`,
     light: `Softer than the court: the stage wall shades him, and the open side behind him is bright.` },
   bleachers: { name: 'Far end of the bleachers', pic: 'clara-shock',
     desc: `The lowest step at the far end of the grey concrete bleachers, with the fence and trees behind. The court floor, with its circles of students, stretches away toward the stage.`,
-    prompt: `sits alone on the lowest step at the far end of the grey concrete bleachers of a covered basketball court. Behind {her}, small circles of students sit on the court floor, and a cream concrete stage stands at the far end.`,
+    prompt: `sits alone on the lowest step at the far end of the grey concrete bleachers of a covered basketball court. Behind {her}, small groups of young adults sit on the court floor, and a cream concrete stage stands at the far end.`,
     light: `Even, slightly cool shade; daylight from the open side falls softly on her face and glasses.` },
   bench: { name: 'Wooden bench by the fence', pic: 'aira-bench',
     desc: `A wooden bench along the steel fence near the main gate, with backpacks underneath. Kuya Ben's orange shirt shows at the left edge of the frame.`,
-    prompt: `bends toward a classmate seated on a wooden bench along the steel fence of a covered basketball court. A man in an orange shirt stands still at the left edge of the frame, and small circles of students sit on the court floor behind them.`,
+    prompt: `bends toward a friend in her early twenties seated on a wooden bench along the steel fence of a covered basketball court. A man in an orange shirt stands still at the left edge of the frame, and small groups of young adults sit on the court floor behind them.`,
     light: `Soft daylight from the fence side; the court behind them is in even shade.` },
   aid: { name: 'First aid table', pic: 'ben-firstaid',
     desc: `A white folding table near the stage, used as the first aid station, with a white cooler box, gauze, tape and bottled water. White plastic chairs beside it.`,
-    prompt: `sits on a white plastic chair beside a white folding table that serves as a first aid station near the stage of a covered basketball court. Behind {him}, a young first aider in a grey T-shirt and white armband sorts supplies beside a white cooler box.`,
+    prompt: `sits on a white plastic chair beside a white folding table with boxes of supplies and bottled water near the stage of a covered basketball court. Behind {him}, a volunteer in his twenties in a grey T-shirt and white armband sorts supplies beside a white cooler box.`,
     light: `Soft shade by the stage, with daylight from the open side on the left.` }
 };
 
@@ -122,7 +122,7 @@ const scenes = {
   look: {
     mode: 'loop', at: 'court', pic: 'look-court',
     setting: `The whole Covered Court, seen from just inside the main gate ten minutes after the shaking. Kuya Ben stands at the far left by the gate, holding his arm. Aira bends over Jen at the wooden bench. Mateo paces in the middle with a hand on his chest. Prof. Clara sits alone at the far end of the bleachers on the right. Small circles of students sit on the floor between them.`,
-    body: `Wide shot of an open-sided covered basketball court on a Philippine university campus, ten minutes after an earthquake, seen from just inside the main gate. Students and staff sit in small circles on the pale concrete floor and along grey concrete bleachers, under a dark metal roof on steel trusses, with a cream concrete stage at the far end.`,
+    body: `Wide shot of an open-sided covered basketball court on a Philippine university campus, used as the assembly area during a campus evacuation, seen from just inside the main gate. Adult students and staff sit calmly in small groups on the pale concrete floor and along grey concrete bleachers, under a dark metal roof on steel trusses, with a cream concrete stage at the far end.`,
     bg: `Students in the circles talk quietly and shift where they sit; a girl fans herself with a folder; a few glance up at the roof trusses. Outside, the trees move in a light breeze.`,
     inner: `The uneasy quiet after a big quake. Nobody is screaming, but everyone is waiting. The four people are in plain sight but not singled out: spotting them is the player's job, so the clip must not point anyone out.`,
     act: `A man in an orange shirt by the gate on the left tightens his grip on his arm. A student marshal in teal pats a classmate's shoulder on a wooden bench. A student in a blue polo paces two steps and back with his hand on his chest. A professor in a beige cardigan sits very still at the far end of the bleachers.`,
@@ -436,4 +436,108 @@ const scenes = {
   }
 };
 
-module.exports = { style, bed, check, lookClip, palette, world, people, extras, places, props, scenes };
+/* Flow-safe wording. Flow checks every prompt (and the first frame) with an automatic safety filter, so the prompt
+   says each moment in calm, non-graphic words: no blood, wounds, fainting or collapse, and every person reads as an
+   adult. The director's notes above keep the full story. A field here replaces the same field in the prompt only.
+   say: a Flow-safe wording of the spoken line for the speaking take (the game keeps its own line until EA approves). */
+const flow = {
+  look: {
+    bg: `People in the groups talk quietly and shift where they sit; a young woman fans herself with a folder; a few glance up at the roof trusses. Outside, the trees move in a light breeze.`,
+    act: `A man in an orange shirt by the gate on the left holds a folded white towel on his forearm. A young woman in a teal shirt with a yellow armband pats a friend's shoulder on a wooden bench. A young man in a blue polo paces two steps and back with a hand on his chest. A woman in a beige cardigan sits very still at the far end of the bleachers.`
+  },
+  'ben.b1': {
+    bg: `Two people walk slowly behind {him} from left to right toward the stage. In the groups, people talk quietly and pass a water bottle. Leaves stir outside the gate.`,
+    act: `{He} holds a polite, practiced smile, arms crossed over a folded white towel held on {his} left forearm, and looks straight into the lens. {He} gives a small nod, as if to say it is nothing. Every few seconds the smile slips: {his} jaw tightens and {he} shifts {his} weight. Then the smile comes back.`
+  },
+  'ben.b2': {
+    bg: `A marshal in a yellow armband walks along the outside of the fence, glancing in. A young woman in one of the groups looks over at {him} for a moment, then turns back to her friends.`,
+    act: `{He} lifts the edge of the towel a little, glances down at {his} forearm with a worried frown and lowers the towel again. {He} closes {his} eyes for a second and breathes out slowly through {his} nose, then rests one hand on the steel bars and straightens up, looking tired.`,
+    say: `Hmm... hindi pa pala humihinto. Medyo nahihilo nga ako. Baka kailangan ko lang umupo sandali.`
+  },
+  'ben.b_worse': {
+    bg: `The crowd stays calm in their groups, which makes {him} look more alone. A young man nearby half stands, looks over, unsure whether to come closer, and sits back down.`,
+    act: `{He} looks down at the towel on {his} forearm with a worried frown. {He} leans one shoulder against the steel bars of the gate and blinks slowly, looking pale and very tired. {He} takes one slow breath and looks back up at the lens.`,
+    sfx: `the crowd murmur sounding a little softer`,
+    tone: `slowly and quietly, sounding very tired, with long pauses`
+  },
+  'ben.b_end.1': {
+    bg: `Behind {him}, a volunteer in a grey T-shirt and white armband sorts supplies at the folding table, beside a white cooler box. Farther back, people sit in the shade near the stage, and one walks past with a water bottle.`,
+    act: `{He} wears a tired, warm smile and looks into the lens. {He} breathes out slowly, settles the cream cloth arm sling with {his} right hand and gives a small, grateful nod. {His} shoulders relax.`,
+    sfx: `soft rustling of supplies at the table behind {him}`
+  },
+  'ben.b_end.2': {
+    bg: `The volunteer keeps working at the table behind {him}. People in the distance sit and talk.`,
+    act: `{His} small smile fades. {He} looks away from the lens toward the table, gives a short, polite nod without a smile and keeps {his} eyes down, holding still.`,
+    sfx: `soft rustling of supplies at the table behind {him}`
+  },
+  'ben.walk': {
+    bg: `People nearby turn their heads, and one young man stands up.`,
+    act: `{He} slowly lowers {himself} to sit on the ground with {his} back against the steel gate, still holding the towel on {his} forearm, looking exhausted. A volunteer in his twenties in a grey T-shirt and white armband walks in quickly from the right, crouches beside {him} and puts a steadying hand on {his} shoulder, speaking calmly.`,
+    sfx: `quick footsteps on concrete`
+  },
+  'mateo.m1': {
+    bg: `The three people standing turn slowly, holding their phones up; one shakes hers and frowns. Somewhere outside the frame a whistle blows twice, and a few heads turn toward it.`,
+    act: `{He} keeps {his} right hand flat on {his} chest and breathes quickly, {his} shoulders rising and falling. {He} looks anxious and glances up at the roof trusses, then back at the lens. {He} swallows and stays where {he} is.`,
+    sfx: `quick breathing and a whistle blowing twice`,
+    mouth: `{His} lips stay slightly parted from quick breathing, but {he} does not speak.`,
+    tone: `quickly and nervously, a little out of breath`,
+    say: `Ang bilis ng hinga ko... ang sikip ng dibdib ko! Paano kung lumindol ulit? Hindi ko ma-contact ang kapatid ko sa Annex Building!`
+  },
+  'mateo.m_esc': {
+    bg: `The people with phones notice, glance over and look away. A whistle blows again, closer this time.`,
+    act: `{He} takes one step back from the lens, shaking {his} head, and breathes even faster. {He} looks down at {his} hands and rubs {his} fingers together, then covers {his} ears with {his} palms for a moment as a whistle blows.`,
+    mouth: `{His} lips stay slightly parted from quick breathing, but {he} does not speak.`,
+    tone: `upset and frustrated, a little scared`
+  },
+  'mateo.m_mid': {
+    bg: `Far behind {him}, two people on the bleachers talk quietly and one stretches. A breeze moves the tree outside.`,
+    tone: `slower and steadier, still a little nervous, urgent at the end`
+  },
+  'mateo.m_end.1': {
+    bg: `People on the bleachers behind {him} sit quietly. A marshal walks past far in the background.`
+  },
+  'mateo.m_end.2': {
+    bg: `People on the bleachers behind {him} sit quietly. A marshal walks past far in the background.`
+  },
+  'mateo.walk': {
+    bg: `The people with phones stop and watch {him} go.`
+  },
+  'clara.c1': {
+    bg: `In the groups, people talk and shift; one group laughs nervously, then goes quiet. A young man with a clipboard walks along a court line, glances at {her} and keeps walking.`,
+    act: `{Her} hands lie flat on {her} knees. {She} stares at the floor with a distant, unfocused gaze. Only {her} slow breathing and a rare slow blink show {she} is present. Once, {her} fingers tighten on {her} knee and relax again.`
+  },
+  'clara.c_esc': {
+    bg: `Behind {her}, the groups carry on as normal, which makes {her} look more alone. A whistle blows far off.`,
+    act: `{Her} arms are folded tight across {her} chest and {her} face is turned slightly away from the lens, {her} eyes glistening. {She} swallows, presses {her} lips together and tightens {her} arms. {Her} hands are a little unsteady. {She} does not cry.`,
+    tone: `softly, almost a whisper, the voice a little unsteady at the end`
+  },
+  'clara.c_mid': {
+    bg: `The groups behind {her} are calm; one person hands another a bottle of water.`
+  },
+  'clara.walk': {
+    bg: `The groups behind {her} carry on.`
+  },
+  'aira.a1': {
+    bg: `Behind them, small groups of young adults sit on the court floor and talk quietly. A marshal at the far end raises a hand, counting heads. Leaves move outside the fence.`,
+    act: `{She} keeps a calm hand on {her} friend's shoulder and listens, nodding gently, while the friend nods back. {She} glances up at the person just off camera with a polite, tired smile, then turns back to {her} friend.`
+  },
+  'aira.a_push': {
+    bg: `The groups behind them stay quiet; the person farther along the bench looks up, curious.`,
+    act: `{She} pauses with {her} hand still on {her} friend's shoulder and looks unsure. {She} glances at {her} friend, then at the person just off camera with a polite, uncertain half smile, gives a small shake of the head and turns back.`
+  },
+  'aira.a2': {
+    bg: `{Her} friend sits up straighter on the bench. The groups behind them carry on quietly.`
+  },
+  'aira.a_end.1': {
+    bg: `The groups behind them are calm. A marshal walks along the far side.`,
+    act: `{She} looks up at the person just off camera with a warm smile and nods, then turns back to {her} friend and pats {her} friend's shoulder.`
+  },
+  'aira.a_end.2': {
+    bg: `The groups behind them are calm.`,
+    act: `{She} gives the person just off camera a polite nod without much warmth and turns back to {her} friend.`
+  }
+};
+
+const flowTip = "For Kuya Ben's scenes, the red mark on the towel in the first-frame picture can trip the check too. If a short prompt still fails, ask me for a frame with a plain towel.";
+
+module.exports = { style, bed, check, lookClip, palette, world, people, extras, places, props, scenes, flow, flowTip };

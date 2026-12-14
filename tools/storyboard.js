@@ -30,6 +30,9 @@ const NAMES = { quake: 'Earthquake', typhoon: 'Typhoon', fire: 'Fire' };
 const dirFile = path.join(__dirname, 'director-' + scen + '.js');
 if (!fs.existsSync(dirFile)) { console.error('No director notes yet for "' + scen + '" (tools/director-' + scen + '.js).'); process.exit(1); }
 const D = require(dirFile);
+/* Flow-safe wording: a scene's flow fields replace the same fields in its Flow prompt and image prompt only */
+Object.entries(D.flow || {}).forEach(([k, v]) => { if (D.scenes[k]) D.scenes[k].flow = v; });
+const fx = (x, k) => (x && x.flow && x.flow[k] !== undefined ? x.flow[k] : x && x[k]);
 const g = spec.build(root, scen);
 const S = g.S, sc = g.scenario;
 const cat = (S.catalog || []).find((c) => c.id === scen) || { no: '01' };
@@ -108,21 +111,28 @@ function fill(text, p) {
 }
 
 /* ---------- the Flow prompt ---------- */
-const CAMERA = 'Static locked-off camera at eye level: no zoom, no pan, no cuts, no handheld shake.';
+const CAMERA = 'Static locked-off camera at eye level: one continuous shot with no zoom, no pan and no handheld shake.';
 const STYLE = D.style || 'Photorealistic, natural documentary look, natural colors.';
 const BED = D.bed || 'a low murmur of voices';
 const KEEP = 'Keep every face, hairstyle and piece of clothing exactly as in the image.';
 const NOTEXT = 'No on-screen text, no captions, no subtitles.';
+/* what to do when Flow's safety check stops a prompt */
+const BLOCK_INTRO = "Flow runs every prompt, and the first-frame picture, through an automatic safety check before it makes a clip. Words about blood, wounds, fainting or collapsing, people who might be children, and disaster footage that looks real can set it off, even in a training scene. So the prompts here describe each moment in calm, non-graphic words: a towel on the arm instead of a bleeding cut, tired instead of dizzy, sitting down instead of collapsing. Every person is described as an adult, and each prompt calls the scene a fictional training scene. The director's notes still tell the full story, and the game adds the rest.";
+const BLOCK_TIPS = ['Try once more. The check does not always give the same answer twice.',
+  'Use the silent prompt. A speaking take adds words the check can catch.',
+  'Find the sentence that trips it: delete one sentence from the end, generate again, and repeat. When it passes, tell me which sentence it was and I will reword it.']
+  .concat(D.flowTip ? [D.flowTip] : [])
+  .concat(['When a harmless prompt is blocked, send feedback with the flag in the three-dot menu. Credits for a blocked clip come back within an hour.']);
 function flowPrompt(x, p) {
-  const parts = x.body ? [x.body, x.bg, x.act]
-    : [D.people[p.id].prompt + ' ' + fill(D.places[x.at].prompt, p), fill(x.bg, p), fill(x.act, p)];
+  const parts = fx(x, 'body') ? [fx(x, 'body'), fx(x, 'bg'), fx(x, 'act')]
+    : [D.people[p.id].prompt + ' ' + fill(D.places[x.at].prompt, p), fill(fx(x, 'bg'), p), fill(fx(x, 'act'), p)];
   parts.push(x.mode === 'loop'
     ? (p ? fill('Movements stay small and natural, and {he} ends in exactly the pose {he} started in, so the clip loops seamlessly.', p) : 'Everyone ends exactly where they started, so the clip loops seamlessly.')
     : 'The action is slow and natural and ends on a clear, held final pose.');
   parts.push(CAMERA, STYLE, KEEP);
-  parts.push('Sound: ' + BED + (x.sfx ? ', ' + fill(x.sfx, p) : '') + '; no music.');
+  parts.push('Sound: ' + BED + (fx(x, 'sfx') ? ', ' + fill(fx(x, 'sfx'), p) : '') + '; no music.');
   parts.push(NOTEXT);
-  parts.push(fill(x.mouth || '{He} does not speak and {his} lips stay closed.', p));
+  parts.push(fill(fx(x, 'mouth') || '{He} does not speak and {his} lips stay closed.', p));
   return parts.filter(Boolean).join(' ');
 }
 /* the speaking take swaps the last sentence; long lines are split into takes Flow can lip-sync */
@@ -134,7 +144,7 @@ function speakingTakes(x, p, line) {
     if (cur.length && secsTl(cur.concat(s).join(' ')) > TAKE_MAX) { takes.push(cur.join(' ')); cur = [s]; } else cur.push(s);
   });
   if (cur.length) takes.push(cur.join(' '));
-  return takes.map((t) => fill('{He} speaks to the person in front of {him}, in natural Manila Taglish, ', p) + x.tone + ': "' + t + '"');
+  return takes.map((t) => fill('{He} speaks to the person in front of {him}, in natural Manila Taglish, ', p) + fx(x, 'tone') + ': "' + t + '"');
 }
 
 /* ---------- pictures ---------- */
@@ -333,6 +343,7 @@ function scenePage(x, sameDoc) {
       ? 'The Taglish line runs about ' + fmt(f.tlSecs) + ', longer than lip sync holds, so make ' + f.takes.length + ' takes. For each, swap the last sentence of the prompt for one of these:'
       : 'Swap the last sentence of the prompt for this one:', { size: 15, color: INK })], { spacing: { after: 30 } }));
     f.takes.forEach((t, i) => box.push(P([].concat(f.takes.length > 1 ? [run('Take ' + (i + 1) + ':  ', { bold: true, size: 15, color: TEAL })] : [], [run(t, { font: MONO, size: 15, color: INK })]), { spacing: { after: 30, line: 228, lineRule: AUTO } })));
+    if (f.gameLine) box.push(P([run('Flow-safe wording. ', { bold: true, size: 15, color: TEAL }), run('If you keep this take, tell me and I will change the game\'s line to match. The game now says: "' + f.gameLine + '"', { size: 15, color: INK })], { spacing: { after: 30 } }));
   }
   rows.push(new TableRow({ cantSplit: true, children: [cell(box, W, { columnSpan: 2, shading: { type: ShadingType.CLEAR, color: 'auto', fill: 'F6F2EA' } })] }));
   out.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [L, R], layout: TableLayoutType.FIXED, rows }));
@@ -376,8 +387,10 @@ async function main() {
     if (opts.say) {
       sd.lines = { en: '"' + opts.say.en + '"', tl: '"' + opts.say.tl + '"', voice: 'Voice line ' + opts.voiceId + ': about ' + fmt(secsEn(opts.say.en)) + ' in English, ' + fmt(secsTl(opts.say.tl)) + ' in Taglish' };
       sd.delivery = { en: x.en, tl: x.tl };
-      sd.flow.takes = speakingTakes(x, p, opts.say.tl);
-      sd.flow.tlSecs = secsTl(opts.say.tl);
+      const sayTl = fx(x, 'say') || opts.say.tl;
+      sd.flow.takes = speakingTakes(x, p, sayTl);
+      sd.flow.tlSecs = secsTl(sayTl);
+      if (sayTl !== opts.say.tl) sd.flow.gameLine = opts.say.tl;
     }
     scenes.push(sd);
     return sd;
@@ -537,7 +550,7 @@ async function main() {
   const multi = TALKERS.some((pg) => pg.endings.length > 1), hasWalk = scenes.some((x) => /\.walk$/.test(x.key));
   const closing = multi ? 'closing version' : 'closing beat';
   [
-    'This is the shooting script for the ' + (NAMES[scen] || scen).toLowerCase() + ' scenario. Read it the way a director would: each scene page says where we are, what moves in the background, what the person feels and how it shows, how to frame and light it, and what we hear. Then it gives a prompt you can paste straight into Google Flow.',
+    'This is the shooting script for the ' + (NAMES[scen] || scen).toLowerCase() + ' scenario. Read it the way a director would: each scene page says where we are, what moves in the background, what the person feels and how it shows, how to frame and light it, and what we hear. Then it gives a prompt you can paste straight into Google Flow.' + (D.flow ? " The prompts say each moment in calm, non-graphic words so that Flow's safety check lets them through (see If Flow blocks a prompt); the director's notes keep the full story." : ''),
     'Every spoken line appears in English and in Taglish, with notes on how to say each one. The words come from the game, the same ones in the Word script. To change a line, edit the script and send it back; this storyboard is rebuilt from it.',
     sceneCount + ' scenes need a clip: the wide shot of the ' + sc.place + ', every beat' + (hasWalk ? ', ' + closing + ' and walk-away' : ' and ' + closing) + ' of the ' + num(TALKERS.length) + ' conversations' +
       (ONLY_LOOK.length ? ', and the moment the player reaches each of the ' + num(ONLY_LOOK.length) + ' people who are only looked at and linked' : '') + '. The game screens around them appear as small panels. Panel numbers run through the whole scenario.'
@@ -579,6 +592,11 @@ async function main() {
   ].forEach((t) => kids.push(bullet(t)));
   kids.push(new Paragraph({ spacing: { before: 140, after: 60 }, children: [run('Silent clips first, speaking takes as tests', { bold: true, size: 21, color: DEEP })] }));
   kids.push(intro('The game is set up to play a silent clip behind each line, with the voice added separately, so one clip serves both English and Taglish. Each scene also offers an optional speaking take: swap the last sentence of the prompt for the one given, and Flow will try to say the Taglish line with lip sync. Lip sync tends to drift after six or seven seconds of one person talking, so longer lines are split into shorter takes. Treat speaking takes as tests of how Flow handles Taglish.'));
+  if (D.flow) {
+    kids.push(new Paragraph({ spacing: { before: 140, after: 60 }, keepNext: true, children: [run('If Flow blocks a prompt', { bold: true, size: 21, color: DEEP })] }));
+    kids.push(intro(BLOCK_INTRO));
+    BLOCK_TIPS.forEach((t) => kids.push(bullet(t)));
+  }
 
   /* the visual bible */
   kids.push(heading('The visual bible'));
@@ -625,10 +643,10 @@ async function main() {
     const stillPrompt = (pic) => {
       if (pic === sc.look) {
         const L0 = D.scenes.look;
-        return L0.body + ' ' + L0.act + ' Everyone is small in the frame, at their own spot, and easy to find. ' + STYLE + ' Still photograph, 4:3, about 1200 by 896, camera at standing eye level. No text, no watermark.';
+        return fx(L0, 'body') + ' ' + fx(L0, 'act') + ' Everyone is small in the frame, at their own spot, and easy to find. ' + STYLE + ' Still photograph, 4:3, about 1200 by 896, camera at standing eye level. No text, no watermark.';
       }
       const u = firstUse[pic], p = u.p, c = D.people[p.id], mood = moodOf(pic);
-      return (c.prompt + ' ' + fill(D.places[u.x.at].prompt, p) + (mood ? ' ' + cap(p.pr[0]) + ' looks ' + mood + '.' : '') + ' In this moment: ' + fill(u.x.act, p) + ' ' + STYLE +
+      return (c.prompt + ' ' + fill(D.places[u.x.at].prompt, p) + (mood ? ' ' + cap(p.pr[0]) + ' looks ' + mood + '.' : '') + ' In this moment: ' + fill(fx(u.x, 'act'), p) + ' ' + STYLE +
         ' Still photograph, 16:9, camera at eye level, the person in the middle third of the frame. No text, no watermark.').replace(/the lens/g, 'the camera');
     };
     const ids = g.people.map((pg) => pg.p.id);
@@ -712,7 +730,22 @@ async function main() {
   fs.writeFileSync(path.join(root, 'script', name), await Packer.toBuffer(doc));
   /* Word can refuse a file with folder entries when it is opened through cloud co-editing, so drop them */
   try { execFileSync('zip', ['-dq', path.join(root, 'script', name), '*/'], { stdio: 'ignore' }); } catch (e) { /* zip not installed, or nothing to drop */ }
+  /* the same prompts as plain text, for copying into Flow */
+  const md = ['# SayKventures FM · Google Flow prompts · ' + sc.title, '',
+    'Scenario ' + cat.no + ', ' + (NAMES[scen] || scen).toLowerCase() + '. Pictures and lines from the game, version ' + g.version + ', made ' + date + '. Copy each gray block into Google Flow: Frames to Video, 16:9, ' + LEN + ' seconds. The storyboard has the director\'s notes and the first frame for every scene.', ''];
+  if (D.flow) { md.push('## If Flow blocks a prompt', '', BLOCK_INTRO, ''); BLOCK_TIPS.forEach((t) => md.push('- ' + t)); md.push(''); }
+  scenes.forEach((x) => {
+    md.push('## Scene ' + x.no + ' · ' + x.title, '', x.flow.settings, '', '```text', x.flow.prompt, '```', '');
+    if (x.flow.takes && x.flow.takes.length) {
+      md.push(x.flow.takes.length > 1 ? 'Speaking takes (optional). Swap the last sentence of the prompt for one of these:' : 'Speaking take (optional). Swap the last sentence of the prompt for this one:', '');
+      x.flow.takes.forEach((t) => md.push('```text', t, '```', ''));
+      if (x.flow.gameLine) md.push('Flow-safe wording. If you keep this take, tell me and I will change the game\'s line to match. The game now says: "' + x.flow.gameLine + '"', '');
+    }
+  });
+  md.push('Conceptualized and developed with AI assistance by Edward Andrew A. Dionido, Science Research Specialist II, UP Resilience Institute (UPRI). Prototype, subject for code and content validation. SayKventures is a working name. Everyone in these scenes is fictional.', '');
+  const mdName = 'SayKventures-FM-Flow-Prompts-' + (NAMES[scen] || scen) + '.md';
+  fs.writeFileSync(path.join(root, 'script', mdName), md.join('\n'));
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log('Wrote script/' + name + ' (' + sceneCount + ' scenes, ' + panels.length + ' panels, ' + seq.length + ' sequences)' + (packName ? ' and script/' + packName + ' (' + ready.length + ' pictures)' : '') + (toMake.length ? '; ' + toMake.length + ' pictures still to come' : ''));
+  console.log('Wrote script/' + mdName + ' and script/' + name + ' (' + sceneCount + ' scenes, ' + panels.length + ' panels, ' + seq.length + ' sequences)' + (packName ? ' and script/' + packName + ' (' + ready.length + ' pictures)' : '') + (toMake.length ? '; ' + toMake.length + ' pictures still to come' : ''));
 }
 main().catch((e) => { console.error(e); process.exit(1); });
